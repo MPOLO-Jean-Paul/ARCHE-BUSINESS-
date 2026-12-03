@@ -35,3 +35,26 @@ test("Cadres photographiques lisibles et homogènes",async({page})=>{
  await page.locator(".illustrated-service").first().getByRole("link",{name:"Demander un devis : Fret aérien"}).click();
  await expect(page).toHaveURL(/service=express/);
 });
+
+test("Contraste renforcé, netteté et cibles tactiles",async({page})=>{
+ await page.setViewportSize({width:375,height:812});await page.goto("/");
+ const ratio=async()=>page.evaluate(()=>{
+  const rgb=(hex:string)=>hex.trim().replace("#","").match(/.{2}/g)!.map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4));
+  const lum=(hex:string)=>{const [r,g,b]=rgb(hex);return .2126*r+.7152*g+.0722*b;};
+  const css=getComputedStyle(document.documentElement);
+  const pairs=[["--ink","--canvas"],["--copy","--panel"],["--muted","--panel"],["--primary","--soft"],["--on-action","--action"],["--on-tonal","--tonal"],["--focus","--canvas"]];
+  return pairs.map(([a,b])=>{const x=lum(css.getPropertyValue(a)),y=lum(css.getPropertyValue(b));return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);});
+ });
+ for(const v of (await ratio()).slice(0,6))expect(v).toBeGreaterThanOrEqual(4.5);
+ expect((await ratio())[6]).toBeGreaterThanOrEqual(3);
+ for(const name of ["Menu","Thème sombre"])expect((await page.getByRole("button",{name,exact:true}).boundingBox())?.height).toBeGreaterThanOrEqual(44);
+ await page.getByRole("button",{name:"Thème sombre"}).click();
+ for(const v of (await ratio()).slice(0,6))expect(v).toBeGreaterThanOrEqual(4.5);
+ expect((await ratio())[6]).toBeGreaterThanOrEqual(3);
+ expect(await page.locator(".customer-image img").evaluate(e=>getComputedStyle(e).filter)).toBe("none");
+ await page.screenshot({path:"test-results/experience-mobile-dark.png",fullPage:true});
+ await page.setViewportSize({width:1440,height:900});
+ await page.screenshot({path:"test-results/experience-desktop-dark.png",fullPage:true});
+ await page.emulateMedia({reducedMotion:"reduce"});
+ expect(await page.locator(".arche-page-enter").evaluate(e=>getComputedStyle(e).animationName)).toBe("none");
+});
