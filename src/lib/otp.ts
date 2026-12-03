@@ -1,0 +1,8 @@
+import {createCipheriv,createDecipheriv,createHmac,randomBytes,timingSafeEqual} from "node:crypto";
+const alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+export function decodeBase32(s:string){let v=0,bits=0;const out:number[]=[];for(const c of s.toUpperCase().replace(/=+$/,"")){const n=alphabet.indexOf(c);if(n<0)throw Error("Secret OTP invalide");v=(v<<5)|n;bits+=5;if(bits>=8){bits-=8;out.push((v>>bits)&255);}}return Buffer.from(out);}
+export function otpCode(secret:string,step:number){const counter=Buffer.alloc(8);counter.writeBigUInt64BE(BigInt(step));const digest=createHmac("sha1",decodeBase32(secret)).update(counter).digest();const offset=digest[digest.length-1]&15;return String((digest.readUInt32BE(offset)&0x7fffffff)%1000000).padStart(6,"0");}
+export function verifyOtp(secret:string,code:string,now=Date.now(),last=-1){if(!/^\d{6}$/.test(code))return null;const step=Math.floor(now/30000);for(const n of [step,step-1,step+1])if(n>last&&n>=0&&timingSafeEqual(Buffer.from(otpCode(secret,n)),Buffer.from(code)))return n;return null;}
+function key(){const k=process.env.MFA_ENCRYPTION_KEY||"";if(!/^[0-9a-f]{64}$/i.test(k))throw Error("MFA_ENCRYPTION_KEY invalide");return Buffer.from(k,"hex");}
+export function sealOtp(secret:string){if(decodeBase32(secret).length<20)throw Error("Secret TOTP de 160 bits minimum");const iv=randomBytes(12);const c=createCipheriv("aes-256-gcm",key(),iv);const data=Buffer.concat([c.update(secret,"utf8"),c.final()]);return [iv,c.getAuthTag(),data].map(x=>x.toString("hex")).join(".");}
+export function openOtp(value:string){const [iv,tag,data]=value.split(".").map(x=>Buffer.from(x,"hex"));const d=createDecipheriv("aes-256-gcm",key(),iv);d.setAuthTag(tag);return Buffer.concat([d.update(data),d.final()]).toString("utf8");}

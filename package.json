@@ -1,6 +1,6 @@
 {
   "name": "arche-business",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:migrate": "tsx scripts/migrate.ts",
-    "db:admin": "tsx scripts/admin.ts"
+    "db:admin": "tsx scripts/admin.ts",
+    "db:mfa": "tsx scripts/mfa.ts"
   },
   "dependencies": {
     "next": "16.4.6",
