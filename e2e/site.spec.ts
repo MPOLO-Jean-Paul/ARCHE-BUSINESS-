@@ -39,7 +39,7 @@ test("Cadres photographiques lisibles et homogènes",async({page})=>{
 test("Contraste renforcé, netteté et cibles tactiles",async({page})=>{
  await page.setViewportSize({width:375,height:812});await page.goto("/");
  const ratio=async()=>page.evaluate(()=>{
-  const rgb=(hex:string)=>hex.trim().replace("#","").match(/.{2}/g)!.map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4));
+  const canvas=document.createElement("canvas");canvas.width=1;canvas.height=1;const ctx=canvas.getContext("2d")!;const rgb=(color:string)=>{if(!color.trim()||!CSS.supports("color",color.trim()))throw Error("Couleur CSS invalide : "+color);ctx.clearRect(0,0,1,1);ctx.fillStyle=color.trim();ctx.fillRect(0,0,1,1);return Array.from(ctx.getImageData(0,0,1,1).data.slice(0,3)).map(v=>v/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4));};
   const lum=(hex:string)=>{const [r,g,b]=rgb(hex);return .2126*r+.7152*g+.0722*b;};
   const css=getComputedStyle(document.documentElement);
   const pairs=[["--ink","--canvas"],["--copy","--panel"],["--muted","--panel"],["--primary","--soft"],["--on-action","--action"],["--on-tonal","--tonal"],["--focus","--canvas"]];
@@ -57,4 +57,15 @@ test("Contraste renforcé, netteté et cibles tactiles",async({page})=>{
  await page.screenshot({path:"test-results/experience-desktop-dark.png",fullPage:true});
  await page.emulateMedia({reducedMotion:"reduce"});
  expect(await page.locator(".arche-page-enter").evaluate(e=>getComputedStyle(e).animationName)).toBe("none");
+});
+
+test("Retour en haut et animations accessibles",async({page})=>{
+ await page.setViewportSize({width:375,height:812});await page.emulateMedia({reducedMotion:"reduce"});await page.goto("/");
+ const back=page.getByRole("link",{name:"Retour en haut",exact:true});await back.scrollIntoViewIfNeeded();
+ expect(await page.evaluate(()=>window.scrollY)).toBeGreaterThan(100);
+ await back.click();await expect.poll(()=>page.evaluate(()=>Math.round(window.scrollY))).toBeLessThanOrEqual(1);
+ await expect(page.locator("#site-top")).toBeFocused();
+ await page.emulateMedia({reducedMotion:"no-preference"});
+ await page.goto("/tarifs");await page.getByRole("link",{name:"Retour en haut",exact:true}).click();
+ await expect.poll(()=>page.evaluate(()=>Math.round(window.scrollY)),{timeout:6000}).toBeLessThanOrEqual(1);
 });

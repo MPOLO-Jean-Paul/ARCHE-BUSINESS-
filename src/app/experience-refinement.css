@@ -126,3 +126,26 @@ input[type=checkbox]{accent-color:var(--primary)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.arche-route-progress[data-state=loading] span{transform:scaleX(.5)}}
 
 .arche-field-shell{position:relative;display:block;width:100%;min-width:0}.arche-field-shell>svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}.arche-field-shell>input{padding-left:42px}.arche-field-shell:focus-within>svg{color:var(--primary)}
+
+/* Footer return control and subtle, progressive motion */
+.top-anchor{height:0;outline:none!important;scroll-margin:0}
+.footer-top-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px}
+.back-to-top{display:inline-flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;color:#f1f7fc;min-height:44px;border:1px solid #ffffff55;border-radius:8px;font-size:13px;font-weight:600;transition:background-color .22s var(--ease),border-color .22s var(--ease)}
+.back-to-top-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:6px;background:#ffffff15}
+.back-to-top:hover{background:#ffffff12;border-color:#ffffffa0}
+.back-to-top:focus-visible{outline-color:#ffbe78}
+.back-to-top svg{transition:transform .2s var(--ease)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.back-to-top:hover svg{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:no-preference){
+ .arche-section-arrived{animation:section-arrive .42s var(--ease) both}
+ .hero-layout .heroactions{animation:section-arrive .35s var(--ease) both}
+ .customer-visual{animation:section-arrive .42s var(--ease) both}
+ .faq-list details[open] p{animation:faq-open .25s var(--ease) both}
+ .journey-step,.guide-item,.quicklinks a,.footer-phone{transition:background-color .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease)}
+ .journey-step>svg,.guide-item>svg,.footer-phone>svg:last-child{transition:transform .2s var(--ease)}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.journey-step:hover>svg,.guide-item:hover>svg,.footer-phone:hover>svg:last-child{transform:translate(2px,-2px)}}
+@keyframes section-arrive{from{opacity:.88;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes faq-open{from{opacity:.75;transform:translateY(-3px)}to{opacity:1;transform:none}}
+@media(max-width:640px){.footer-top-actions{width:100%;display:grid;grid-template-columns:1fr;gap:8px}.back-to-top{justify-content:space-between}.back-to-top-icon{width:30px;height:30px}}
+@media(prefers-reduced-motion:reduce){.arche-section-arrived,.customer-visual,.hero-layout .heroactions{animation:none!important}}
