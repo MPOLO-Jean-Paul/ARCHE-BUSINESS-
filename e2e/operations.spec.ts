@@ -3,7 +3,7 @@ const origin="http://localhost:3000";const headers={origin,"content-type":"appli
 test("devis, idempotence, droits, MFA, révocation",async()=>{const publicApi=await request.newContext({baseURL:origin});const admin=await request.newContext({baseURL:origin});const agent=await request.newContext({baseURL:origin});const db=postgres(process.env.DATABASE_URL!,{max:1});try{
 const data={requestKey:randomUUID(),name:"Client de recette",phone:"+243999000001",service:"cargo",origin:"Origine test",destination:"Destination test",weight:"35",description:"Marchandise de test",consent:"yes"};
 const invalid=await publicApi.post("/api/devis",{headers,data:{...data,weight:"29"}});expect(invalid.status()).toBe(400);
-const first=await publicApi.post("/api/devis",{headers,data});expect(first.status()).toBe(201);const ref=(await first.json()).reference;expect(ref).toMatch(/^AB-/);
+const first=await publicApi.post("/api/devis",{headers,data});expect(first.status(),await first.text()).toBe(201);const ref=(await first.json()).reference;expect(ref).toMatch(/^AB-/);
 const retry=await publicApi.post("/api/devis",{headers,data});expect(retry.status()).toBe(200);expect((await retry.json()).reference).toBe(ref);
 expect((await publicApi.post("/api/devis",{headers,data:{...data,description:"Modifiée"}})).status()).toBe(409);
 expect((await publicApi.get("/api/admin/export")).status()).toBe(401);
@@ -14,13 +14,13 @@ expect((await admin.post("/api/admin/login",{headers,data:{...credentials,otp:co
 expect((await publicApi.post("/api/admin/login",{headers,data:{...credentials,otp:code}})).status()).toBe(401);
 const email="agent-"+randomUUID()+"@example.test";const password="agent-test-password-123";
 expect((await admin.patch("/api/admin",{headers,data:{kind:"createAgent",email,password}})).status()).toBe(200);
-const [user]=await db`select id from users where email=${email}`;const [quote]=await db`select id from quotes where reference=${ref}`;
+const [user]=await db`select id from users where email=${email}`;const [quote]=await db`select id,data,jsonb_typeof(data) as kind from quotes where reference=${ref}`;expect(quote.kind).toBe("object");expect(quote.data).toMatchObject({name:data.name,weight:35});
 expect((await agent.post("/api/admin/login",{headers,data:{email,password}})).status()).toBe(200);
 expect((await agent.get("/api/admin/export")).status()).toBe(403);
 expect((await agent.patch("/api/admin",{headers,data:{kind:"quote",id:quote.id,status:"en cours"}})).ok()).toBeFalsy();
 expect((await admin.patch("/api/admin",{headers,data:{kind:"assign",id:quote.id,agent:user.id}})).status()).toBe(200);
 expect((await agent.patch("/api/admin",{headers,data:{kind:"quote",id:quote.id,status:"en cours"}})).status()).toBe(200);
-expect((await admin.get("/api/admin/export")).status()).toBe(200);
+const csv=await admin.get("/api/admin/export");expect(csv.status()).toBe(200);expect(await csv.text()).toContain("Client de recette");const edit=await admin.patch("/api/admin",{headers,data:{kind:"service",id:"express",name:"Fret aérien express",description:"Pour vos envois prioritaires.",delay:"5 à 7 jours",price:26}});expect(edit.status()).toBe(200);const [service]=await db`select data,jsonb_typeof(data) as kind from services where id='express'`;expect(service.kind).toBe("object");expect(service.data).toMatchObject({price:26,unit:"kg"});
 expect((await admin.patch("/api/admin",{headers,data:{kind:"agentActive",id:user.id,active:false}})).status()).toBe(200);
 expect((await agent.patch("/api/admin",{headers,data:{kind:"quote",id:quote.id,status:"clôturée"}})).status()).toBe(401);
 expect((await admin.delete("/api/admin",{headers})).status()).toBe(200);expect((await admin.get("/api/admin/export")).status()).toBe(401);

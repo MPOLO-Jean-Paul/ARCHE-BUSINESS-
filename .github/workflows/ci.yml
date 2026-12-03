@@ -63,6 +63,13 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm db:migrate
+      - name: Vérifier la migration de réparation et son idempotence
+        run: |
+          set -euo pipefail
+          id="$(docker ps -q --filter ancestor=postgres:16 | head -1)"
+          docker exec "$id" psql -U arche -d arche_test -v ON_ERROR_STOP=1 -c "alter table services drop constraint services_data_object; update services set data=to_jsonb(data::text) where id='express';"
+          pnpm db:migrate
+          docker exec "$id" psql -U arche -d arche_test -v ON_ERROR_STOP=1 -c "select id, data->>'price' as price from services where id='express';"
       - run: pnpm db:migrate
       - run: pnpm db:admin
       - run: pnpm build

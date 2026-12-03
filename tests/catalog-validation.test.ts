@@ -1,0 +1,2 @@
+import {describe,it,expect} from "vitest";import {readService} from "../src/lib/catalog-validation";import {initial} from "../src/lib/catalog";
+describe("Catalogue JSON",()=>{it("valide les dix prestations",()=>{for(const s of initial)expect(readService(s.id,s)).toEqual(s);});it("refuse les JSON doublement encodés et les tarifs non numériques",()=>{const s=initial[0];expect(()=>readService(s.id,JSON.stringify(s))).toThrow();expect(()=>readService(s.id,{...s,price:"26"})).toThrow();expect(()=>readService("autre",s)).toThrow();});});
