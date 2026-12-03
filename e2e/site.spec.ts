@@ -84,7 +84,22 @@ test("Carrousel JP Services adapté, recherche et bouton flottant",async({page})
  await page.getByRole("searchbox",{name:"Rechercher un service ou une page"}).fill("maritime");
  await expect(page.getByRole("dialog").getByRole("link",{name:/Fret maritime/})).toBeVisible();
  await page.keyboard.press("Escape");
- await expect(page.getByRole("dialog")).toHaveCount(0);
+ await expect(page.locator(".arche-search-dialog")).not.toHaveAttribute("open","");
+ await expect(page.locator(".arche-search-dialog")).toBeHidden();
  await page.setViewportSize({width:1440,height:900});
  await expect(page.locator(".arche-autoscroll-controls")).toBeHidden();
+});
+
+test("Localisation exacte et carte facultative",async({page})=>{
+ const googleRequests:string[]=[];await page.route("https://maps.google.com/**",async route=>{googleRequests.push(route.request().url());await route.fulfill({status:200,contentType:"text/html",body:"<!doctype html><html><body>Carte de test</body></html>"});});
+ await page.goto("/contact");await expect(page.locator("#localisation")).toBeVisible();await expect(page.locator("#localisation iframe")).toHaveCount(0);
+ expect(googleRequests).toHaveLength(0);
+ await expect(page.getByRole("link",{name:"Obtenir un itinéraire"})).toHaveAttribute("href",/destination=-11\.605225%2C27\.474081/);
+ await page.getByRole("button",{name:"Afficher la carte"}).click();
+ await expect(page.locator("#localisation iframe")).toHaveAttribute("src",/q=-11\.605225%2C27\.474081/);
+ await expect.poll(()=>googleRequests.length).toBeGreaterThan(0);
+ await page.getByRole("button",{name:"Masquer la carte"}).click();await expect(page.locator("#localisation iframe")).toHaveCount(0);
+ const contact=await page.request.get("/contact");expect(contact.headers()["content-security-policy"]).toContain("frame-src https://maps.google.com https://www.google.com");
+ const home=await page.request.get("/");expect(home.headers()["content-security-policy"]).toContain("frame-src 'none'");
+ await page.goto("/");await page.getByRole("link",{name:"Nous localiser"}).click();await expect(page).toHaveURL(/contact#localisation/);
 });
