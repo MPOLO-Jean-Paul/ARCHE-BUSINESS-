@@ -15,3 +15,23 @@ test("Guide commercial et FAQ",async({page})=>{await page.goto("/");await expect
 test("Comparaison aérienne et continuité du calculateur",async({page})=>{await page.goto("/");await expect(page.locator(".comparison-option")).toHaveCount(2);await page.locator(".comparison-option").last().getByRole("link",{name:"Estimer le coût"}).click();await expect(page.locator(".estimator select")).toHaveValue("standard");await page.getByRole("link",{name:"Demander un devis pour ce service"}).click();await expect(page.locator("main select[name=service]")).toHaveValue("standard");});
 test("Navigation accessible et mouvement réduit",async({page})=>{await page.emulateMedia({reducedMotion:"reduce"});await page.setViewportSize({width:320,height:800});await page.goto("/");expect(await page.locator(".hero-brief,.customer-visual").evaluate(e=>getComputedStyle(e).animationName)).toBe("none");await page.goto("/page-inexistante-arche");await expect(page.getByRole("heading",{name:"Cette page n’est plus disponible."})).toBeVisible();await page.getByRole("link",{name:"Voir les prestations",exact:true}).click();await expect(page).toHaveURL(/services$/);});
 test("Visuels d’accueil ou présentation de repli",async({page})=>{await page.goto("/");if(await page.locator(".customer-visual").count()){for(const src of ["hero-retrait","fret-aerien","fret-maritime","cargo","electronique"]){const response=await page.request.get("/media/"+src+".webp");expect(response.status()).toBe(200);expect(response.headers()["content-type"]).toContain("image/webp");}await expect(page.locator(".illustrated-service")).toHaveCount(4);await expect(page.locator(".media-disclaimer")).toBeVisible();}else{await expect(page.locator(".hero-brief")).toBeVisible();expect(await page.locator(".illustrated-services").count()).toBe(0);}});
+test("Cadres photographiques lisibles et homogènes",async({page})=>{
+ await page.goto("/");
+ await expect(page.locator(".customer-frame")).toBeVisible();
+ await expect(page.locator(".illustrated-service")).toHaveCount(4);
+ for(const width of [320,375,768,1024,1440]){
+   await page.setViewportSize({width,height:900});
+   for(const img of await page.locator(".customer-image img,.service-photo img").all()){
+     await img.scrollIntoViewIfNeeded();
+     await expect.poll(async()=>img.evaluate((e:HTMLImageElement)=>e.complete&&e.naturalWidth>0)).toBeTruthy();
+     expect(await img.evaluate(e=>getComputedStyle(e).filter)).toBe("none");
+   }
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+   const cards=await page.locator(".illustrated-service").evaluateAll(es=>es.map(e=>({top:Math.round(e.getBoundingClientRect().top),height:e.getBoundingClientRect().height})));
+   for(const a of cards)for(const b of cards)if(Math.abs(a.top-b.top)<=1)expect(Math.abs(a.height-b.height)).toBeLessThanOrEqual(2);
+   await page.locator(".customer-visual").scrollIntoViewIfNeeded();
+   await page.screenshot({path:"test-results/cadres-"+width+".png",fullPage:true});
+ }
+ await page.locator(".illustrated-service").first().getByRole("link",{name:"Demander un devis : Fret aérien"}).click();
+ await expect(page).toHaveURL(/service=express/);
+});

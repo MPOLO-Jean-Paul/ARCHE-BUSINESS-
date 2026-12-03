@@ -31,3 +31,6 @@ En-tête responsive, menu mobile accessible, thème persistant initialisé avant
 
 ## V0.9 — parcours commercial et fluidité
 V0.8 validée par la CI et déployée sur Render. Comparaison des prestations aériennes avec les prix de la base, continuité du choix entre calculateur et devis, préparation locale du message WhatsApp en aperçu (aucun enregistrement, aucun envoi automatique), indicateur de navigation Next.js et pages de récupération. Respect des mouvements réduits. Tarifs et contacts inchangés. V0.9 à valider après compilation. La production reste fermée.
+
+## V0.9.3 — cadres éditoriaux
+Les cinq visuels WebP validés et ajoutés par le propriétaire sont conservés sans modification. Cadre principal au ratio naturel 3:2 avec bande d’information séparée ; cartes de service homogènes, catégories discrètes, tarifs et délais issus du catalogue, actions Détails et Devis. Aucun filtre coloré ni effet de luminosité sur les images. Les visuels restent identifiés comme illustrations générées, et les animations sont désactivées en mouvement réduit. Recette responsive à cinq largeurs avec vérification du décodage des images et de l’alignement des cartes. Déploiement Render Free inchangé.
