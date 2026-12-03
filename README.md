@@ -46,3 +46,6 @@ BackToTop flottant (icône seule, après 1,5 écran), AutoScrollRow repris du d�
 
 ## V0.9.8 — présentation institutionnelle
 Suppression des deux légendes visibles sur l’accueil, conservation des crédits des illustrations sur À propos et des descriptions alternatives. Mission et valeurs rédigées comme engagements, secteurs limités aux activités du catalogue. Mise en page responsive, liens vers prestations et localisation, sans changement des tarifs, images, contacts ou configuration. V0.9.7 publiée et tests réussis ; V0.9.8 en validation.
+
+## V0.9.9 — correction de l’intégration cartographique
+Le document initial conserve sa CSP lors des navigations Next.js côté client. Autorisation étroite des chemins Google Maps sur les pages publiques, interdiction des cadres tiers dans l’administration et maintien des autres protections. URL canonique www.google.com/maps, chargement après consentement explicite et lien externe de secours permanent. Test navigateur vérifiant le contenu du cadre simulé après accès direct ET depuis l’accueil ; le fournisseur réel doit encore être vérifié sur le site publié. V0.9.8 publiée et CI réussie.

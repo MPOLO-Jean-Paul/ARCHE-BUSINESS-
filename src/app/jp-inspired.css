@@ -157,3 +157,6 @@
 @media(max-width:640px){.about-hero-layout,.about-mission,.about-sector-grid{grid-template-columns:1fr;gap:20px}.about-signature{padding:18px 0 0;border-left:0;border-top:1px solid var(--line)}.about-signature .brand-mark{width:82px;height:48px}.about-actions .primary{width:100%;justify-content:space-between}.about-value-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.about-value{padding:14px 0 0}.about-value p{font-size:13.5px}.about-sector{padding:15px;gap:12px;grid-template-columns:40px minmax(0,1fr) 18px}.about-sector .icon-box{width:40px;height:40px}.about-local{flex-direction:column;align-items:flex-start}.about-local .btn{width:100%;justify-content:space-between}}
 @media(max-width:360px){.about-value-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.about-sector{transition:none!important}}
+
+.office-map-bar a{display:inline-flex;align-items:center;gap:5px;color:var(--primary);font-weight:600;min-height:44px}.office-map-bar button{flex-shrink:0}.office-map-fallback{font-size:12px;line-height:1.5;color:var(--muted);padding:0 14px 12px;margin:0}
+@media(max-width:360px){.office-map-bar{flex-wrap:wrap;gap:0}}

@@ -91,17 +91,22 @@ test("Carrousel JP Services adapté, recherche et bouton flottant",async({page})
 });
 
 test("Localisation exacte et carte facultative",async({page})=>{
- const googleRequests:string[]=[];await page.route("https://maps.google.com/**",async route=>{googleRequests.push(route.request().url());await route.fulfill({status:200,contentType:"text/html",body:"<!doctype html><html><body>Carte de test</body></html>"});});
+ const googleRequests:string[]=[];await page.route("https://www.google.com/maps**",async route=>{googleRequests.push(route.request().url());await route.fulfill({status:200,contentType:"text/html",body:"<!doctype html><html><body>Carte de test</body></html>"});});
  await page.goto("/contact");await expect(page.locator("#localisation")).toBeVisible();await expect(page.locator("#localisation iframe")).toHaveCount(0);
  expect(googleRequests).toHaveLength(0);
  await expect(page.getByRole("link",{name:"Obtenir un itinéraire"})).toHaveAttribute("href",/destination=-11\.605225%2C27\.474081/);
  await page.getByRole("button",{name:"Afficher la carte"}).click();
  await expect(page.locator("#localisation iframe")).toHaveAttribute("src",/q=-11\.605225%2C27\.474081/);
  await expect.poll(()=>googleRequests.length).toBeGreaterThan(0);
+ await expect(page.frameLocator("#localisation iframe").getByText("Carte de test")).toBeVisible();
  await page.getByRole("button",{name:"Masquer la carte"}).click();await expect(page.locator("#localisation iframe")).toHaveCount(0);
- const contact=await page.request.get("/contact");expect(contact.headers()["content-security-policy"]).toContain("frame-src https://maps.google.com https://www.google.com");
- const home=await page.request.get("/");expect(home.headers()["content-security-policy"]).toContain("frame-src 'none'");
+ const contact=await page.request.get("/contact");expect(contact.headers()["content-security-policy"]).toContain("frame-src https://www.google.com/maps");
+ const home=await page.request.get("/");expect(home.headers()["content-security-policy"]).toContain("frame-src https://www.google.com/maps");
+ expect(home.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
+ const admin=await page.request.get("/admin");expect(admin.headers()["content-security-policy"]).toContain("frame-src 'none'");
  await page.goto("/");await page.getByRole("link",{name:"Nous localiser"}).click();await expect(page).toHaveURL(/contact#localisation/);
+ const prior=googleRequests.length;await expect(page.locator("#localisation iframe")).toHaveCount(0);expect(googleRequests).toHaveLength(prior);
+ await page.getByRole("button",{name:"Afficher la carte"}).click();await expect(page.frameLocator("#localisation iframe").getByText("Carte de test")).toBeVisible();await expect.poll(()=>googleRequests.length).toBeGreaterThan(prior);
 });
 
 test("Présentation institutionnelle et accueil épuré",async({page})=>{
