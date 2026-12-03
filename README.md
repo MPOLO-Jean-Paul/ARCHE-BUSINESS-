@@ -43,3 +43,6 @@ Bouton Retour en haut avec ancre de repli, focus clavier et défilement respecta
 
 ## V0.9.6 — référence JP Services mobile
 BackToTop flottant (icône seule, après 1,5 écran), AutoScrollRow repris du dépôt JP-SERVICES-SITE, branche ccr-598b649d-2fiktj. Cartes mobiles à défilement horizontal, points, pause, arrêt hors écran et mouvement réduit ; grille desktop conservée. En-tête mobile menu à gauche, symbole Arche transparent, recherche locale fonctionnelle et devis. Pied de page clair tonal avec variante sombre, contraste renforcé, boutons d’accueil arrondis. Les cinq photographies approuvées et les tarifs restent intacts. Recherche locale sans journalisation. V0.9.5 validée et publiée. V0.9.6 à vérifier après compilation et tests.
+
+## V0.9.8 — présentation institutionnelle
+Suppression des deux légendes visibles sur l’accueil, conservation des crédits des illustrations sur À propos et des descriptions alternatives. Mission et valeurs rédigées comme engagements, secteurs limités aux activités du catalogue. Mise en page responsive, liens vers prestations et localisation, sans changement des tarifs, images, contacts ou configuration. V0.9.7 publiée et tests réussis ; V0.9.8 en validation.

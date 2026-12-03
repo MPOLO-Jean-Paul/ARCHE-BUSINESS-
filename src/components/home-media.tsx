@@ -8,7 +8,7 @@ export function CustomerVisual(){
  return <figure className="customer-visual">
    <div className="customer-frame">
      <div className="customer-image">
-       <Image src="/media/hero-retrait.webp" alt="Illustration d’une cliente souriante tenant ses colis après leur retrait" fill sizes="(max-width: 640px) calc(100vw - 48px), (max-width: 960px) 48vw, 570px" preload quality={85}/>
+       <Image src="/media/hero-retrait.webp" alt="Illustration générée par IA d’une cliente souriante tenant ses colis après leur retrait" fill sizes="(max-width: 640px) calc(100vw - 48px), (max-width: 960px) 48vw, 570px" preload quality={85}/>
      </div>
      <div className="customer-frame-info">
        <span className="customer-frame-icon"><Package size={23}/></span>
@@ -16,14 +16,13 @@ export function CustomerVisual(){
        <span className="customer-location"><MapPin size={15}/> Lubumbashi</span>
      </div>
    </div>
-   <figcaption>Visuel d’illustration</figcaption>
  </figure>;
 }
 const items=[
- {id:"express",name:"Fret aérien",image:"fret-aerien",alt:"Illustration d’un agent contrôlant les colis près d’un avion cargo",Icon:Plane,description:"Express et standard selon votre budget et vos délais.",position:"40% center"},
- {id:"maritime",name:"Fret maritime",image:"fret-maritime",alt:"Illustration d’une professionnelle de la logistique devant un porte-conteneurs",Icon:Ship,description:"Une solution de transport au volume.",position:"40% center"},
+ {id:"express",name:"Fret aérien",image:"fret-aerien",alt:"Illustration générée par IA d’un agent contrôlant les colis près d’un avion cargo",Icon:Plane,description:"Express et standard selon votre budget et vos délais.",position:"40% center"},
+ {id:"maritime",name:"Fret maritime",image:"fret-maritime",alt:"Illustration générée par IA d’une professionnelle de la logistique devant un porte-conteneurs",Icon:Ship,description:"Une solution de transport au volume.",position:"40% center"},
  {id:"cargo",name:"Cargo et colis",image:"cargo",alt:"Illustration de la préparation de colis dans un entrepôt",Icon:Package,description:"Pour vos marchandises à partir de 30 kg.",position:"42% center"},
- {id:"electronique",name:"Électronique",image:"electronique",alt:"Illustration d’une femme présentant un ordinateur dans son emballage",Icon:Laptop,description:"Téléphones, ordinateurs et matériel électronique.",position:"45% center"}
+ {id:"electronique",name:"Électronique",image:"electronique",alt:"Illustration générée par IA d’une femme présentant un ordinateur dans son emballage",Icon:Laptop,description:"Téléphones, ordinateurs et matériel électronique.",position:"45% center"}
 ];
 export function IllustratedServices({list}:{list:Service[]}){
  const standard=list.find(s=>s.id==="standard");

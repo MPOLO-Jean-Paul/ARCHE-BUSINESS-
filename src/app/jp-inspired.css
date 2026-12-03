@@ -119,3 +119,41 @@
 @media(max-width:640px){.office-location{margin-top:28px;padding-top:22px}.office-map-actions .btn{width:100%;justify-content:space-between}.office-map-frame{border-radius:16px}.home-location-actions{width:100%}.office-map-placeholder small{font-size:12px}}
 /* Native dialog closed state must remain hidden even with author CSS. */
 .arche-search-dialog:not([open]){display:none!important}
+
+/* V0.9.8 — présentation institutionnelle, rythme éditorial JP Services */
+.about-hero{background:var(--soft);border-bottom:1px solid var(--line)}
+.about-hero-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);align-items:center;gap:clamp(24px,6vw,84px);padding-block:clamp(38px,6vw,92px)}
+.about-hero h1 em{font-style:normal;color:var(--primary)}
+.about-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.about-actions .btn{border-radius:999px}
+.about-signature{min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;padding:clamp(22px,4vw,48px);border-left:1px solid var(--line-strong)}
+.about-signature .brand-mark{width:122px;height:70px}
+.about-signature .logo-dark{display:none}
+[data-theme=dark] .about-signature .logo-light{display:none}
+[data-theme=dark] .about-signature .logo-dark{display:block}
+.about-signature>strong{font-size:clamp(1.4rem,2.5vw,2rem);letter-spacing:-.04em}
+.about-signature p{font-weight:600;color:var(--primary);margin:0}
+.about-signature>span:last-child{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.about-mission{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:clamp(22px,5vw,65px);align-items:start}
+#main .about-mission-lead{font-size:clamp(1.2rem,1.1rem + .65vw,1.65rem);font-weight:600;line-height:1.5;color:var(--ink);margin:0 0 18px}
+.about-values{background:var(--soft);border-block:1px solid var(--line)}
+.about-values .sectionhead>p{max-width:360px;font-size:14px;margin:0}
+.about-value-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
+.about-value{min-width:0;border-top:1px solid var(--line-strong);padding:20px 4px 6px}
+.about-value h3{font-size:1.1rem;line-height:1.35;margin:14px 0 8px}
+.about-value p{font-size:14px;line-height:1.65;margin:0}
+.about-sector-intro{margin:0 0 24px;max-width:670px}
+.about-sector-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.about-sector{display:grid;grid-template-columns:48px minmax(0,1fr) 19px;align-items:start;gap:14px;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel);min-width:0;transition:border-color .22s var(--ease),background-color .22s var(--ease)}
+.about-sector h3{font-size:1.1rem;line-height:1.35;margin:4px 0 6px}
+.about-sector p{font-size:14px;line-height:1.6;margin:0}
+.about-sector>svg:last-child{color:var(--primary);margin-top:6px}
+.about-sector:hover{border-color:var(--primary);background:var(--soft)}
+.about-local{display:flex;justify-content:space-between;align-items:center;gap:24px;border-top:1px solid var(--line)}
+.about-local p svg{display:inline;vertical-align:middle;color:var(--primary);margin-right:6px}
+.about-local .btn{flex:none}
+.about-image-credit{padding-block:0 24px}.about-image-credit p{font-size:12px;color:var(--muted);line-height:1.6;margin:0}
+@media(max-width:960px){.about-value-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.about-hero-layout,.about-mission,.about-sector-grid{grid-template-columns:1fr;gap:20px}.about-signature{padding:18px 0 0;border-left:0;border-top:1px solid var(--line)}.about-signature .brand-mark{width:82px;height:48px}.about-actions .primary{width:100%;justify-content:space-between}.about-value-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.about-value{padding:14px 0 0}.about-value p{font-size:13.5px}.about-sector{padding:15px;gap:12px;grid-template-columns:40px minmax(0,1fr) 18px}.about-sector .icon-box{width:40px;height:40px}.about-local{flex-direction:column;align-items:flex-start}.about-local .btn{width:100%;justify-content:space-between}}
+@media(max-width:360px){.about-value-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.about-sector{transition:none!important}}

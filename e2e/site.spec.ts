@@ -14,7 +14,7 @@ test("Consentement, refus, retrait et protection",async({page,context})=>{await 
 test("Guide commercial et FAQ",async({page})=>{await page.goto("/");await expect(page.locator(".guide-item")).toHaveCount(4);await page.locator(".faq-list summary").first().click();await expect(page.locator(".faq-list details").first()).toHaveAttribute("open","");});
 test("Comparaison aérienne et continuité du calculateur",async({page})=>{await page.goto("/");await expect(page.locator(".comparison-option")).toHaveCount(2);await page.locator(".comparison-option").last().getByRole("link",{name:"Estimer le coût"}).click();await expect(page.locator(".estimator select")).toHaveValue("standard");await page.getByRole("link",{name:"Demander un devis pour ce service"}).click();await expect(page.locator("main select[name=service]")).toHaveValue("standard");});
 test("Navigation accessible et mouvement réduit",async({page})=>{await page.emulateMedia({reducedMotion:"reduce"});await page.setViewportSize({width:320,height:800});await page.goto("/");expect(await page.locator(".hero-brief,.customer-visual").evaluate(e=>getComputedStyle(e).animationName)).toBe("none");await page.goto("/page-inexistante-arche");await expect(page.getByRole("heading",{name:"Cette page n’est plus disponible."})).toBeVisible();await page.getByRole("link",{name:"Voir les prestations",exact:true}).click();await expect(page).toHaveURL(/services$/);});
-test("Visuels d’accueil ou présentation de repli",async({page})=>{await page.goto("/");if(await page.locator(".customer-visual").count()){for(const src of ["hero-retrait","fret-aerien","fret-maritime","cargo","electronique"]){const response=await page.request.get("/media/"+src+".webp");expect(response.status()).toBe(200);expect(response.headers()["content-type"]).toContain("image/webp");}await expect(page.locator(".illustrated-service")).toHaveCount(4);await expect(page.locator(".media-disclaimer")).toBeVisible();}else{await expect(page.locator(".hero-brief")).toBeVisible();expect(await page.locator(".illustrated-services").count()).toBe(0);}});
+test("Visuels d’accueil ou présentation de repli",async({page})=>{await page.goto("/");if(await page.locator(".customer-visual").count()){for(const src of ["hero-retrait","fret-aerien","fret-maritime","cargo","electronique"]){const response=await page.request.get("/media/"+src+".webp");expect(response.status()).toBe(200);expect(response.headers()["content-type"]).toContain("image/webp");}await expect(page.locator(".illustrated-service")).toHaveCount(4);await expect(page.locator(".media-disclaimer,.customer-visual figcaption")).toHaveCount(0);}else{await expect(page.locator(".hero-brief")).toBeVisible();expect(await page.locator(".illustrated-services").count()).toBe(0);}});
 test("Cadres photographiques lisibles et homogènes",async({page})=>{
  await page.emulateMedia({reducedMotion:"reduce"});await page.goto("/");
  await expect(page.locator(".customer-frame")).toBeVisible();
@@ -102,4 +102,16 @@ test("Localisation exacte et carte facultative",async({page})=>{
  const contact=await page.request.get("/contact");expect(contact.headers()["content-security-policy"]).toContain("frame-src https://maps.google.com https://www.google.com");
  const home=await page.request.get("/");expect(home.headers()["content-security-policy"]).toContain("frame-src 'none'");
  await page.goto("/");await page.getByRole("link",{name:"Nous localiser"}).click();await expect(page).toHaveURL(/contact#localisation/);
+});
+
+test("Présentation institutionnelle et accueil épuré",async({page})=>{
+ await page.emulateMedia({reducedMotion:"reduce"});await page.goto("/");
+ await expect(page.locator(".customer-visual figcaption,.media-disclaimer")).toHaveCount(0);
+ await page.goto("/a-propos");
+ for(const name of ["Notre mission","Nos valeurs","Nos secteurs d’activité"])await expect(page.getByRole("heading",{name,exact:true})).toBeVisible();
+ await expect(page.locator(".about-value")).toHaveCount(5);
+ await expect(page.locator(".about-sector")).toHaveCount(6);
+ await expect(page.locator(".about-image-credit")).toContainText("générées par IA");
+ for(const width of [320,375,768,1440]){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();}
+ await page.locator(".about-sector").first().click();await expect(page).toHaveURL(/services\/express$/);
 });
