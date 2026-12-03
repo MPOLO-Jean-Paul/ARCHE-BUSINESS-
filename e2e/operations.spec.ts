@@ -14,7 +14,7 @@ expect((await admin.post("/api/admin/login",{headers,data:{...credentials,otp:co
 expect((await publicApi.post("/api/admin/login",{headers,data:{...credentials,otp:code}})).status()).toBe(401);
 const email="agent-"+randomUUID()+"@example.test";const password="agent-test-password-123";
 expect((await admin.patch("/api/admin",{headers,data:{kind:"createAgent",email,password}})).status()).toBe(200);
-const [user]=await db`select id from users where email=${email}`;const [quote]=await db`select id,data,jsonb_typeof(data) as kind from quotes where reference=${ref}`;expect(quote.kind).toBe("object");expect(quote.data).toMatchObject({name:data.name,weight:35});
+const [user]=await db`select id from users where email=${email}`;const [quote]=await db`select id,data,privacy_notice_version,jsonb_typeof(data) as kind from quotes where reference=${ref}`;expect(quote.kind).toBe("object");expect(quote.privacy_notice_version).toBe("2026-12-03");expect(quote.data).toMatchObject({name:data.name,weight:35});
 expect((await agent.post("/api/admin/login",{headers,data:{email,password}})).status()).toBe(200);
 expect((await agent.get("/api/admin/export")).status()).toBe(403);
 expect((await agent.patch("/api/admin",{headers,data:{kind:"quote",id:quote.id,status:"en cours"}})).ok()).toBeFalsy();

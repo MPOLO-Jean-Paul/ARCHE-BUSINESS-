@@ -1,0 +1,7 @@
+# Préparation de la conformité — V0.8
+Référence légale à faire examiner : ordonnance-loi RDC 23/010 du 13 mars 2023 portant Code du numérique (Journal officiel du 10 avril 2023). https://are.gouv.cd/download/ordonnance-loi-23-010-du-13-mars-portant-code-du-numerique/
+## Fonctionnalités
+Choix local nécessaire/préférences, valable 180 jours, retrait à tout moment, aucun traceur statistique/publicitaire. Thème non conservé sans autorisation. Session admin HttpOnly/Secure. Version de la notice jointe aux nouveaux devis ; les anciens ne sont pas artificiellement complétés. HMAC des identifiants de limitation de débit, contrôle origine/fetch metadata, CSP de base (unsafe-inline reste nécessaire à l'amorçage Next.js ; une CSP à nonces doit être étudiée), HSTS en production, no-store/noindex admin et APIs privées.
+## Avant ouverture publique
+Valider identité et contact juridique, finalités/bases juridiques, registre des traitements, formalités auprès de l'autorité compétente, prestataires et transferts, durées par catégorie, exceptions légales, procédures de droits et de réponse aux incidents, calendrier de sauvegarde et restauration. Définir la procédure d'accès et de suppression avec vérification d'identité et sans collecte excessive. Ne pas activer PUBLIC_LAUNCH sans ces validations et base de production dédiée. Aucune durée commerciale inventée ni purge automatique.
+Le service Render reste Free, sans base distante et formulaire désactivé. Le code n'est pas un avis juridique ni une certification de conformité. Aucun secret ajouté au dépôt.

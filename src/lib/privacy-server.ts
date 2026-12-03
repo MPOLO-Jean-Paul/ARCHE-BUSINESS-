@@ -1,0 +1,1 @@
+import "server-only";import {createHmac} from "node:crypto";export function privateRateKey(namespace:string,value:string){const secret=process.env.SESSION_SECRET;if(!secret||secret.length<32)throw Error("SESSION_SECRET manquante");return namespace+":"+createHmac("sha256",secret).update(namespace+"\0"+value).digest("hex");}
