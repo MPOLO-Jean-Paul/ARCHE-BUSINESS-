@@ -1,0 +1,2 @@
+export function csvCell(value:unknown){let s=String(value??"");if(/^[\s]*[=+\-@]|^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';}
+export function csvRow(values:unknown[]){return values.map(csvCell).join(",");}

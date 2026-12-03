@@ -1,0 +1,1 @@
+import {describe,it,expect} from "vitest";import {csvCell} from "../src/lib/csv";describe("Export CSV",()=>{it("neutralise les formules et échappe les guillemets",()=>{expect(csvCell("=2+2")).toBe("\"'=2+2\"");expect(csvCell('a"b')).toBe('"a""b"');});});
