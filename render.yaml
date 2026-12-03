@@ -1,0 +1,19 @@
+# Aperçu gratuit, aucun disque, aucune base payante.
+services:
+  - type: web
+    name: arche-business-preview
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: arche-business
+    buildCommand: corepack enable && pnpm install --no-frozen-lockfile --prod=false && pnpm build
+    startCommand: pnpm exec next start --hostname 0.0.0.0 --port "$PORT"
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: PUBLIC_LAUNCH
+        value: "0"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
