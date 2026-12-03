@@ -14,6 +14,6 @@ export const initial:Service[]=[
 {id:"maritime",name:"Fret maritime",description:"Transport par bateau, facturation au volume.",price:520,unit:"cbm",delay:"70 à 100 jours"},
 {id:"auto",name:"Automobiles et accessoires",description:"Demandez une proposition adaptée à votre envoi.",price:null,unit:null,delay:"À préciser"},
 {id:"construction",name:"Matériels de construction",description:"Transport sur demande.",price:null,unit:null,delay:"À préciser"}];
-export function priceLabel(s:Service){return s.price===null?"Sur demande":new Intl.NumberFormat("fr-CD",{maximumFractionDigits:2}).format(s.price)+" $"+(s.unit==="kg"?"/kg":s.unit==="piece"?"/pièce":s.unit==="cbm"?"/CBM":"");}
+export function priceLabel(s:Service){return s.price===null?"Sur demande":!s.unit?"Sur devis":new Intl.NumberFormat("fr-CD",{maximumFractionDigits:2}).format(s.price)+" $"+(s.unit==="kg"?"/kg":s.unit==="piece"?"/pièce":s.unit==="cbm"?"/CBM":"");}
 export function estimate(s:Service,amount:number){if(s.price===null||!s.unit||!Number.isFinite(amount)||amount<=0||amount<(s.minimum??0)||(s.unit==="piece"&&!Number.isInteger(amount)))return null;const total=amount*s.price;return Number.isFinite(total)?total:null;}
 export const statuses=["reçue","en cours","devis transmis","acceptée","refusée","clôturée"] as const;

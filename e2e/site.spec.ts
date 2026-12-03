@@ -14,22 +14,17 @@ test("Consentement, refus, retrait et protection",async({page,context})=>{await 
 test("Guide commercial et FAQ",async({page})=>{await page.goto("/");await expect(page.locator(".guide-item")).toHaveCount(4);await page.locator(".faq-list summary").first().click();await expect(page.locator(".faq-list details").first()).toHaveAttribute("open","");});
 test("Comparaison aérienne et continuité du calculateur",async({page})=>{await page.goto("/");await expect(page.locator(".comparison-option")).toHaveCount(2);await page.locator(".comparison-option").last().getByRole("link",{name:"Estimer le coût"}).click();await expect(page.locator(".estimator select")).toHaveValue("standard");await page.getByRole("link",{name:"Demander un devis pour ce service"}).click();await expect(page.locator("main select[name=service]")).toHaveValue("standard");});
 test("Navigation accessible et mouvement réduit",async({page})=>{await page.emulateMedia({reducedMotion:"reduce"});await page.setViewportSize({width:320,height:800});await page.goto("/");expect(await page.locator(".hero-brief,.customer-visual").evaluate(e=>getComputedStyle(e).animationName)).toBe("none");await page.goto("/page-inexistante-arche");await expect(page.getByRole("heading",{name:"Cette page n’est plus disponible."})).toBeVisible();await page.getByRole("link",{name:"Voir les prestations",exact:true}).click();await expect(page).toHaveURL(/services$/);});
-test("Visuels d’accueil ou présentation de repli",async({page})=>{await page.goto("/");if(await page.locator(".customer-visual").count()){for(const src of ["hero-retrait","fret-aerien","fret-maritime","cargo","electronique"]){const response=await page.request.get("/media/"+src+".webp");expect(response.status()).toBe(200);expect(response.headers()["content-type"]).toContain("image/webp");}await expect(page.locator(".illustrated-service")).toHaveCount(4);await expect(page.locator(".media-disclaimer,.customer-visual figcaption")).toHaveCount(0);}else{await expect(page.locator(".hero-brief")).toBeVisible();expect(await page.locator(".illustrated-services").count()).toBe(0);}});
-test("Cadres photographiques lisibles et homogènes",async({page})=>{
+test("Sans photos approuvées, les illustrations historiques ne sont pas affichées",async({page})=>{await page.goto("/");await expect(page.locator(".hero-brief")).toBeVisible();await expect(page.locator(".service-icon-cover")).toHaveCount(4);await expect(page.locator('img[src*="/media/hero-retrait.webp"],img[src*="%2Fmedia%2Fhero-retrait.webp"]')).toHaveCount(0);await page.goto("/services/express");await expect(page.locator(".detail-photo")).toHaveCount(0);});
+test("Cartes de prestations lisibles et homogènes",async({page})=>{
  await page.emulateMedia({reducedMotion:"reduce"});await page.goto("/");
- await expect(page.locator(".customer-frame")).toBeVisible();
+ await expect(page.locator(".hero-brief")).toBeVisible();
  await expect(page.locator(".illustrated-service")).toHaveCount(4);
  for(const width of [320,375,768,1024,1440]){
    await page.setViewportSize({width,height:900});
-   for(const img of await page.locator(".customer-image img,.service-photo img").all()){
-     await img.scrollIntoViewIfNeeded();
-     await expect.poll(async()=>img.evaluate((e:HTMLImageElement)=>e.complete&&e.naturalWidth>0)).toBeTruthy();
-     expect(await img.evaluate(e=>getComputedStyle(e).filter)).toBe("none");
-   }
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
    const cards=await page.locator(".illustrated-service").evaluateAll(es=>es.map(e=>({top:Math.round(e.getBoundingClientRect().top),height:e.getBoundingClientRect().height})));
    for(const a of cards)for(const b of cards)if(Math.abs(a.top-b.top)<=1)expect(Math.abs(a.height-b.height)).toBeLessThanOrEqual(2);
-   await page.locator(".customer-visual").scrollIntoViewIfNeeded();
+   await page.locator(".hero-brief").scrollIntoViewIfNeeded();
    await page.screenshot({path:"test-results/cadres-"+width+".png",fullPage:true});
  }
  await page.locator(".illustrated-service").first().getByRole("link",{name:"Demander un devis : Fret aérien"}).click();
@@ -51,7 +46,7 @@ test("Contraste renforcé, netteté et cibles tactiles",async({page})=>{
  await page.getByRole("button",{name:"Thème sombre"}).click();
  for(const v of (await ratio()).slice(0,6))expect(v).toBeGreaterThanOrEqual(4.5);
  expect((await ratio())[6]).toBeGreaterThanOrEqual(3);
- expect(await page.locator(".customer-image img").evaluate(e=>getComputedStyle(e).filter)).toBe("none");
+ await expect(page.locator(".service-cover-icon").first()).toBeVisible();
  await page.screenshot({path:"test-results/experience-mobile-dark.png",fullPage:true});
  await page.setViewportSize({width:1440,height:900});
  await page.screenshot({path:"test-results/experience-desktop-dark.png",fullPage:true});
@@ -116,7 +111,7 @@ test("Présentation institutionnelle et accueil épuré",async({page})=>{
  for(const name of ["Notre mission","Nos valeurs","Nos secteurs d’activité"])await expect(page.getByRole("heading",{name,exact:true})).toBeVisible();
  await expect(page.locator(".about-value")).toHaveCount(5);
  await expect(page.locator(".about-sector")).toHaveCount(6);
- await expect(page.locator(".about-image-credit")).toContainText("générées par IA");
+ await expect(page.locator(".about-image-credit")).toHaveCount(0);
  for(const width of [320,375,768,1440]){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();}
  await page.locator(".about-sector").first().click();await expect(page).toHaveURL(/services\/express$/);
 });
@@ -127,3 +122,21 @@ test("Parcours partenaires et navigation mobile",async({page})=>{await page.setV
 
 test("Continuité poids, quantité et dimensions",async({page})=>{await page.goto("/tarifs?service=cargo");await page.getByLabel("Poids facturable (kg)").fill("35");await page.getByRole("link",{name:"Demander un devis pour ce service"}).click();await expect(page.getByLabel("Poids (kg) *")).toHaveValue("35");await page.goto("/tarifs?service=maritime");for(const [label,val] of [["Longueur (m)","2"],["Largeur (m)","1"],["Hauteur (m)","1.5"]])await page.getByLabel(label,{exact:true}).fill(val);await page.getByRole("link",{name:"Demander un devis pour ce service"}).click();await expect(page.getByLabel("Longueur (m) *")).toHaveValue("2");await expect(page.getByLabel("Hauteur (m) *")).toHaveValue("1.5");});
 test("Recherche globale actualisée",async({page})=>{await page.route("**/api/services",route=>route.fulfill({json:[{id:"express",name:"Service actualisé",description:"Fret de recette",price:26,unit:"kg",delay:"5 à 7 jours"}]}));await page.goto("/");await page.getByRole("button",{name:"Rechercher sur le site"}).click();await page.getByRole("searchbox").fill("actualisé");await expect(page.getByRole("dialog").getByRole("link",{name:/Service actualisé/})).toBeVisible();await page.getByRole("searchbox").fill("maritime");await expect(page.getByRole("dialog").getByText("Aucun résultat.")).toBeVisible();});
+
+test("Accueil mobile : un seul appel au devis et choix de cookies compact", async ({page,context})=>{
+ await context.clearCookies();await page.setViewportSize({width:390,height:850});await page.goto("/");
+ await expect(page.locator(".navquote-home")).toBeHidden();
+ await expect(page.locator(".heroactions").getByRole("link",{name:"Demander un devis",exact:true})).toBeVisible();
+ await expect(page.locator(".privacy-banner")).toBeVisible();
+ expect((await page.locator(".privacy-banner").boundingBox())?.height).toBeLessThan(150);
+ await page.getByRole("button",{name:"Choisir",exact:true}).click();
+ await expect(page.getByRole("dialog",{name:"Préférences de cookies"})).toBeVisible();
+});
+
+test("Le tarif électronique sans unité n’est pas présenté comme un prix confirmé",async({page})=>{
+ await page.goto("/tarifs");
+ const row=page.getByRole("row",{name:/^Électronique 10 à 15 jours/});
+ await expect(row.getByText("Sur devis",{exact:true})).toBeVisible();
+ await expect(row.getByRole("link",{name:"Estimer"})).toHaveCount(0);
+ await page.goto("/services/electronique");await expect(page.getByRole("heading",{name:"Sur devis",exact:true})).toBeVisible();
+});

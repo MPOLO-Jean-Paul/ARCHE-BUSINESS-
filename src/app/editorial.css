@@ -65,3 +65,21 @@
 @media(max-width:640px){#main .page-title{font-size:clamp(1.8rem,7.7vw,2.65rem)}#main .heroactions .btn{font-size:14px}#main .service-card .service-actions .btn{min-height:44px;font-size:13px}#main .contact-option-heading strong{font-size:16px}#main .detail-photo{margin-bottom:20px}#main .tablewrap :is(td,th){padding:10px 8px;font-size:12px}#main .tariff-calculate{font-size:11px}#main .pricing-estimate .estimator{margin-top:6px}#main .policy-article h2{font-size:1.35rem}#main .policy-article p{font-size:14px}#main .admin-main .cards{gap:10px}#main .premium-callout{padding:22px}#main .partner-card{padding:14px}}
 @media(max-width:360px){#main .service-actions .primary{font-size:12px;padding-inline:9px}#main .contact-option-heading strong{font-size:14px}}
 @media(prefers-reduced-motion:reduce){#main .card,#main .btn,#main .service-card{transition:none!important}}
+
+/* Choix de confidentialité et visuels sobres tant que les photos réelles manquent. */
+.privacy-banner{width:min(calc(100% - 24px),830px);gap:12px;padding:11px 14px}
+.privacy-banner h2{margin:0 0 2px}
+.privacy-banner p{margin:0;line-height:1.35}
+.privacy-banner .privacy-icon{width:30px;height:30px}
+.privacy-banner .privacy-icon svg{width:18px}
+#main .service-icon-cover{aspect-ratio:auto;min-height:82px;display:flex;align-items:center;padding:12px 18px;color:var(--primary);background:var(--tonal)}
+.service-cover-icon{width:32px;height:32px}
+.partner-inline-link{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:960px){.header .actions .navquote-home{display:none}}
+@media(max-width:640px){
+ .privacy-banner{gap:7px;padding:8px 10px}
+ .privacy-banner-actions .btn:last-child{grid-column:auto}
+ .privacy-banner-actions .btn{line-height:1.2;padding:7px}
+ #main .hero-layout{padding-block:30px}
+ #main .heroactions{margin-block:18px}
+}

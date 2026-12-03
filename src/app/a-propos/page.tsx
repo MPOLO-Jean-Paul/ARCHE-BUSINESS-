@@ -49,5 +49,4 @@ export default async function Page(){const members=await publicDirectory("member
  <Members entries={members}/>
  <section className="shell section about-local" data-motion-section><div><span className="eyebrow">Notre proximité</span><h2>Votre interlocuteur à Lubumbashi.</h2><p><MapPin size={18}/> {address}, RDC.</p><p>Ouvrable du lundi au samedi.</p></div><Link href="/contact#localisation" className="btn secondary">Nous localiser <ArrowUpRight size={17}/></Link></section>
  <CTA/>
- <section className="shell about-image-credit" aria-label="À propos des visuels"><p>Crédits visuels : les images d’illustration du site sont générées par IA et ne représentent pas des clients, des locaux ou des moyens de transport réels d’Arche Business.</p></section>
  </>}

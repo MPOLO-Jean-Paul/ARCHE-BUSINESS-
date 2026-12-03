@@ -58,3 +58,10 @@ V0.10.0 publiée et CI complète réussie (migrations, compilation, tests, resta
 
 ## V0.10.2 — finition éditoriale et continuité commerciale
 V0.10.1 publiée et CI complète réussie. Nouvelle couche éditoriale pour l’ensemble des zones, images existantes réutilisées dans les détails, liens tarifaires vers le calculateur, poids/quantité/dimensions validés transmis au devis (aucune donnée d’identité dans l’URL), recherche globale du catalogue actif sans cache, gestion des dialogues et navigation, vérification de la connexion PostgreSQL par la route santé si configurée. Tests unitaires et navigateur supplémentaires. La base de production n’est pas connectée ; aucun lancement public, changement des tarifs ou abonnement engagé. Les visuels restent des illustrations et aucune photo d’équipe fictive n’est créée.
+
+## V0.10.3 — correctifs de l’audit
+Accueil mobile allégé, choix de cookies plus court et prix sans unité présenté
+sur devis. L’accueil utilise des icônes et un encart éditorial en attendant des
+photos réelles autorisées. Le pipeline de recette couvre l’enregistrement d’une
+demande depuis le formulaire mobile, sans publication automatique. Voir le
+[guide d’activation](docs/activation-partenariats.md) pour la configuration de production.

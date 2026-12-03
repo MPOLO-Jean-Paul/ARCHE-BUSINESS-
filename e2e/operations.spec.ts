@@ -50,3 +50,21 @@ expect((await admin.patch("/api/admin",{headers,data:{kind:"agentActive",id:user
 expect((await agent.patch("/api/admin",{headers,data:{kind:"quote",id:quote.id,status:"clôturée"}})).status()).toBe(401);
 expect((await admin.delete("/api/admin",{headers})).status()).toBe(200);expect((await admin.get("/api/admin/export")).status()).toBe(401);
 }finally{await db.end();await publicApi.dispose();await admin.dispose();await agent.dispose();}});
+
+test("Une demande saisie sur mobile est enregistrée sans publication automatique",async({page})=>{
+const d=postgres(process.env.DATABASE_URL!,{max:1});
+const email="recette-"+randomUUID()+"@example.test";
+const organization="Organisation de recette "+randomUUID().slice(0,8);
+try{
+ await page.setViewportSize({width:390,height:850});
+ await page.context().addCookies([{name:"arche_privacy",value:"v1.necessary",url:origin}]);
+ await page.goto("/");
+ await page.locator("#partenaires").getByRole("link",{name:"Devenir partenaire",exact:true}).click();
+ for(const [label,value] of [["Organisation ou entreprise",organization],["Nom du contact","Contact de recette"],["Secteur d’activité","Logistique"],["E-mail professionnel",email],["Téléphone / WhatsApp","+243999000009"],["Votre proposition","Collaboration fictive pour la recette."]])await page.getByLabel(label,{exact:true}).fill(value);
+ await page.getByRole("checkbox",{name:/J’ai lu/}).check();
+ await page.getByRole("button",{name:"Envoyer ma demande"}).click();
+ await expect(page.getByRole("heading",{name:"Demande reçue."})).toBeVisible();
+ expect(await d`select organization,status from partner_applications where email=${email}`).toEqual([{organization,status:"pending"}]);
+ await page.goto("/");await expect(page.locator("#partenaires")).not.toContainText(organization);
+}finally{await d`delete from partner_applications where email=${email}`;await d.end();}
+});
