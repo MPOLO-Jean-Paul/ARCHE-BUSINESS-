@@ -28,3 +28,6 @@ Configuration gratuite dans render.yaml et guide docs/deploiement-preview.md. Sa
 
 ## V0.5 — design et fluidité
 En-tête responsive, menu mobile accessible, thème persistant initialisé avant affichage, cartes de services homogènes, recherche et filtres locaux, tarifs et estimation en deux colonnes sur desktop, formulaires structurés et skeleton de chargement. Animations CSS légères, désactivées si l'utilisateur préfère limiter les mouvements. Aucun tarif, contact ni fonctionnement serveur modifié. Le service Render Free auto-déploie la branche arche-business ; vérifier la recette et le déploiement avant de qualifier cette version de validée.
+
+## V0.9 — parcours commercial et fluidité
+V0.8 validée par la CI et déployée sur Render. Comparaison des prestations aériennes avec les prix de la base, continuité du choix entre calculateur et devis, préparation locale du message WhatsApp en aperçu (aucun enregistrement, aucun envoi automatique), indicateur de navigation Next.js et pages de récupération. Respect des mouvements réduits. Tarifs et contacts inchangés. V0.9 à valider après compilation. La production reste fermée.

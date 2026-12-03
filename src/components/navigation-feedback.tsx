@@ -1,0 +1,1 @@
+"use client";import {useLinkStatus} from "next/link";export function NavigationFeedback(){const {pending}=useLinkStatus();return pending?<span className="nav-pending" aria-label="Chargement" role="status"/>:null;}
