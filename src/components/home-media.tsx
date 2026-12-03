@@ -1,4 +1,5 @@
 import Image from "next/image";
+import {AutoScrollRow} from "./auto-scroll-row";
 import Link from "next/link";
 import {Plane,Ship,Package,Laptop,ArrowUpRight,MapPin,Clock3} from "@/components/ui/icons";
 import {priceLabel,type Service} from "@/lib/catalog";
@@ -26,12 +27,12 @@ const items=[
 ];
 export function IllustratedServices({list}:{list:Service[]}){
  const standard=list.find(s=>s.id==="standard");
- return <div className="illustrated-services">{items.map(({id,name,image,alt,Icon,description,position})=>{
+ return <AutoScrollRow className="illustrated-services" label="Prestations de transport">{items.filter(item=>list.some(s=>s.id===item.id)).map(({id,name,image,alt,Icon,description,position},index)=>{
    const s=list.find(x=>x.id===id);if(!s)return null;
    return <article key={id} className="illustrated-service">
      <Link className="service-photo" href={"/services/"+id} aria-label={"Découvrir "+name}>
        <Image src={"/media/"+image+".webp"} alt={alt} fill sizes="(max-width: 640px) calc(100vw - 48px), (max-width: 1100px) 46vw, 290px" loading="lazy" quality={85} style={{objectPosition:position}}/>
-       <span className="photo-category" aria-hidden="true"><Icon size={17}/><span>{name}</span></span>
+       <span className="photo-number" aria-hidden="true">{String(index+1).padStart(2,"0")}</span><span className="photo-category" aria-hidden="true"><Icon size={20}/></span>
      </Link>
      <div className="illustrated-copy">
        <h3>{name}</h3><p>{description}</p>
@@ -39,8 +40,8 @@ export function IllustratedServices({list}:{list:Service[]}){
          <span className="illustrated-rate"><small>{id==="express"&&standard?"Standard / Express":"Tarif indicatif"}</small><strong>{id==="express"&&standard?priceLabel(standard)+" · "+priceLabel(s):priceLabel(s)}</strong>{id==="electronique"&&<small>Unité à confirmer</small>}</span>
          <span className="illustrated-delay"><Clock3 size={15}/>{id==="express"&&standard?standard.delay+" / "+s.delay:s.delay}</span>
        </div>
-       <div className="illustrated-actions"><Link className="btn secondary" href={"/services/"+id}>Détails <ArrowUpRight size={15}/></Link><Link className="btn primary" href={"/devis?service="+id} aria-label={"Demander un devis : "+name}>Devis</Link></div>
+       <div className="illustrated-actions"><Link className="btn secondary" href={"/services/"+id}>Découvrir <ArrowUpRight size={17}/></Link><Link className="btn primary" href={"/devis?service="+id} aria-label={"Demander un devis : "+name}>Devis</Link></div>
      </div>
    </article>
- })}</div>;
+ })}</AutoScrollRow>;
 }

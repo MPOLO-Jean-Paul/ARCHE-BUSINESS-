@@ -40,3 +40,6 @@ Référence consultée : JP-SERVICES-SITE, branche ccr-598b649d-2fiktj, commit 0
 
 ## V0.9.5 — navigation de pied de page et animations
 Bouton Retour en haut avec ancre de repli, focus clavier et défilement respectant la préférence de mouvement réduit. Animations d’entrée discrètes sur les sections, sans masquer les contenus avant le chargement JS. Correction de la mesure de contraste Playwright : conversion des couleurs CSS valides via le navigateur, sans assouplir les seuils. Version 0.9.4 publiée, compilation réussie mais 19/20 scénarios réussis (NaN dans le calcul de contraste). Les nouveaux tests restent à valider. Aucun changement de tarif, d’image, de traitement des données ou d’hébergement.
+
+## V0.9.6 — référence JP Services mobile
+BackToTop flottant (icône seule, après 1,5 écran), AutoScrollRow repris du dépôt JP-SERVICES-SITE, branche ccr-598b649d-2fiktj. Cartes mobiles à défilement horizontal, points, pause, arrêt hors écran et mouvement réduit ; grille desktop conservée. En-tête mobile menu à gauche, symbole Arche transparent, recherche locale fonctionnelle et devis. Pied de page clair tonal avec variante sombre, contraste renforcé, boutons d’accueil arrondis. Les cinq photographies approuvées et les tarifs restent intacts. Recherche locale sans journalisation. V0.9.5 validée et publiée. V0.9.6 à vérifier après compilation et tests.
