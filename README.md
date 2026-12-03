@@ -25,3 +25,6 @@ Recette V0.3.1 intégralement réussie (8 scénarios Playwright, compilation et 
 
 ## V0.4.1 — aperçu Render
 Configuration gratuite dans render.yaml et guide docs/deploiement-preview.md. Sans base et avec PUBLIC_LAUNCH=0, le catalogue est disponible, l'administration neutralisée. Route /api/health et script de vérification de l'URL. V0.4.0 a compilé et réussi 8/9 scénarios ; le test canonical accepte désormais la normalisation Next.js avec ou sans slash. La nouvelle recette est à confirmer. Aucun service distant créé par ce commit.
+
+## V0.5 — design et fluidité
+En-tête responsive, menu mobile accessible, thème persistant initialisé avant affichage, cartes de services homogènes, recherche et filtres locaux, tarifs et estimation en deux colonnes sur desktop, formulaires structurés et skeleton de chargement. Animations CSS légères, désactivées si l'utilisateur préfère limiter les mouvements. Aucun tarif, contact ni fonctionnement serveur modifié. Le service Render Free auto-déploie la branche arche-business ; vérifier la recette et le déploiement avant de qualifier cette version de validée.
