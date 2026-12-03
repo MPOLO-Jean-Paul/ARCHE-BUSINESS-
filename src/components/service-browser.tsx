@@ -1,4 +1,4 @@
-"use client";import {useState} from "react";import {Search,X,Plane,Ship,Package,Layers} from "lucide-react";import type {Service} from "@/lib/catalog";import {ServiceCard} from "./visual";
+"use client";import {useState} from "react";import {Search,X,Plane,Ship,Package,Layers} from "@/components/ui/icons";import type {Service} from "@/lib/catalog";import {ServiceCard} from "./visual";
 const filters=[{id:"all",name:"Toutes",Icon:Layers},{id:"air",name:"Fret aérien",Icon:Plane},{id:"sea",name:"Maritime",Icon:Ship},{id:"other",name:"Spécialisées",Icon:Package}];
 const group=(id:string)=>["express","standard","cargo"].includes(id)?"air":id==="maritime"?"sea":"other";
 const normalize=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();

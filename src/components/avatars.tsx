@@ -1,0 +1,3 @@
+import {Headset} from "@/components/ui/icons";import Link from "next/link";
+export function AvatarGroup(){return <div className="avatar-group" aria-hidden="true">{[1,2,3].map(n=><img key={n} src={"/illustrations/avatar-"+n+".svg"} width={44} height={44} alt="" loading="lazy"/>)}</div>}
+export function SupportStrip(){return <section className="shell support-strip"><div className="support-avatars"><AvatarGroup/></div><div className="support-copy"><span className="eyebrow">Service commercial</span><h2>Un interlocuteur pour votre expédition.</h2><p>Choisissez le contact qui vous convient pour discuter de votre envoi.</p></div><Link className="btn secondary" href="/contact"><Headset size={19}/> Contacter l’équipe</Link></section>}
