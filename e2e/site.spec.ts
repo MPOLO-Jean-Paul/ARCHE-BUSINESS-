@@ -120,3 +120,5 @@ test("Présentation institutionnelle et accueil épuré",async({page})=>{
  for(const width of [320,375,768,1440]){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();}
  await page.locator(".about-sector").first().click();await expect(page).toHaveURL(/services\/express$/);
 });
+
+test("Membres et adhésion partenaires",async({page})=>{await page.goto("/");await expect(page.getByRole("heading",{name:"Nos partenaires."})).toBeVisible();await page.getByRole("link",{name:"Devenir partenaire",exact:true}).click();await expect(page).toHaveURL(/partenariat$/);await expect(page.getByRole("heading",{name:"Devenir partenaire."})).toBeVisible();await page.goto("/a-propos");await expect(page.getByRole("heading",{name:"Membres",exact:true})).toBeVisible();});

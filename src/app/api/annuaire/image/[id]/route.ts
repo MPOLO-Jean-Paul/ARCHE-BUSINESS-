@@ -1,0 +1,3 @@
+import {sql} from "drizzle-orm";import {db} from "@/lib/db";import {z} from "zod";
+export const dynamic="force-dynamic";
+export async function GET(_req:Request,{params}:{params:Promise<{id:string}>}){const {id}=await params;if(!process.env.DATABASE_URL||!z.uuid().safeParse(id).success)return new Response(null,{status:404});const rows=await db().execute(sql`select image from directory_entries where id=${id} and published=true and image is not null`);if(!rows.length)return new Response(null,{status:404});const data=rows[0].image as Buffer;return new Response(new Uint8Array(data),{headers:{"Content-Type":"image/webp","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});}

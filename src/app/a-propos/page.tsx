@@ -1,4 +1,6 @@
 import Link from "next/link";
+import {publicDirectory} from "@/lib/directory";import {Members} from "@/components/directory-public";
+export const dynamic="force-dynamic";
 import {pageMetadata} from "@/lib/seo";
 import {CTA} from "@/components/visual";
 import {BrandMark} from "@/components/brand-mark";
@@ -23,7 +25,7 @@ const sectors=[
  {Icon:Boxes,title:"Matériels de construction",description:"Solutions de transport à étudier selon la nature et le volume des matériels.",href:"/services/construction"},
 ];
 
-export default function Page(){return <>
+export default async function Page(){const members=await publicDirectory("member");return <>
  <section className="about-hero"><div className="shell about-hero-layout">
   <div><span className="eyebrow"><span className="dot"/> Qui sommes-nous ?</span><h1 className="page-title">Arche Business, <em>à vos côtés.</em></h1>
    <p className="lead">Basée à Lubumbashi, Arche Business propose des solutions de fret international et d’accompagnement logistique pour les particuliers, commerçants et entreprises.</p>
@@ -44,6 +46,7 @@ export default function Page(){return <>
   <p className="about-sector-intro">Des solutions de transport adaptées à la diversité des marchandises et aux besoins logistiques de nos clients.</p>
   <div className="about-sector-grid">{sectors.map(({Icon,title,description,href},i)=><Link key={href} href={href} className="about-sector"><span className="icon-box"><Icon size={24}/></span><div><small>{String(i+1).padStart(2,"0")}</small><h3>{title}</h3><p>{description}</p></div><ArrowUpRight size={19}/></Link>)}</div>
  </section>
+ <Members entries={members}/>
  <section className="shell section about-local" data-motion-section><div><span className="eyebrow">Notre proximité</span><h2>Votre interlocuteur à Lubumbashi.</h2><p><MapPin size={18}/> {address}, RDC.</p><p>Ouvrable du lundi au samedi.</p></div><Link href="/contact#localisation" className="btn secondary">Nous localiser <ArrowUpRight size={17}/></Link></section>
  <CTA/>
  <section className="shell about-image-credit" aria-label="À propos des visuels"><p>Crédits visuels : les images d’illustration du site sont générées par IA et ne représentent pas des clients, des locaux ou des moyens de transport réels d’Arche Business.</p></section>

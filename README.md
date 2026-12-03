@@ -49,3 +49,6 @@ Suppression des deux légendes visibles sur l’accueil, conservation des crédi
 
 ## V0.9.9 — correction de l’intégration cartographique
 Le document initial conserve sa CSP lors des navigations Next.js côté client. Autorisation étroite des chemins Google Maps sur les pages publiques, interdiction des cadres tiers dans l’administration et maintien des autres protections. URL canonique www.google.com/maps, chargement après consentement explicite et lien externe de secours permanent. Test navigateur vérifiant le contenu du cadre simulé après accès direct ET depuis l’accueil ; le fournisseur réel doit encore être vérifié sur le site publié. V0.9.8 publiée et CI réussie.
+
+## V0.10.0 — Membres et partenariats
+Migration 006 : annuaire public modéré, demandes d’adhésion privées. Administration réservée aux admins ; création, modification, ordre, publication, retrait, suppression, photos/logos JPEG/PNG/WebP réencodés côté serveur et stockés dans PostgreSQL. Une acceptation crée une fiche partenaire brouillon, jamais publiée automatiquement. Aucun contact privé dans le carrousel. Sans base ni lancement public, sections vides réelles et demande via WhatsApp, pas de faux partenaires. Exécuter pnpm db:migrate sur la base privée avant activation. Pas de changement de configuration Render ni de base payante.
