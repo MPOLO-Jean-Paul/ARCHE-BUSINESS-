@@ -1,1 +1,1 @@
-import {services} from "@/lib/db";export async function GET(){return Response.json(await services());}
+import {services} from "@/lib/db";export const dynamic="force-dynamic";export async function GET(){try{return Response.json(await services(),{headers:{"Cache-Control":"no-store"}});}catch{return Response.json({error:"Catalogue indisponible"},{status:503,headers:{"Cache-Control":"no-store"}});}}

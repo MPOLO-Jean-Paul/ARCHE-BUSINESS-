@@ -1,0 +1,67 @@
+/* Système éditorial Arche Business : sobriété, contraste, rythme et lisibilité. */
+:root{--editorial-radius:14px;--editorial-gap:clamp(16px,2.1vw,28px);--editorial-shadow:0 12px 32px -24px #102f4740}
+[data-theme=dark]{--editorial-shadow:0 12px 32px -24px #0008}
+#main .page-title{max-width:25ch;margin-block:16px 20px}
+#main .lead{max-width:65ch}
+#main .sectionhead h2{margin-block:10px 0}
+#main .sectionhead>p{max-width:42ch;line-height:1.6}
+#main .sectionhead .eyebrow{letter-spacing:.015em}
+#main .hero h1{max-width:16ch}
+#main .heroactions .btn{font-size:15px}
+#main .customer-frame{box-shadow:var(--editorial-shadow);border-color:var(--line)}
+#main .customer-frame-info p{font-size:13px}
+#main .quicklinks{box-shadow:none}
+#main .quicklinks a:hover{background:var(--soft)}
+#main .guide-item,#main .journey-step{box-shadow:none}
+#main .guide-item{border-radius:10px}
+#main .journey-step h3{line-height:1.35}
+#main .service-card{padding:clamp(16px,2vw,24px);border-radius:var(--editorial-radius);box-shadow:none;min-height:0}
+#main .service-card p{flex:1;min-height:0;margin-bottom:18px;font-size:14px;line-height:1.65}
+#main .service-card h3{font-size:clamp(1.06rem,1rem + .3vw,1.23rem);line-height:1.35;margin-top:16px}
+#main .service-card .cardbottom{margin-top:auto;padding-top:14px}
+#main .service-card .cardbottom strong{font-variant-numeric:tabular-nums}
+#main .service-actions{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+#main .service-actions .secondary{border:0;background:transparent;color:var(--primary);justify-content:flex-start;padding-inline:0}
+#main .service-actions .primary{padding-inline:13px;border-radius:999px}
+#main .service-card-top{align-items:flex-start}
+#main .service-delay{font-size:12px;line-height:1.4;text-align:right;max-width:55%;white-space:normal}
+#main .detail-photo{position:relative;aspect-ratio:16/9;border-radius:var(--editorial-radius);overflow:hidden;background:var(--soft);margin-bottom:26px}
+#main .detail-photo img{object-fit:cover;filter:none}
+#main .detail-price{border-radius:var(--editorial-radius);box-shadow:none}
+#main .detail-price>h2{font-size:clamp(1.8rem,3vw,2.65rem);font-variant-numeric:tabular-nums}
+#main .detail-price>.btn{width:100%;justify-content:space-between}
+#main .tariff-service{font-weight:550;color:var(--ink)}
+#main .tariff-service:hover,#main .tariff-calculate:hover{text-decoration:underline;text-underline-offset:3px}
+#main .tariff-calculate{display:block;font-size:12px;font-weight:550;color:var(--primary);margin-top:3px}
+#main .tablewrap td:last-child{font-variant-numeric:tabular-nums}
+#main .pricing-estimate .estimator{margin-top:26px;box-shadow:none}
+#main .estimate-panel{border-radius:10px}
+#main .formgrid .form-section{border-bottom:1px solid var(--line);padding-block:4px 12px}
+#main .quote-form,#main .partner-preview .formgrid,#main .quote-preparation{box-shadow:none}
+#main .form-section h2{line-height:1.4;letter-spacing:-.02em}
+#main .contact-option{box-shadow:none;border-radius:var(--editorial-radius)}
+#main .contact-option-heading strong{font-size:clamp(14px,1.6vw,18px)}
+#main .contact-option .wa-mark{flex-shrink:0}
+#main .support-strip{border-radius:0;box-shadow:none;border-width:1px 0}
+#main .premium-callout{border-radius:var(--editorial-radius);box-shadow:none}
+#main .about-value-grid{gap:var(--editorial-gap)}
+#main .about-sector,#main .member-card,#main .partner-card{border-radius:var(--editorial-radius)}
+#main .member-card .member-portrait{border-radius:10px}
+#main .partner-card .partner-logo{background:#fff;border-color:#d5dfe7}
+#main .partner-card .partner-logo .directory-initials{color:#103f64}
+#main .policy-article{line-height:1.75}
+#main .policy-article h2{margin-top:30px;line-height:1.3}
+#main .policy-article p{max-width:74ch}
+#main .admin-sidebar{border-radius:12px;box-shadow:none}
+#main .admin-main .card,#main .directory-admin .card{box-shadow:none;border-radius:12px}
+#main .admin-quote{border-left:3px solid var(--line-strong)}
+#main .admin-main .cards article h2{font-variant-numeric:tabular-nums}
+.privacy-banner{box-shadow:0 8px 32px #0002}
+.privacy-dialog:not([open]){display:none!important}
+.privacy-banner-actions .btn{min-height:44px}
+.navlinks a:focus-visible,.arche-back-to-top:focus-visible{outline-offset:2px}
+@media(min-width:961px){#main .detail-price{position:sticky;top:115px}#main .pricing-estimate{position:sticky;top:115px}}
+@media(max-width:960px){#main .service-actions .primary{padding-inline:11px}}
+@media(max-width:640px){#main .page-title{font-size:clamp(1.8rem,7.7vw,2.65rem)}#main .heroactions .btn{font-size:14px}#main .service-card .service-actions .btn{min-height:44px;font-size:13px}#main .contact-option-heading strong{font-size:16px}#main .detail-photo{margin-bottom:20px}#main .tablewrap :is(td,th){padding:10px 8px;font-size:12px}#main .tariff-calculate{font-size:11px}#main .pricing-estimate .estimator{margin-top:6px}#main .policy-article h2{font-size:1.35rem}#main .policy-article p{font-size:14px}#main .admin-main .cards{gap:10px}#main .premium-callout{padding:22px}#main .partner-card{padding:14px}}
+@media(max-width:360px){#main .service-actions .primary{font-size:12px;padding-inline:9px}#main .contact-option-heading strong{font-size:14px}}
+@media(prefers-reduced-motion:reduce){#main .card,#main .btn,#main .service-card{transition:none!important}}
