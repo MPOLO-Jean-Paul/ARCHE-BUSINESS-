@@ -1,0 +1,4 @@
+import type {Metadata} from "next";import {Geist,Geist_Mono} from "next/font/google";import {Header,Footer} from "@/components/shell";import "./globals.css";
+const geist=Geist({subsets:["latin"],variable:"--font-geist",display:"swap"});const mono=Geist_Mono({subsets:["latin"],variable:"--font-mono",display:"swap"});
+export const metadata:Metadata={title:{default:"Arche Business — Fret international",template:"%s | Arche Business"},description:"Fret aérien et maritime à Lubumbashi. Consultez les tarifs et demandez un devis.",robots:process.env.PUBLIC_LAUNCH==="1"?undefined:{index:false,follow:false}};
+export default function Layout({children}:{children:React.ReactNode}){return <html lang="fr" suppressHydrationWarning className={geist.variable+" "+mono.variable}><body><a className="skip" href="#main">Aller au contenu</a><Header/><main id="main">{children}</main><Footer/></body></html>}

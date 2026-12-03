@@ -1,0 +1,2 @@
+import postgres from "postgres";import bcrypt from "bcryptjs";
+const {DATABASE_URL,ADMIN_EMAIL,ADMIN_PASSWORD}=process.env;if(!DATABASE_URL||!ADMIN_EMAIL||!ADMIN_PASSWORD||ADMIN_PASSWORD.length<14)throw Error("Configurer DATABASE_URL, ADMIN_EMAIL et ADMIN_PASSWORD (14 caractères min.)");const db=postgres(DATABASE_URL,{max:1});try{await db`insert into users(email,password_hash,role) values(${ADMIN_EMAIL.toLowerCase()},${await bcrypt.hash(ADMIN_PASSWORD,12)},'admin') on conflict(email) do nothing`;console.log("Compte initial traité");}finally{await db.end();}

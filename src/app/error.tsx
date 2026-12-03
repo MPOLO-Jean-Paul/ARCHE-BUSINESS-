@@ -1,0 +1,1 @@
+"use client";export default function ErrorPage({reset}:{reset:()=>void}){return <section className="shell section"><h1>Service temporairement indisponible</h1><p>Veuillez réessayer ou contacter Arche Business.</p><button className="btn primary" onClick={reset}>Réessayer</button></section>}

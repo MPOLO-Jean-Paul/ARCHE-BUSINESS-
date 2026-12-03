@@ -1,3 +1,9 @@
-# Arche Business
+# Arche Business — V1 de recette
+Branche dédiée `arche-business`. Référence technique et graphique : JP-SERVICES-SITE, branche ccr-598b649d-2fiktj (Next.js 16, React 19, TypeScript, Geist, Tailwind 4, icônes Lucide, PostgreSQL/Drizzle). Adaptation bleu marine/orange, surfaces sobres, navigation responsive, illustrations SVG non photographiques. Aucun code métier JP Services ni donnée de ses clients réutilisés.
 
-Site de fret international. Développement V1 en branche `arche-business`.
+## Démarrage
+Node 22 et pnpm 10. Installer avec `pnpm install`, copier .env.example vers .env.local, configurer DATABASE_URL et SESSION_SECRET (32 caractères minimum), SITE_URL (origine HTTPS finale). Pour les scripts, exporter les variables dans le terminal : `pnpm db:migrate` puis `pnpm db:admin` avec ADMIN_EMAIL et ADMIN_PASSWORD. Effacer le mot de passe initial des variables ensuite. `pnpm dev`, `pnpm typecheck`, `pnpm test`, `pnpm build`.
+
+Le catalogue de démonstration est disponible sans base ; une base configurée mais inaccessible produit une erreur visible, pas de faux devis. Le formulaire est bloqué tant que PUBLIC_LAUNCH=0. Ne pas ouvrir en production avant validation juridique, MFA, protection anti-abus globale/IP, tests de sauvegarde/restauration et tests de recette. Authentification JWT et bcrypt de base, rôle vérifié en base à chaque requête ; révocation de session individuelle et MFA à compléter. Administration : consultation (100 dernières demandes), modification des statuts et des prestations, journal SQL ; affectation des agents, gestion des comptes, filtres, exports et audit avancé restent à compléter. Pas de suivi V2 sans validation.
+
+Tarifs corrigés d'après les dernières instructions : express 26 USD/kg, standard 19,50 USD/kg, électronique 22 USD (unité inconnue), ordinateur 100 USD/pièce. Les autres tarifs viennent du cahier des charges. QR définitif à créer vers SITE_URL/contact seulement après validation du domaine et test sur appareils. Les illustrations sont schématiques, pas des photos de l'entreprise. Pas de domaine ni d'adresse électronique inventés.

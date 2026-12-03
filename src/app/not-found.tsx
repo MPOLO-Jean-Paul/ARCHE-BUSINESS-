@@ -1,0 +1,1 @@
+import Link from "next/link";export default function NotFound(){return <section className="shell section"><h1>Page introuvable</h1><Link className="btn primary" href="/">Retour à l’accueil</Link></section>}

@@ -1,0 +1,1 @@
+import type {MetadataRoute} from "next";export default function sitemap():MetadataRoute.Sitemap{const url=process.env.SITE_URL;if(!url||process.env.PUBLIC_LAUNCH!=="1")return [];return ["/","/services","/tarifs","/contact","/a-propos","/devis","/confidentialite"].map(p=>({url:new URL(p,url).href}));}

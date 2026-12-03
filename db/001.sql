@@ -1,0 +1,5 @@
+create table if not exists services(id text primary key,data jsonb not null,position integer not null,active boolean not null default true);
+create table if not exists users(id uuid primary key default gen_random_uuid(),email text unique not null,password_hash text not null,role text not null check(role in ('admin','agent')),active boolean not null default true);
+create table if not exists quotes(id uuid primary key default gen_random_uuid(),reference text unique not null,request_key uuid unique not null,service_id text references services(id),data jsonb not null,status text not null default 'reçue',agent_id uuid references users(id),created_at timestamptz default now(),updated_at timestamptz default now());
+create table if not exists audit(id bigint generated always as identity primary key,actor uuid references users(id),action text not null,entity text not null,created_at timestamptz default now());
+create table if not exists limits(key text primary key,window_start timestamptz not null,hits integer not null);
