@@ -19,3 +19,6 @@ Le dépôt utilise des identifiants Git SHA-256 : la CI initialise Git avec le f
 
 ## V0.3.1 — correctifs de recette
 Le premier build V0.3 a réussi, ainsi que 6 des 8 scénarios Playwright. Le stockage JSONB du catalogue contenait des chaînes JSON au lieu d'objets. Migration 004 : réparation des chaînes valides, contraintes d'intégrité et paramètres SQL explicitement typés texte avant conversion JSONB. Sauvegarder avant migration sur une base existante ; si une chaîne est invalide, la migration échoue et demande une intervention. Le catalogue est désormais validé côté serveur. En préproduction, le formulaire de devis est remplacé par un accès clair aux contacts WhatsApp. Le menu mobile inclut un accès direct au devis et se ferme avec Échap. Les tests restent à relancer sur ce commit.
+
+## V0.4 — expérience et mise en production préparée
+Recette V0.3.1 intégralement réussie (8 scénarios Playwright, compilation et restauration PostgreSQL). V0.4 ajoute un parcours d'expédition sur l'accueil, métadonnées et sitemap des prestations, données structurées sans coordonnées inventées, changement de mot de passe avec révocation des sessions. Le nouveau commit reste à valider. Le domaine, les mentions juridiques, la base distante et les photographies officielles restent à confirmer. Aucun suivi V2 ni lancement public automatique.

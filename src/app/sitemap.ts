@@ -1,1 +1,2 @@
-import type {MetadataRoute} from "next";export default function sitemap():MetadataRoute.Sitemap{const url=process.env.SITE_URL;if(!url||process.env.PUBLIC_LAUNCH!=="1")return [];return ["/","/services","/tarifs","/contact","/a-propos","/devis","/confidentialite"].map(p=>({url:new URL(p,url).href}));}
+import type {MetadataRoute} from "next";import {publicOrigin} from "@/lib/seo";import {services} from "@/lib/db";export const dynamic="force-dynamic";
+export default async function sitemap():Promise<MetadataRoute.Sitemap>{const url=publicOrigin();if(!url||process.env.PUBLIC_LAUNCH!=="1")return [];return ["/","/services","/tarifs","/contact","/a-propos","/devis","/confidentialite",...(await services()).map(s=>"/services/"+s.id)].map(p=>({url:new URL(p,url).href}));}
