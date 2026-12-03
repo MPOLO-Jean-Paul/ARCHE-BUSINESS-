@@ -1,4 +1,4 @@
-import {test,expect,request} from "@playwright/test";import {randomUUID} from "node:crypto";import {otpCode} from "../src/lib/otp";import postgres from "postgres";
+import {test,expect,request} from "@playwright/test";import {randomUUID} from "node:crypto";import {otpCode} from "../src/lib/otp";import postgres from "postgres";import sharp from "sharp";
 const origin="http://localhost:3000";const headers={origin,"content-type":"application/json"};
 test("devis, idempotence, droits, MFA, révocation",async()=>{const publicApi=await request.newContext({baseURL:origin});const admin=await request.newContext({baseURL:origin});const agent=await request.newContext({baseURL:origin});const db=postgres(process.env.DATABASE_URL!,{max:1});try{
 const data={requestKey:randomUUID(),name:"Client de recette",phone:"+243999000001",service:"cargo",origin:"Origine test",destination:"Destination test",weight:"35",description:"Marchandise de test",consent:"yes"};
@@ -23,10 +23,19 @@ expect((await agent.patch("/api/admin",{headers,data:{kind:"quote",id:quote.id,s
 const csv=await admin.get("/api/admin/export");expect(csv.status()).toBe(200);expect(await csv.text()).toContain("Client de recette");const edit=await admin.patch("/api/admin",{headers,data:{kind:"service",id:"express",name:"Fret aérien express",description:"Pour vos envois prioritaires.",delay:"5 à 7 jours",price:26}});expect(edit.status()).toBe(200);const [service]=await db`select data,jsonb_typeof(data) as kind from services where id='express'`;expect(service.kind).toBe("object");expect(service.data).toMatchObject({price:26,unit:"kg"});
 const entryForm={kind:"member",name:"Membre de recette",subtitle:"Logistique",position:"1",published:"on",authorized:"on"};
 expect((await agent.post("/api/admin/annuaire",{headers:{origin},multipart:entryForm})).status()).toBe(403);
-const member=await admin.post("/api/admin/annuaire",{headers:{origin},multipart:entryForm});expect(member.status(),await member.text()).toBe(200);const memberId=(await member.json()).id;
+const picture=await sharp({create:{width:16,height:16,channels:3,background:"#ffffff"}}).png().toBuffer();
+const member=await admin.post("/api/admin/annuaire",{headers:{origin},multipart:{...entryForm,image:{name:"test.png",mimeType:"image/png",buffer:picture}}});expect(member.status(),await member.text()).toBe(200);const memberId=(await member.json()).id;
 expect(await (await publicApi.get("/a-propos")).text()).toContain("Membre de recette");
+const publicImage=await publicApi.get("/api/annuaire/image/"+memberId);expect(publicImage.status()).toBe(200);expect(publicImage.headers()["content-type"]).toContain("image/webp");expect((await sharp(await publicImage.body()).metadata()).format).toBe("webp");
+expect((await publicApi.get("/api/admin/annuaire/image/"+memberId)).status()).toBe(404);
+expect((await admin.get("/api/admin/annuaire/image/"+memberId)).status()).toBe(200);
+expect((await admin.post("/api/admin/annuaire",{headers:{origin},multipart:{id:memberId,kind:"member",name:"Membre de recette",subtitle:"Logistique",position:"1"}})).status()).toBe(200);
+expect((await publicApi.get("/api/annuaire/image/"+memberId)).status()).toBe(404);expect((await admin.get("/api/admin/annuaire/image/"+memberId)).status()).toBe(200);
 const application={requestKey:randomUUID(),organization:"Partenaire de recette",contactName:"Contact privé de recette",email:"partenaire@example.test",phone:"+243999000009",sector:"Logistique",message:"Proposition de collaboration pour la recette.",consent:"yes"};
 expect((await publicApi.post("/api/partenariats",{headers,data:application})).status()).toBe(201);
+expect((await publicApi.post("/api/partenariats",{headers,data:application})).status()).toBe(200);
+expect((await publicApi.post("/api/partenariats",{headers,data:{...application,message:"Une proposition modifiée."}})).status()).toBe(409);
+expect((await publicApi.post("/api/partenariats",{headers,data:"{"})).status()).toBe(400);
 const [app]=await db`select id from partner_applications where request_key=${application.requestKey}`;
 expect((await agent.patch("/api/admin/annuaire",{headers,data:{id:app.id,action:"approve"}})).status()).toBe(403);
 expect((await admin.patch("/api/admin/annuaire",{headers,data:{id:app.id,action:"approve"}})).status()).toBe(200);

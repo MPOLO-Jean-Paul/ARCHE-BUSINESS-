@@ -10,7 +10,7 @@ import { Pause, Play } from "lucide-react";
 export function AutoScrollRow({ children, className, intervalMs = 4800, label }: { children: React.ReactNode; className?: string; intervalMs?: number; label: string }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const resumeRef = useRef<number | undefined>(undefined);
-  const count = Children.count(children);
+  const count = Children.toArray(children).length;
   const [active, setActive] = useState(0);
   const [scrollable, setScrollable] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -18,6 +18,7 @@ export function AutoScrollRow({ children, className, intervalMs = 4800, label }:
   const [manualPause, setManualPause] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
   const [tabVisible, setTabVisible] = useState(true);
+  const [focused,setFocused]=useState(false);
 
   const items = () => Array.from(trackRef.current?.children ?? []).filter(el=>el instanceof HTMLElement) as HTMLElement[];
 
@@ -49,7 +50,7 @@ export function AutoScrollRow({ children, className, intervalMs = 4800, label }:
     setActive(next);
   }, [reduceMotion]);
 
-  const playing = scrollable && visible && tabVisible && !reduceMotion && !held && !manualPause && count > 1;
+  const playing = scrollable && visible && tabVisible && !reduceMotion && !held && !focused && !manualPause && count > 1;
   useEffect(() => {
     if (!playing) return;
     const id = window.setInterval(() => {
@@ -73,7 +74,7 @@ export function AutoScrollRow({ children, className, intervalMs = 4800, label }:
   const release = (delay = 5000) => { window.clearTimeout(resumeRef.current); resumeRef.current = window.setTimeout(() => setHeld(false), delay); };
 
   return (
-    <div className="arche-autoscroll" data-playing={playing}>
+    <div className="arche-autoscroll" data-playing={playing} onFocusCapture={()=>setFocused(true)} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setFocused(false);}}>
       <div
         ref={trackRef}
         className={className}
@@ -92,7 +93,7 @@ export function AutoScrollRow({ children, className, intervalMs = 4800, label }:
       </div>
       {scrollable ? (
         <div className="arche-autoscroll-controls">
-          <div className="arche-autoscroll-dots" role="group" aria-label="Choisir un service">
+          <div className="arche-autoscroll-dots" role="group" aria-label="Choisir une carte">
             {Array.from({ length: count }, (_, i) => (
               <button key={i} type="button" aria-label={`Afficher la carte ${i + 1} sur ${count}`} aria-current={active === i ? "true" : undefined} onClick={() => { hold(); goTo(i); release(); }}>
                 <span />
