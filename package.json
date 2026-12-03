@@ -1,6 +1,6 @@
 {
   "name": "arche-business",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -15,7 +15,8 @@
     "test": "vitest run",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:admin": "tsx scripts/admin.ts",
-    "db:mfa": "tsx scripts/mfa.ts"
+    "db:mfa": "tsx scripts/mfa.ts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "next": "16.4.6",
@@ -38,6 +39,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "tsx": "^4.23.15",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.0",
+    "@playwright/test": "1.63.0"
   }
 }
