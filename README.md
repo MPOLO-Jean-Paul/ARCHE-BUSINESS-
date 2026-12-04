@@ -86,3 +86,6 @@ Pages publiques accueil et services consultées (HTTP 200, extraction mobile 393
 
 ## V0.10.10 — restauration des visuels existants
 V0.10.9 publiée et CI réussie. Les cinq WebP déjà validés par le propriétaire dans public/media sont rétablis, sans réencodage ni modification. Priorité aux photos réelles autorisées, sinon illustration validée explicitement identifiée, sinon pictogramme. Accueil, carrousel, catalogue et pages détaillées utilisent le même résolveur. Les crédits restent sur À propos, et une mention discrète intégrée aux images évite toute confusion avec les photos réelles. Tests de décodage et non-régression adaptés. Aucun changement du design général ou de l'hébergement.
+
+## V0.10.11 — référence internationale Maersk
+Benchmark DHL, Maersk, Flexport, FedEx (voir docs/reference-internationale.md). Bannière photo bord à bord, accès rapides aux opérations, traitement institutionnel des pages internes, cartes et boutons rectangulaires. Photos et identité Arche conservées. Correction du test historique qui attendait un pictogramme alors que les illustrations sont restaurées ; le test vérifie maintenant le décodage et l’absence de filtre, ou le pictogramme de secours. Nouveaux tests de mise en page à cinq largeurs. Déploiement sur Render Free existant.

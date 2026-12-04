@@ -8,7 +8,7 @@ export function CustomerVisual({src}:{src:string}){
  return <figure className="customer-visual">
    <div className="customer-frame">
      <div className="customer-image">
-       <Image src={src} alt={src.startsWith("/media/photos-approuvees/")?"Point de retrait Arche Business à Lubumbashi":"Illustration générée par IA : retrait de colis"} fill sizes="(max-width: 640px) calc(100vw - 48px), (max-width: 960px) 48vw, 570px" preload quality={85}/>{!src.startsWith("/media/photos-approuvees/")&&<span className="arche-visual-credit">Illustration IA</span>}
+       <Image src={src} alt={src.startsWith("/media/photos-approuvees/")?"Point de retrait Arche Business à Lubumbashi":"Illustration générée par IA : retrait de colis"} fill sizes="(max-width: 960px) 100vw, 68vw" preload quality={85}/>{!src.startsWith("/media/photos-approuvees/")&&<span className="arche-visual-credit">Illustration IA</span>}
      </div>
      <div className="customer-frame-info">
        <span className="customer-frame-icon"><Package size={23}/></span>
