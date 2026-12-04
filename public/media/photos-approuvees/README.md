@@ -3,5 +3,5 @@ Ajouter ici uniquement des fichiers WebP vérifiés et autorisés par Arche Busi
 - hero-retrait.webp : point de retrait à Lubumbashi.
 - fret-aerien.webp, fret-maritime.webp, cargo.webp et electronique.webp : images réelles correspondant aux prestations.
 
-Les visuels historiques d’illustration ne sont pas repris automatiquement. En l’absence de photo, le site affiche une présentation textuelle ou une icône.
+En l’absence de photo réelle autorisée, le site réutilise l’illustration validée de même nom dans public/media, avec une mention Illustration IA. Si les deux fichiers sont absents, une présentation textuelle ou une icône est utilisée.
 Les portraits et logos publiés se gèrent séparément dans Administration > Membres et partenaires.

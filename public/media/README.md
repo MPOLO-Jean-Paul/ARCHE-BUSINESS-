@@ -1,9 +1,2 @@
-# Visuels approuvés
-Ajouter les cinq WebP fournis dans ce dossier, sans renommer les fichiers :
-- hero-retrait.webp
-- fret-aerien.webp
-- fret-maritime.webp
-- cargo.webp
-- electronique.webp
-Les visuels sont générés par IA, à titre illustratif, et ne doivent pas être présentés comme des photographies de l'entreprise ou de ses clients. Le site conserve son accueil précédent tant que les cinq fichiers ne sont pas présents.
-Utiliser la série validée à lumière naturelle (Arche-Business-visuels-naturels.zip), et non la série précédente aux couleurs chaudes. Le cadrage de l’image principale est centré sur la cliente et ses colis. Les images sont optimisées en WebP qualité 88.
+# Visuels d’illustration validés
+Les cinq fichiers WebP historiques sont affichés à titre illustratif (générés par IA). Le site privilégie une photo réelle autorisée de même nom dans photos-approuvees/ lorsqu'elle existe. Sans aucun fichier correspondant, le pictogramme ou le bloc textuel reste disponible. Aucun fichier n'a été renommé ni modifié.

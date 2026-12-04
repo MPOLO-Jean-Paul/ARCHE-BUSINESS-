@@ -97,3 +97,7 @@
 }
 @media(max-width:360px){#main .illustrated-service{flex-basis:80%}#main .illustrated-service:last-child{margin-right:calc(20% - 16px)}#main .arche-service-row h3{font-size:21px}}
 @media(prefers-reduced-motion:reduce){.arche-service-visual,.arche-service-actions .btn{transition:none!important}}
+
+/* Mention intégrée dans le visuel, sans légende supplémentaire ni modification du cadrage. */
+.arche-visual-credit{position:absolute;bottom:10px;left:10px;z-index:2;padding:4px 7px;border-radius:6px;background:rgba(15,23,34,.85);color:#fff;font-size:10px;line-height:1.4;font-weight:500;pointer-events:none}
+.customer-image{position:relative}
