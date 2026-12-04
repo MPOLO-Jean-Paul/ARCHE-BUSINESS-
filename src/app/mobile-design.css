@@ -1,0 +1,167 @@
+/* Arche Business — conception mobile d’abord, écrans Android 320–600 CSS px.
+ * Une seule marque visible, rythme compact, cibles tactiles 44 px, contraste.
+ * Aucun changement des tarifs ni des données. */
+.brand-mark{position:relative;flex-shrink:0;min-width:0;overflow:hidden}
+.brand-mark>img{display:block;width:100%;height:100%;object-fit:contain;flex:none}
+.brand-mark>img.logo-dark{display:none!important}
+[data-theme=dark] .brand-mark:not(.brand-mark-inverse)>img.logo-light{display:none!important}
+[data-theme=dark] .brand-mark:not(.brand-mark-inverse)>img.logo-dark{display:block!important}
+.brand-mark-inverse>img.logo-light{display:block!important}
+.arche-drawer-head>a{min-width:0;flex:1;gap:9px}
+.arche-drawer-head>a>.brand-mark{flex:0 0 46px;width:46px;height:32px;min-width:46px}
+.arche-drawer-head .drawer-identity{min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.2}
+.arche-drawer-head .drawer-identity strong{font-size:15px;letter-spacing:-.025em;font-weight:680;white-space:normal}
+.arche-drawer-head .drawer-identity small{font-size:11px;color:var(--muted);font-weight:400}
+.arche-drawer-head>.icon-btn{flex:0 0 44px;margin-left:auto}
+.arche-drawer-nav section{margin:0 0 17px}
+.arche-drawer-nav h2{font-size:10px;letter-spacing:.07em;padding:0 3px 7px;margin-bottom:5px}
+.arche-drawer-nav a{min-height:44px;gap:11px;padding:8px 10px;border-radius:9px;font-size:14px;line-height:1.35}
+.arche-drawer-nav a>svg:first-child{width:19px;height:19px}
+.arche-drawer-nav a>svg:last-child{width:15px;height:15px}
+.arche-drawer-nav a[aria-current=page]{background:var(--tonal);font-weight:620}
+.arche-drawer-foot{padding:12px 16px max(12px,env(safe-area-inset-bottom))}
+.arche-drawer-foot .btn{font-size:13px;min-height:44px}
+.arche-drawer-foot>span{font-size:10.5px;line-height:1.4}
+.arche-drawer-nav{padding:14px 15px}
+.arche-drawer-head{padding:10px 15px}
+@media(max-width:960px){
+ .header .nav{min-height:60px;gap:4px}
+ .header .nav>.brand{min-width:0;flex:1;justify-content:flex-start;margin-right:0}
+ .header .nav .brand-mark{width:52px;height:34px}
+ .header .actions{gap:1px;padding:0;border:0}
+ .header .actions .icon-btn{min-width:44px;width:44px;height:44px;min-height:44px;padding:0}
+ .header .actions .navquote{font-size:13px;min-height:44px;padding:9px 12px;border-radius:10px}
+ .header .nav>#mobile-menu-toggle{flex:0 0 44px}
+ .arche-mobile-drawer[open]{width:min(338px,90vw)}
+}
+@media(max-width:640px){
+ .shell{width:calc(100% - 32px);max-width:100%}
+ #main .section{padding-block:30px}
+ #main .hero-layout{padding-block:25px 20px;gap:18px}
+ #main .hero h1{font-size:clamp(1.85rem,7.7vw,2.55rem);letter-spacing:-.04em;line-height:1.15;margin-block:12px 13px}
+ #main .hero .eyebrow{font-size:11px;letter-spacing:.01em}
+ #main .hero .lead{font-size:15px;line-height:1.65;margin:0}
+ #main .heroactions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-block:18px 12px;align-items:stretch}
+ #main .heroactions .btn{min-height:46px;padding:11px 16px;font-size:14px;border-radius:12px;width:100%;justify-content:space-between}
+ #main .heroactions .secondary{justify-content:center;min-width:0}
+ #main .trust{font-size:12px;gap:5px;flex-wrap:wrap}
+ #main .trust svg{width:15px;height:15px}
+ #main .hero-brief{border-radius:12px;box-shadow:none}
+ #main .brief-heading{padding:16px 15px 10px}
+ #main .brief-heading h2{font-size:18px;line-height:1.3;margin:6px 0}
+ #main .brief-heading p{font-size:13px;line-height:1.5;margin:0}
+ #main .brief-link{min-height:52px;padding:10px 14px;gap:10px}
+ #main .brief-link strong{font-size:14px}
+ #main .brief-link small{font-size:12px}
+ #main .brief-footer{padding:10px 14px;font-size:11px}
+ #main .quicklinks{margin-top:8px;border-radius:12px;box-shadow:none}
+ #main .quicklinks a{min-height:54px;gap:8px;padding:9px 10px}
+ #main .quicklinks a strong{font-size:12px;line-height:1.35}
+ #main .quicklinks a svg{flex:none;width:17px}
+ #main .sectionhead{display:flex;flex-direction:column;align-items:flex-start;gap:9px;margin-bottom:17px}
+ #main .sectionhead h2,#main .comparison-heading h2,#main .business-faq h2{font-size:clamp(1.43rem,6vw,1.95rem);letter-spacing:-.035em;line-height:1.24;margin-top:7px}
+ #main .sectionhead .textlink{min-height:36px;font-size:13px}
+ #main .arche-heading-layout{padding-block:20px 24px}
+ #main .arche-breadcrumb{margin-bottom:12px}
+ #main .arche-heading-copy h1,#main .page-title{font-size:clamp(1.72rem,7.4vw,2.3rem);line-height:1.19;letter-spacing:-.035em;margin-block:11px 12px}
+ #main .arche-heading-lead,#main .lead{font-size:15px;line-height:1.65;margin-top:10px}
+ #main .arche-page-body{padding-top:20px}
+ #main .catalog-toolbar{gap:10px}
+ #main .filter-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding:3px 2px 6px;scrollbar-width:thin;gap:6px}
+ #main .filter-tab{flex:none;white-space:nowrap;padding-inline:12px;min-height:44px;border-radius:10px;font-size:12px}
+ #main .catalog-search{min-height:46px;border-radius:11px}
+ #main .catalog-search input{font-size:16px}
+ #main .catalog-results-bar{margin-block:10px 15px}
+ #main .catalog-sort select{min-height:44px}
+ #main .cards{gap:12px}
+ #main .service-card{border-radius:14px;padding:16px;gap:0}
+ #main .service-card-top .icon-box{width:44px;height:44px;border-radius:10px}
+ #main .service-card-top .service-delay{font-size:12px;line-height:1.4}
+ #main .service-card h3{font-size:18px;line-height:1.3;margin:12px 0 7px}
+ #main .service-card p{font-size:14px;line-height:1.55;margin-bottom:12px}
+ #main .service-card .cardbottom{padding-top:10px}
+ #main .service-card .cardbottom strong{font-size:20px}
+ #main .service-actions{gap:10px;margin-top:10px;grid-template-columns:minmax(0,1fr) auto}
+ #main .service-actions .btn{min-height:44px;font-size:13px}
+ #main .service-actions .primary{border-radius:10px;padding-inline:13px}
+ #main .illustrated-services{margin-inline:-16px;padding-inline:16px;gap:12px;scroll-padding-inline:16px}
+ #main .illustrated-service{border-radius:14px;flex-basis:82%}
+ #main .illustrated-service:last-child{margin-right:calc(18% - 16px)}
+ #main .illustrated-copy{padding:13px 14px;gap:7px}
+ #main .illustrated-copy h3{font-size:17px}
+ #main .illustrated-copy>p{font-size:13px;line-height:1.5}
+ #main .illustrated-facts{padding-top:9px;gap:5px}
+ #main .illustrated-actions .primary{border-radius:10px}
+ #main .service-icon-cover{min-height:64px;border-radius:10px}
+ #main .comparison-grid{border-radius:12px;grid-template-columns:1fr}
+ #main .comparison-option{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px 12px;padding:14px 15px}
+ #main .comparison-label{grid-column:1}
+ #main .comparison-price{grid-column:2;grid-row:1;font-size:20px;margin:0;text-align:right}
+ #main .comparison-delay{grid-column:1/-1;margin:0;font-size:12px}
+ #main .comparison-option>p:not(.comparison-delay){grid-column:1/-1;font-size:13px;margin:0}
+ #main .comparison-option .btn{grid-column:1/-1;font-size:13px;margin-top:4px;min-height:44px;padding-inline:12px}
+ #main .guide-item{padding:12px 2px;grid-template-columns:42px minmax(0,1fr) 18px;gap:10px}
+ #main .guide-item strong{font-size:14px}
+ #main .guide-item small{font-size:13px;line-height:1.5}
+ #main .journey-grid{grid-template-columns:1fr}
+ #main .journey-step{display:grid;grid-template-columns:38px minmax(0,1fr) 18px;gap:5px 10px;align-items:center;padding:14px 0}
+ #main .journey-step .step-number{grid-column:1;grid-row:1;position:static;font-size:11px;align-self:start}
+ #main .journey-step .icon-box{grid-column:1;grid-row:2/4;width:38px;height:38px}
+ #main .journey-step h3{grid-column:2;grid-row:2;font-size:15px;margin:0}
+ #main .journey-step p{grid-column:2;grid-row:3;font-size:13px;margin:0}
+ #main .journey-step>svg{grid-column:3;grid-row:2/4;position:static}
+ #main .contact-option{padding:14px;border-radius:12px}
+ #main .contact-option-heading{margin-bottom:12px}
+ #main .contact-option-heading strong{font-size:17px;letter-spacing:-.015em}
+ #main .contact-actions{grid-template-columns:minmax(0,1fr) auto;gap:7px}
+ #main .contact-actions .btn{font-size:12px;min-height:44px;gap:5px;padding-inline:9px}
+ #main .contact-actions .wa-button>svg:last-child{display:none}
+ #main .contactdetails{gap:10px}
+ #main .contactdetails .card{padding:15px}
+ #main .office-map{border-radius:12px}
+ #main .card.formgrid,#main .quote-preparation,#main .partner-preview .card{padding:15px;border-radius:12px}
+ #main .formgrid{gap:14px}
+ #main .formgrid label,#main .formgrid input,#main .formgrid select,#main .formgrid textarea{min-width:0}
+ #main .formgrid label{font-size:13px}
+ #main .formgrid input:not([type=checkbox]),#main .formgrid select,#main .formgrid textarea{font-size:16px;border-radius:9px}
+ #main .form-section h2{font-size:18px}
+ #main .form-section p,#main .form-section small{font-size:13px;line-height:1.55}
+ #main .about-value-grid{grid-template-columns:1fr;gap:0}
+ #main .about-value{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;align-items:start;border:0;border-bottom:1px solid var(--line);padding:14px 0;border-radius:0;background:transparent}
+ #main .about-value .icon-box{grid-row:1/3;width:44px;height:44px}
+ #main .about-value h3{font-size:16px;margin:0}
+ #main .about-value p{font-size:13px;line-height:1.55;margin:0}
+ #main .member-card,#main .partner-card{border-radius:12px}
+ #main .directory-empty{border-radius:12px;padding:14px;gap:9px}
+ #main .arche-service-band{padding:20px;border-radius:14px}
+ #main .arche-service-band h2{font-size:23px}
+ #main .arche-band-action,#main .arche-band-ghost{border-radius:10px}
+ #main .recovery-page{min-height:0;padding-block:32px 36px;gap:0}
+ #main .recovery-symbol{width:44px;height:44px;margin-bottom:13px;border-radius:10px}
+ #main .recovery-symbol svg{width:23px;height:23px}
+ #main .recovery-page .page-title{max-width:20ch;margin:10px 0}
+ #main .recovery-page .lead{margin:0 0 18px}
+ #main .recovery-actions{gap:8px}
+ #main .recovery-actions .btn{min-height:46px}
+ .site-footer .footer-top{padding-block:20px;gap:12px}
+ .site-footer .footergrid{padding-block:20px;gap:18px 16px}
+ .site-footer .footergrid a{font-size:13px;min-height:40px}
+ .site-footer .footer-quote{min-height:46px;font-size:14px}
+ .site-footer .footend{font-size:12px}
+ /* Tarifs : une ligne sémantique par prestation, sans colonnes illisibles. */
+ #main .pricing-list .tablewrap{border:0;border-radius:0;overflow:visible}
+ #main .pricing-list table{display:block;min-width:0;width:100%}
+ #main .pricing-list thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ #main .pricing-list tbody{display:block}
+ #main .pricing-list tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:14px 0;border-bottom:1px solid var(--line);background:transparent}
+ #main .pricing-list tbody tr:first-child{border-top:1px solid var(--line)}
+ #main .pricing-list tbody td{border:0;padding:0!important;font-size:13px!important;min-width:0;white-space:normal;background:transparent}
+ #main .pricing-list tbody td:first-child{grid-column:1;grid-row:1;font-size:15px!important;line-height:1.4}
+ #main .pricing-list tbody td:nth-child(2){grid-column:1;grid-row:2;color:var(--muted)}
+ #main .pricing-list tbody td:last-child{grid-column:2;grid-row:1/3;text-align:right;max-width:110px}
+ #main .pricing-list td:last-child strong{font-size:15px;line-height:1.4}
+ #main .tariff-calculate{font-size:12px;min-height:36px;display:inline-flex;align-items:center}
+ #main .pricing-estimate{scroll-margin-top:85px}
+}
+@media(max-width:360px){.header .nav .brand-mark{width:45px}.header .actions .navquote{padding-inline:9px}.arche-drawer-head .drawer-identity strong{font-size:14px}#main .contact-actions .btn{font-size:11px;padding-inline:7px}#main .contact-actions .phone-button svg{display:none}#main .service-actions .primary{font-size:12px;padding-inline:10px}}
+@media(prefers-reduced-motion:reduce){.arche-mobile-drawer[open]{animation:none!important}}
