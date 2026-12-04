@@ -1,0 +1,45 @@
+/* JP Services : HeaderNav/MobileDrawer, material3.css, native-feel.css.
+   Une surface unie, icônes libres, typographie Geist, états tonals. */
+.arche-mobile-drawer[open]{
+ width:min(360px,92vw);max-width:100%;border:0;border-right:1px solid var(--line);
+ border-radius:0;background:var(--panel);font-family:var(--font-sans);
+ box-shadow:10px 0 32px rgb(12 29 45 / .13);
+ animation:arche-drawer-in .32s cubic-bezier(.22,1,.36,1) both;
+}
+.arche-mobile-drawer::backdrop{background:rgb(14 24 41 / .56);backdrop-filter:none;animation:arche-overlay-enter .22s ease both}
+.arche-drawer-head{background:var(--panel);padding:16px 20px;gap:10px;min-height:76px;border-bottom:1px solid var(--line)}
+.arche-drawer-head>a{gap:12px;min-width:0}
+.arche-drawer-head>a>.brand-mark{flex:0 0 48px;width:48px;height:32px;min-width:48px}
+.arche-drawer-head .drawer-identity strong{font-size:16px;font-weight:650;letter-spacing:-.035em;line-height:1.25}
+.arche-drawer-head .drawer-identity small{font-size:12px;line-height:1.4;color:var(--muted)}
+.arche-drawer-head>.icon-btn{border:0;border-radius:10px;background:transparent;box-shadow:none}
+.arche-drawer-head>.icon-btn:hover{background:var(--soft)}
+.arche-drawer-nav{padding:18px 16px 10px;scrollbar-width:thin;min-height:0}
+.arche-drawer-nav section{margin:0 0 21px}
+.arche-drawer-nav section:last-child{margin-bottom:0}
+.arche-drawer-nav h2{font:600 12px/1.5 var(--font-sans);letter-spacing:0;text-transform:none;color:var(--muted);padding:0 10px 8px;margin:0 0 5px;border-bottom:1px solid var(--line)}
+.arche-drawer-nav a{display:flex;align-items:center;gap:12px;padding:9px 11px;min-height:45px;border:1px solid transparent;border-radius:16px;background:transparent;color:var(--copy);font-weight:500;box-shadow:none;transition:background-color .2s var(--arche-motion),color .2s ease,transform .15s var(--arche-motion)}
+.arche-drawer-nav a[aria-current=page]{background:var(--tonal);color:var(--on-tonal);border-color:transparent;font-weight:600}
+.arche-drawer-nav a[aria-current=page]::before{display:none}
+.arche-drawer-nav .drawer-link-icon,.arche-drawer-nav a[aria-current=page] .drawer-link-icon{width:21px;height:22px;flex:0 0 21px;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--primary)}
+.arche-drawer-nav .drawer-link-icon svg{width:20px;height:20px;stroke-width:1.85}
+.arche-drawer-nav .drawer-link-text{font-size:14px;letter-spacing:-.008em;line-height:1.4;min-width:0}
+.arche-drawer-nav a>.drawer-link-arrow{color:var(--muted);width:17px;height:17px;opacity:.8;transition:transform .2s var(--arche-motion)}
+.arche-drawer-nav a[aria-current=page]>.drawer-link-arrow{color:var(--primary)}
+.arche-drawer-nav a:hover{background:var(--soft);color:var(--ink)}
+.arche-drawer-nav a[aria-current=page]:hover{background:var(--tonal);color:var(--on-tonal)}
+@media(hover:hover){.arche-drawer-nav a:hover>.drawer-link-arrow{transform:translateX(2px)}}
+.arche-drawer-nav a:active{transform:scale(.985)}
+.arche-drawer-foot{padding:15px 20px max(16px,env(safe-area-inset-bottom));gap:10px;background:var(--panel);border-top:1px solid var(--line)}
+.arche-drawer-foot>.drawer-whatsapp{display:flex;align-items:center;justify-content:flex-start;gap:10px;min-height:48px;padding-inline:16px;border:1px solid var(--line-strong);border-radius:999px;background:transparent;color:var(--ink);font:600 13px/1.4 var(--font-sans);box-shadow:none}
+.arche-drawer-foot>.drawer-whatsapp>span{flex:1}
+.arche-drawer-foot>.drawer-whatsapp:hover{background:var(--soft)}
+.arche-drawer-foot>.drawer-office{font-size:11px;color:var(--muted);line-height:1.5;text-align:center}
+.arche-mobile-drawer :focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+.arche-mobile-drawer[open][data-closing=true]{animation:arche-drawer-exit .2s cubic-bezier(.4,0,1,1) both;pointer-events:none}
+.arche-mobile-drawer[data-closing=true]::backdrop{animation:arche-drawer-scrim-exit .2s ease both}
+@keyframes arche-drawer-exit{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+@keyframes arche-drawer-scrim-exit{from{opacity:1}to{opacity:0}}
+@media(max-width:360px){.arche-drawer-head{padding-inline:15px}.arche-drawer-head .drawer-identity strong{font-size:15px}.arche-drawer-nav{padding-inline:12px}.arche-drawer-foot{padding-inline:15px}}
+@media(max-height:620px){.arche-drawer-head{min-height:64px;padding-block:9px}.arche-drawer-nav{padding-block:12px}.arche-drawer-nav section{margin-bottom:13px}.arche-drawer-foot{padding-block:10px}}
+@media(prefers-reduced-motion:reduce){.arche-mobile-drawer[open],.arche-mobile-drawer[open][data-closing=true],.arche-mobile-drawer::backdrop{animation:none!important}.arche-drawer-nav a,.arche-drawer-nav a>.drawer-link-arrow{transition:none!important;transform:none!important}}

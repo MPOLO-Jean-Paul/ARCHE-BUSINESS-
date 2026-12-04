@@ -104,3 +104,6 @@ Titre inchangé, découpage éditorial en deux lignes, largeur complète et tail
 
 ## V0.10.16 — typographie et accueil JP Services
 Sources JP-SERVICES-SITE ccr-598b649d-2fiktj : layout.tsx (Geist), responsive-type.css, material3.css, experience.css, desktop-elegance.css. Police Geist déjà chargée, désormais cohérente avec la référence : graisse 680, approche -.043em, fond lumineux, titre bicolore, boutons capsule, photo Arche conservée dans un cadre, aucun changement des données. Thème sombre maintenu. Test de deux lignes de 0.10.15 corrigé : mesure des hauteurs de lignes plutôt que des rectangles Range qui renvoyaient 0. La nouvelle recette reste à confirmer.
+
+## V0.10.17 — tiroir latéral sobre JP Services
+Référence relue : HeaderNav/MobileDrawer, material3.css et native-feel.css de JP-SERVICES-SITE (058172857692c035129940ab02e9e2979a792a70). Surfaces unies, icônes libres sans tuiles, libellés Geist 14 px, état actif tonal 16 px, séparateurs fins et bouton WhatsApp capsule. Animation d’ouverture 320 ms, fermeture 200 ms, respect du mouvement réduit, focus et accès clavier conservés. Pas de modification des autres pages, des données ni des protections. V0.10.16 publiée et CI réussie. Nouvelle recette à confirmer.
