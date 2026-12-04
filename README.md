@@ -95,3 +95,6 @@ Suppression des étiquettes superposées, conservation de l'information honnête
 
 ## V0.10.13 — correctif des dépendances images
 L'audit CI 47274363308 a détecté trois avis élevés concernant sharp et ses bibliothèques natives (GHSA-f88m-g3jw-g9cj, GHSA-rgj7-g3m4-5g8c, GHSA-wq5f-xc86-pv6w). Mise à niveau vers 0.35.5 et override pour les dépendances transitives. Le contrôle pnpm audit --prod --audit-level high reste bloquant en CI. Nouvelle validation requise avant de considérer les alertes corrigées.
+
+## V0.10.14 — interactions et listes personnalisées
+V0.10.13 publiée et audit CI réussi. ChoiceField remplace les select du calculateur, devis, catalogue et administration par un dialogue accessible : panneau inférieur sur mobile, dialogue centré sur desktop, recherche accent-insensible, détails tarifaires, focus, Échap, navigation clavier et valeur de formulaire conservée. Tiroir affiné, surfaces légèrement lumineuses, press states et transitions courtes, mouvement réduit respecté. Tests de non-régression adaptés. Aucun changement de tarif ni de sécurité.
