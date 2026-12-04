@@ -99,3 +99,9 @@
 #main .arche-service-visual{aspect-ratio:16/10}
 }
 @media(prefers-reduced-motion:reduce){#main .global-freight-hero *,#main .global-operation-dock *{animation:none!important;transition:none!important}}
+
+/* Accueil : deux lignes éditoriales sur mobile, sans contrainte de hauteur ni texte tronqué. */
+@media(max-width:640px){
+ #main .global-freight-hero #freight-hero-title{width:100%;max-width:none;font-size:clamp(1.25rem,6.7vw,2.25rem);line-height:1.19;letter-spacing:-.035em;margin-block:16px 17px;text-wrap:wrap}
+ #main .global-freight-hero #freight-hero-title .freight-title-line{display:block;white-space:normal;max-width:100%}
+}

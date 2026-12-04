@@ -98,3 +98,6 @@ L'audit CI 47274363308 a détecté trois avis élevés concernant sharp et ses b
 
 ## V0.10.14 — interactions et listes personnalisées
 V0.10.13 publiée et audit CI réussi. ChoiceField remplace les select du calculateur, devis, catalogue et administration par un dialogue accessible : panneau inférieur sur mobile, dialogue centré sur desktop, recherche accent-insensible, détails tarifaires, focus, Échap, navigation clavier et valeur de formulaire conservée. Tiroir affiné, surfaces légèrement lumineuses, press states et transitions courtes, mouvement réduit respecté. Tests de non-régression adaptés. Aucun changement de tarif ni de sécurité.
+
+## V0.10.15 — titre accueil mobile
+Titre inchangé, découpage éditorial en deux lignes, largeur complète et taille responsive. Aucun changement desktop. Tests de mise en page aux largeurs 320 à 640 CSS px ; retour naturel à la ligne si agrandissement d’accessibilité. V0.10.14 publiée et CI réussie.
