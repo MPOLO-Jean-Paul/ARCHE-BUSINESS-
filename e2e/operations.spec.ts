@@ -68,3 +68,5 @@ try{
  await page.goto("/");await expect(page.locator("#partenaires")).not.toContainText(organization);
 }finally{await d`delete from partner_applications where email=${email}`;await d.end();}
 });
+
+test("Initialisation non autorisée sans configuration dédiée",async({request})=>{const r=await request.post("/api/admin/initialisation",{headers:{origin,"content-type":"application/json"},data:{}});expect(r.status()).toBe(404);const page=await request.get("/admin/initialisation");expect(await page.text()).toContain("L’initialisation est indisponible");});

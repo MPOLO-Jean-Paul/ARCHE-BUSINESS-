@@ -153,3 +153,5 @@
 @media(max-width:960px){.header #main-navigation{display:none!important}}
 @media(max-width:640px){.catalog-sort{gap:4px}.catalog-sort select{max-width:160px;font-size:12px}#main .filter-tab{font-size:12px;gap:6px}}
 @media(prefers-reduced-motion:reduce){.arche-mobile-drawer[open],.arche-mobile-drawer::backdrop{animation:none!important}}
+
+.setup-secret{display:grid;gap:12px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}.setup-secret code{font-family:var(--font-mono),monospace;font-size:15px;overflow-wrap:anywhere;color:var(--ink);letter-spacing:.03em}.setup-secret .btn{justify-self:start}.setup-secret p{margin:0;font-size:13px}

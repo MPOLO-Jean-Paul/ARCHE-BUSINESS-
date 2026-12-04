@@ -1,0 +1,2 @@
+import {createHash,timingSafeEqual} from "node:crypto";
+export function validSetupCode(code:string,hash:string|undefined,expires:string|undefined,now=Date.now()){if(!hash||!expires||!/^[a-f0-9]{64}$/i.test(hash)||!Number.isFinite(Date.parse(expires))||now>=Date.parse(expires)||!/^[a-f0-9]{64}$/i.test(code))return false;return timingSafeEqual(createHash("sha256").update(code.toLowerCase()).digest(),Buffer.from(hash,"hex"));}
