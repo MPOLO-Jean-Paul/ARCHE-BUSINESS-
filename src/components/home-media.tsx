@@ -8,7 +8,7 @@ export function CustomerVisual({src}:{src:string}){
  return <figure className="customer-visual">
    <div className="customer-frame">
      <div className="customer-image">
-       <Image src={src} alt={src.startsWith("/media/photos-approuvees/")?"Point de retrait Arche Business à Lubumbashi":"Illustration générée par IA : retrait de colis"} fill sizes="(max-width: 960px) 100vw, 68vw" preload quality={85}/>{!src.startsWith("/media/photos-approuvees/")&&<span className="arche-visual-credit">Illustration IA</span>}
+       <Image src={src} alt={src.startsWith("/media/photos-approuvees/")?"Point de retrait Arche Business à Lubumbashi":"Illustration générée par IA : retrait de colis"} fill sizes="(max-width: 960px) 100vw, 68vw" preload quality={85}/>
      </div>
      <div className="customer-frame-info">
        <span className="customer-frame-icon"><Package size={23}/></span>
@@ -31,7 +31,7 @@ export function IllustratedServices({list,photos}:{list:Service[];photos:Record<
    return <article key={id} className="illustrated-service">
      <Link className={src?"service-photo":"service-photo service-icon-cover"} href={"/services/"+id} aria-label={"Découvrir "+name}>
        {src?<Image src={src} alt="" fill sizes="(max-width: 640px) calc(100vw - 48px), (max-width: 1100px) 46vw, 290px" loading="lazy" quality={85} style={{objectPosition:position}}/>:<Icon className="service-cover-icon" size={38} aria-hidden="true"/>}
-       {src&&!src.startsWith("/media/photos-approuvees/")&&<span className="arche-visual-credit">Illustration IA</span>}<span className="photo-number" aria-hidden="true">{String(index+1).padStart(2,"0")}</span>{src&&<span className="photo-category" aria-hidden="true"><Icon size={20}/></span>}
+       <span className="photo-number" aria-hidden="true">{String(index+1).padStart(2,"0")}</span>{src&&<span className="photo-category" aria-hidden="true"><Icon size={20}/></span>}
      </Link>
      <div className="illustrated-copy">
        <h3>{name}</h3><p>{description}</p>
