@@ -101,3 +101,6 @@ V0.10.13 publiée et audit CI réussi. ChoiceField remplace les select du calcul
 
 ## V0.10.15 — titre accueil mobile
 Titre inchangé, découpage éditorial en deux lignes, largeur complète et taille responsive. Aucun changement desktop. Tests de mise en page aux largeurs 320 à 640 CSS px ; retour naturel à la ligne si agrandissement d’accessibilité. V0.10.14 publiée et CI réussie.
+
+## V0.10.16 — typographie et accueil JP Services
+Sources JP-SERVICES-SITE ccr-598b649d-2fiktj : layout.tsx (Geist), responsive-type.css, material3.css, experience.css, desktop-elegance.css. Police Geist déjà chargée, désormais cohérente avec la référence : graisse 680, approche -.043em, fond lumineux, titre bicolore, boutons capsule, photo Arche conservée dans un cadre, aucun changement des données. Thème sombre maintenu. Test de deux lignes de 0.10.15 corrigé : mesure des hauteurs de lignes plutôt que des rectangles Range qui renvoyaient 0. La nouvelle recette reste à confirmer.

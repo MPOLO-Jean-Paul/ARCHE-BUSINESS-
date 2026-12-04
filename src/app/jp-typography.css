@@ -1,0 +1,56 @@
+/* JP Services : layout.tsx (Geist), responsive-type.css, experience.css,
+ * material3.css et desktop-elegance.css, adaptés à l'identité Arche.
+ * Cette couche finale remplace les surcharges visuelles de la bannière sombre. */
+:root{--font-sans:var(--font-geist),system-ui,sans-serif;--font-geist-mono:var(--font-mono);--arche-hero-ink:#10151a;--arche-hero-accent:#103f64;--arche-hero-copy:#303e4a;--arche-hero-glow:#e8f0f8}
+[data-theme=dark]{--arche-hero-ink:#f4f7fa;--arche-hero-accent:#b6d8f3;--arche-hero-copy:#d2dce5;--arche-hero-glow:#22374a}
+body{font-family:var(--font-sans);font-optical-sizing:auto}
+button,input,select,textarea{font-family:inherit}
+#main .global-freight-hero{background:radial-gradient(ellipse 75% 85% at 91% 32%,var(--arche-hero-glow),transparent 79%),var(--canvas);color:var(--arche-hero-ink);border:0}
+#main .global-freight-hero .hero-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:clamp(25px,4vw,64px);padding-block:clamp(42px,5.8vw,86px);min-height:0}
+#main .global-freight-hero .global-hero-copy{max-width:none;width:100%;padding:0;min-width:0}
+#main .global-freight-hero #freight-hero-title{font-family:var(--font-sans);font-weight:680;font-size:clamp(2rem,3.55vw,3.95rem);line-height:1.13;letter-spacing:-.043em;color:var(--arche-hero-ink);margin:20px 0 24px;max-width:100%;text-wrap:balance}
+#main .global-freight-hero #freight-hero-title .freight-title-line{color:inherit}
+#main .global-freight-hero #freight-hero-title .freight-title-line:last-child{color:var(--arche-hero-accent)}
+#main .global-freight-hero .eyebrow{font:600 13.5px/1.5 var(--font-sans);color:var(--arche-hero-accent);letter-spacing:0;gap:10px;text-transform:none}
+#main .global-freight-hero .lead{color:var(--arche-hero-copy);font-weight:430;font-size:clamp(.95rem,1.25vw,1.16rem);line-height:1.7;letter-spacing:-.012em;max-width:54ch}
+#main .global-freight-hero .heroactions{gap:13px;margin-top:26px}
+#main .global-freight-hero .heroactions .btn{min-height:50px;border-radius:999px;padding-inline:20px;gap:16px;font-weight:600;font-size:14px}
+#main .global-freight-hero .heroactions .primary{background:var(--action);color:var(--on-action);border-color:var(--action);box-shadow:0 9px 24px -13px var(--primary)}
+#main .global-freight-hero .heroactions .primary:hover{background:var(--action-hover)}
+#main .global-freight-hero .heroactions .secondary{background:transparent;color:var(--arche-hero-ink);border-color:var(--line-strong)}
+#main .global-freight-hero .heroactions .secondary:hover{background:var(--soft)}
+#main .global-freight-hero .trust{color:var(--muted);gap:7px;margin-top:21px;font-size:12px}
+#main .global-freight-hero .trust svg{color:var(--arche-hero-accent)}
+#main .global-freight-hero :focus-visible{outline-color:var(--focus)}
+#main .global-freight-hero.has-hero-photo .customer-visual{position:relative;inset:auto;width:100%;height:auto;min-width:0;margin:0;pointer-events:auto}
+#main .global-freight-hero.has-hero-photo .customer-frame{height:auto;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 16px 40px -28px #10364f55;background:var(--panel)}
+#main .global-freight-hero.has-hero-photo .customer-image{height:auto;width:100%;aspect-ratio:5/4;border-radius:0}
+#main .global-freight-hero.has-hero-photo .customer-image::after{display:none}
+#main .global-freight-hero .customer-frame-info{display:flex;align-items:center;gap:10px;padding:14px 16px;color:var(--ink);background:var(--panel)}
+#main .global-freight-hero .customer-frame-info p{color:var(--muted)}
+#main .global-freight-hero .customer-location{color:var(--primary)}
+#main .global-operation-dock{margin-top:0;border-radius:14px;box-shadow:none}
+#main .sectionhead h2,#main .arche-heading-copy h1{font-weight:650;letter-spacing:-.04em}
+#main .illustrated-copy h3,#main .arche-service-row h3{font-weight:650;letter-spacing:-.025em}
+#main .sectionhead .eyebrow,#main .arche-overline{font-family:var(--font-sans);font-weight:600;letter-spacing:0;text-transform:none}
+@media(max-width:960px){
+ #main .global-freight-hero .hero-layout{width:calc(100% - 40px);max-width:680px;display:flex;flex-direction:column;gap:32px;padding-block:42px 32px}
+ #main .global-freight-hero .global-hero-copy{padding:0;margin:0}
+ #main .global-freight-hero.has-hero-photo .customer-image{aspect-ratio:16/10}
+}
+@media(max-width:640px){
+ #main .global-freight-hero .hero-layout{width:calc(100% - 40px);padding-block:clamp(35px,10vw,48px) 24px;gap:30px}
+ #main .global-freight-hero #freight-hero-title{font-size:clamp(1.22rem,6.45vw,2.25rem);line-height:1.18;letter-spacing:-.043em;font-weight:680;width:100%;max-width:none;margin-block:22px 19px;text-wrap:wrap}
+ #main .global-freight-hero #freight-hero-title .freight-title-line{display:block;max-width:100%;white-space:normal;text-wrap:wrap}
+ #main .global-freight-hero .lead{font-size:15px;line-height:1.72;letter-spacing:-.012em;margin:0}
+ #main .global-freight-hero .heroactions{display:flex;align-items:flex-start;gap:15px;margin-top:23px;margin-bottom:0}
+ #main .global-freight-hero .heroactions .primary{width:100%;justify-content:space-between;min-height:50px}
+ #main .global-freight-hero .heroactions .secondary{width:auto;min-height:49px;padding-inline:18px;justify-content:space-between}
+ #main .global-freight-hero .trust{margin-top:18px;flex-wrap:wrap}
+ #main .global-freight-hero.has-hero-photo .customer-frame{border-radius:18px}
+ #main .global-freight-hero .customer-frame-info{display:none}
+ #main .arche-heading-actions .btn,#main .arche-service-actions .btn,#main .illustrated-service .illustrated-actions .btn{border-radius:999px}
+ #main .illustrated-service{border-radius:20px}
+ #main .illustrated-service .service-photo{border-radius:0}
+}
+@media(max-width:360px){#main .global-freight-hero .hero-layout{width:calc(100% - 32px)}}
