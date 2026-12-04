@@ -71,3 +71,6 @@ Référence source vérifiée : JP-SERVICES-SITE, branche ccr-598b649d-2fiktj, c
 
 ## V0.10.5 — interactions JP Services
 Adaptation de FormAssist, LegalPage et SearchPalette du commit JP 058172857692c035129940ab02e9e2979a792a70. Erreurs de saisie françaises sous les champs (validation native maintenue), sommaires internes sans changement des politiques, recherche clavier / et Ctrl+K, flèches et focus, libellé de recherche desktop large. Retours de traitement et rafraîchissement des données administratives après confirmation du serveur ; verrouillage des envois répétés. Tests supplémentaires. Aucun changement de tarifs, de règles de validation serveur, de photos ou d’hébergement. V0.10.4 publiée, compilation réussie, recette navigateur en cours au début de ce changement.
+
+## V0.10.6 — navigation latérale JP Services
+V0.10.5 publiée et CI complète réussie. MobileDrawer repris du HeaderNav JP (commit 058172857692c035129940ab02e9e2979a792a70) avec dialogue natif, groupes Expédier/Arche Business/Assistance, focus, fermeture clavier et verrouillage de défilement. Barre desktop ajustée, filtres tonals Material 3, recherche multicritère et tri alphabétique sans comparaison trompeuse entre unités de prix. SectionMotion observe aussi les contenus chargés après navigation. Aucun changement de données commerciales ou d’hébergement. Recette ajoutée au navigateur.

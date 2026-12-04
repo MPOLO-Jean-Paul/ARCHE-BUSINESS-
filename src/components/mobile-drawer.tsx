@@ -1,0 +1,26 @@
+"use client";
+import Link from "next/link";
+import {useEffect,useRef,useState} from "react";
+import {usePathname} from "next/navigation";
+import {BrandMark} from "./brand-mark";
+import {Home,Package,Calculator,Info,Phone,Users,MessageCircle,ArrowUpRight,ChevronRight,Menu,X,Shield} from "@/components/ui/icons";
+import {WhatsApp} from "./ui/whatsapp";
+/* MobileDrawer de JP Services : panneau latéral, groupes éditoriaux,
+ * dialogue natif top layer (équivalent au portail), sans nouvelle dépendance. */
+const groups=[
+ {label:"Expédier",links:[{href:"/",name:"Accueil",Icon:Home},{href:"/services",name:"Services",Icon:Package},{href:"/tarifs",name:"Tarifs",Icon:Calculator},{href:"/devis",name:"Demander un devis",Icon:ArrowUpRight}]},
+ {label:"Arche Business",links:[{href:"/a-propos",name:"À propos",Icon:Info},{href:"/a-propos#membres",name:"Notre équipe",Icon:Users},{href:"/partenariat",name:"Devenir partenaire",Icon:MessageCircle}]},
+ {label:"Assistance",links:[{href:"/contact",name:"Contact",Icon:Phone},{href:"/confidentialite",name:"Confidentialité",Icon:Shield}]}
+];
+export function MobileDrawer(){const path=usePathname();const dialog=useRef<HTMLDialogElement>(null);const trigger=useRef<HTMLButtonElement>(null);const [open,O]=useState(false);
+ function close(){dialog.current?.close();}
+ useEffect(()=>{dialog.current?.close();},[path]);
+ useEffect(()=>{const media=matchMedia("(min-width: 961px)");const resize=()=>{if(media.matches)dialog.current?.close();};media.addEventListener("change",resize);return()=>media.removeEventListener("change",resize);},[]);
+ useEffect(()=>{if(!open)return;const previous=document.body.style.overflow;document.body.style.overflow="hidden";return()=>{document.body.style.overflow=previous;};},[open]);
+ return <><button ref={trigger} id="mobile-menu-toggle" className="icon-btn mobile" type="button" aria-label="Menu" aria-haspopup="dialog" aria-controls="arche-mobile-drawer" aria-expanded={open} onClick={()=>{if(!dialog.current?.open){dialog.current?.showModal();O(true);}}}><Menu size={22}/></button>
+ <dialog ref={dialog} id="arche-mobile-drawer" className="arche-mobile-drawer" aria-labelledby="arche-drawer-title" onClose={()=>{O(false);if(trigger.current?.getClientRects().length)trigger.current.focus();}} onCancel={e=>{e.preventDefault();close();}} onClick={e=>{if(e.target===dialog.current){const box=dialog.current.getBoundingClientRect();if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)close();}}}>
+ <div className="arche-drawer-head"><Link href="/" onClick={close} aria-label="Arche Business, accueil"><BrandMark/><span id="arche-drawer-title">Arche Business</span></Link><button type="button" className="icon-btn" aria-label="Fermer le menu" autoFocus onClick={close}><X size={22}/></button></div>
+ <nav className="arche-drawer-nav" aria-label="Navigation principale">{groups.map((group,i)=><section key={group.label}><h2><span aria-hidden="true">{String(i+1).padStart(2,"0")}</span>{group.label}</h2>{group.links.map(({href,name,Icon})=><Link key={href} href={href} onClick={close} aria-current={!href.includes("#")&&(path===href||(href!=="/"&&path.startsWith(href+"/")))?"page":undefined}><Icon size={20}/><span>{name}</span><ChevronRight size={17}/></Link>)}</section>)}</nav>
+ <div className="arche-drawer-foot"><Link href="/contact" onClick={close} className="btn secondary"><WhatsApp size={19}/> Contacts WhatsApp</Link><span>Lubumbashi · Ouvrable du lundi au samedi</span></div>
+ </dialog></>;
+}
