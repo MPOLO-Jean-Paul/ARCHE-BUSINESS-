@@ -1,0 +1,2 @@
+export function adminDate(value:unknown,withTime=false){const d=new Date(String(value??""));if(!Number.isFinite(d.getTime()))return "—";return new Intl.DateTimeFormat("fr-CD",{timeZone:"Africa/Lubumbashi",day:"2-digit",month:"short",year:"numeric",...(withTime?{hour:"2-digit",minute:"2-digit"}:{})}).format(d);}
+export const statusLabels:Record<string,string>={"reçue":"Reçues","en cours":"En cours","devis transmis":"Devis transmis","acceptée":"Acceptées","refusée":"Refusées","clôturée":"Clôturées"};
