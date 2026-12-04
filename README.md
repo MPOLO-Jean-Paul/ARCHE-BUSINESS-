@@ -65,3 +65,6 @@ sur devis. L’accueil utilise des icônes et un encart éditorial en attendant 
 photos réelles autorisées. Le pipeline de recette couvre l’enregistrement d’une
 demande depuis le formulaire mobile, sans publication automatique. Voir le
 [guide d’activation](docs/activation-partenariats.md) pour la configuration de production.
+
+## V0.10.4 — grammaire graphique JP Services
+Référence source vérifiée : JP-SERVICES-SITE, branche ccr-598b649d-2fiktj, commit 058172857692c035129940ab02e9e2979a792a70 ; PageHeader, PageHero, CtaBand, senior-ui.css, responsive-type.css, visual-polish.css, native-feel.css et desktop-elegance.css. En-tête éditorial partagé (11 rubriques), fil d’Ariane, titres et proportions, bandeau final et listes à séparateurs inspirés du site de référence. Palette Arche et règles de confidentialité conservées. Les photos restent soumises au mécanisme photos-approuvees de 0.10.3 ; aucune illustration n’est réactivée sans validation documentaire. Aucun changement des tarifs, de la base, du logo, des contacts ni de l’hébergement. 0.10.3 publiée et CI réussie ; 0.10.4 à valider.

@@ -1,3 +1,4 @@
+import {PageHeading} from "@/components/page-heading";
 import Link from "next/link";
 import {publicDirectory} from "@/lib/directory";import {Members} from "@/components/directory-public";
 export const dynamic="force-dynamic";
@@ -26,13 +27,7 @@ const sectors=[
 ];
 
 export default async function Page(){const members=await publicDirectory("member");return <>
- <section className="about-hero"><div className="shell about-hero-layout">
-  <div><span className="eyebrow"><span className="dot"/> Qui sommes-nous ?</span><h1 className="page-title">Arche Business, <em>à vos côtés.</em></h1>
-   <p className="lead">Basée à Lubumbashi, Arche Business propose des solutions de fret international et d’accompagnement logistique pour les particuliers, commerçants et entreprises.</p>
-   <div className="about-actions"><Link href="/services" className="btn primary">Découvrir nos prestations <ArrowUpRight size={18}/></Link><Link href="/contact" className="btn secondary">Nous contacter</Link></div>
-  </div>
-  <div className="about-signature"><BrandMark/><strong>Arche Business</strong><p>Rapide · Fiable · Sécurisé</p><span><MapPin size={17}/> Lubumbashi, RDC</span></div>
- </div></section>
+ <PageHeading eyebrow="Qui sommes-nous ?" title={<>Arche Business, <em>à vos côtés.</em></>} text="Basée à Lubumbashi, Arche Business propose des solutions de fret international et d’accompagnement logistique pour les particuliers, commerçants et entreprises." crumbs={[{label:"À propos"}]} actions={<><Link href="/services" className="btn primary">Découvrir nos prestations <ArrowUpRight size={18}/></Link><Link href="/contact" className="btn secondary">Nous contacter</Link></>} aside={<div className="about-signature"><BrandMark/><strong>Arche Business</strong><p>Rapide · Fiable · Sécurisé</p><span><MapPin size={17}/> Lubumbashi, RDC</span></div>}/>
  <section className="shell section about-mission" data-motion-section aria-labelledby="about-mission-title">
   <div><span className="eyebrow">Notre raison d’être</span><h2 id="about-mission-title">Notre mission</h2></div>
   <div><p className="about-mission-lead">Faciliter le transport international de marchandises en proposant des solutions fiables, rapides et sécurisées, adaptées aux besoins des particuliers et des entreprises.</p><p>Nous souhaitons simplifier chaque étape de l’expédition, depuis le choix du mode de transport jusqu’à la confirmation des conditions et des modalités de retrait. Notre ambition est de rendre les échanges commerciaux plus accessibles, avec un accompagnement clair et attentif.</p></div>

@@ -1,0 +1,3 @@
+import Link from "next/link";import {ArrowRight} from "@/components/ui/icons";
+/** Adaptation du CtaBand JP Services, sans nouvelle promesse commerciale. */
+export function CtaBand({title,text,href,label,secondary}:{title:string;text:string;href:string;label:string;secondary?:{href:string;label:string}}){return <section className="shell arche-final-wrap"><div className="arche-service-band"><div><h2>{title}</h2><p>{text}</p></div><div className="arche-band-actions">{secondary&&<Link href={secondary.href} className="arche-band-ghost">{secondary.label}</Link>}<Link href={href} className="arche-band-action">{label}<ArrowRight size={18}/></Link></div></div></section>}
