@@ -70,3 +70,5 @@ try{
 });
 
 test("Initialisation non autorisée sans configuration dédiée",async({request})=>{const r=await request.post("/api/admin/initialisation",{headers:{origin,"content-type":"application/json"},data:{}});expect(r.status()).toBe(404);const page=await request.get("/admin/initialisation");expect(await page.text()).toContain("L’initialisation est indisponible");});
+
+test("API : origine, formats, tailles et refus d'accès",async({request})=>{for(const path of ["/api/devis","/api/partenariats","/api/admin/login"]){expect((await request.post(path,{headers:{origin:"https://example.invalid","content-type":"application/json"},data:{}})).status()).toBe(403);expect((await request.post(path,{headers:{origin,"content-type":"text/plain"},data:"{}"})).status()).toBe(415);expect((await request.post(path,{headers,data:"x".repeat(21000)})).status()).toBe(413);}expect((await request.get("/api/admin/export")).status()).toBe(401);});
