@@ -1,6 +1,6 @@
 {
   "name": "arche-business",
-  "version": "0.10.12",
+  "version": "0.10.13",
   "private": true,
   "type": "module",
   "engines": {
@@ -33,7 +33,7 @@
     "bcryptjs": "^3.0.3",
     "zod": "^4.6.7",
     "server-only": "^0.0.1",
-    "sharp": "^0.34.5"
+    "sharp": "0.35.5"
   },
   "devDependencies": {
     "typescript": "~5.9.3",
@@ -43,5 +43,10 @@
     "tsx": "^4.23.15",
     "vitest": "^5.1.0",
     "@playwright/test": "1.63.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "sharp": "0.35.5"
+    }
   }
 }
