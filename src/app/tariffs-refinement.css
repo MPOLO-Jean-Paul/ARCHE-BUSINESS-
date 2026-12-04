@@ -1,0 +1,57 @@
+/* Tarif : composition éditoriale JP, chiffres alignés, actions sur ligne distincte. */
+#main .tariff-page .pricing-layout{gap:clamp(24px,3vw,46px);min-width:0}
+#main .tariff-page .pricing-list{min-width:0}
+#main .tariff-list-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
+#main .tariff-list-heading h2{font-size:var(--arche-type-section);line-height:1.24;letter-spacing:-.037em;font-weight:650;margin:0 0 7px}
+#main .tariff-list-heading p{font-size:14px;line-height:1.55;color:var(--muted);margin:0}
+#main .tariff-currency{font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 10px;flex:none}
+html body #main .tariff-page .tablewrap{border:0;border-radius:0;overflow:visible}
+html body #main .tariff-table{width:100%;table-layout:fixed;min-width:0;border-collapse:collapse}
+html body #main .tariff-table th{font-size:12px;font-weight:600;text-transform:none;letter-spacing:.01em;text-align:left;color:var(--muted);background:transparent;border-bottom:1px solid var(--line);padding:12px 14px}
+html body #main .tariff-table th:first-child{width:43%;padding-left:0}
+html body #main .tariff-table th:nth-child(2){width:27%}
+html body #main .tariff-table th:last-child{width:30%;text-align:right;padding-right:0}
+html body #main .tariff-table td{vertical-align:top;background:transparent;border-bottom:1px solid var(--line);padding:14px 14px}
+html body #main .tariff-table td:first-child{padding-left:0}
+html body #main .tariff-table td:last-child{padding-right:0;text-align:right}
+html body #main .tariff-table .tariff-service{font-size:15px;line-height:1.4;font-weight:600;letter-spacing:-.015em;overflow-wrap:break-word}
+html body #main .tariff-table .tariff-delay{color:var(--muted);font-size:13px;line-height:1.5}
+html body #main .tariff-value-stack{display:flex;flex-direction:column;align-items:flex-end;gap:5px;min-width:0}
+html body #main .tariff-value-stack strong{display:block;color:var(--primary);font-size:16px;font-weight:650;letter-spacing:-.025em;line-height:1.35;font-variant-numeric:tabular-nums;overflow-wrap:break-word}
+html body #main .tariff-value-stack .tariff-on-request{font-size:14px;font-weight:600}
+html body #main .tariff-table .tariff-calculate{display:inline-flex;align-items:center;justify-content:flex-end;gap:6px;min-height:44px;margin:0;padding:5px 0;color:var(--primary);font-size:13px;font-weight:550;white-space:nowrap;line-height:1.3;text-decoration:none}
+html body #main .tariff-calculate:hover{text-decoration:underline;text-underline-offset:4px}
+html body #main .tariff-calculate svg{flex:none;transition:transform .2s var(--arche-reading-ease)}
+html body #main .tariff-calculate:hover svg{transform:translate(2px,-2px)}
+html body #main .tariff-table tr[data-selected=true] td:first-child .tariff-service{color:var(--primary)}
+#main .tariff-note{display:flex;align-items:flex-start;gap:9px;font-size:13px;line-height:1.65;color:var(--muted);margin:18px 0 0}
+#main .tariff-note svg{flex:none;margin-top:3px;color:var(--primary)}
+html body #main .tariff-page .pricing-estimate{scroll-margin-top:12px;min-width:0}
+html body #main .tariff-page .estimator{margin:0;width:100%;max-width:none;padding:clamp(18px,2.5vw,28px);border-radius:18px;box-shadow:none}
+html body #main .tariff-page .estimator h2{font-size:var(--arche-type-subsection);font-weight:650;line-height:1.25;letter-spacing:-.028em}
+html body #main .tariff-page .estimator .hint{font-size:13px;line-height:1.6}
+html body #main .tariff-page .estimator .choice-field{margin-top:18px}
+html body #main .tariff-page .estimator input{min-height:48px;border-radius:14px;font-size:16px}
+html body #main .tariff-page .estimate-panel{border-radius:14px;padding:16px;background:var(--soft)}
+html body #main .tariff-page .estimate-panel .estimate{font-size:clamp(1.2rem,2.6vw,1.75rem);font-weight:650;line-height:1.3;overflow-wrap:anywhere}
+html body #main .tariff-page .estimate-quote{border-radius:999px;min-height:48px;line-height:1.4;white-space:normal}
+@media(max-width:960px){html body #main .tariff-page .pricing-estimate{position:static}}
+@media(max-width:640px){
+ html body #main .tariff-page .pricing-layout{gap:30px}
+ #main .tariff-list-heading{margin-bottom:12px}
+ #main .tariff-list-heading h2{font-size:22px}
+ html body #main .tariff-table,html body #main .tariff-table tbody{display:block;width:100%}
+ html body #main .tariff-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(95px,36%);grid-template-rows:auto auto;gap:5px 14px;align-items:start;padding:15px 0;border-bottom:1px solid var(--line)}
+ html body #main .tariff-table tbody tr:first-child{border-top:1px solid var(--line)}
+ html body #main .tariff-table tbody td{display:block;border:0;padding:0!important;min-width:0;max-width:none;white-space:normal}
+ html body #main .tariff-table .tariff-name{grid-column:1;grid-row:1;align-self:start}
+ html body #main .tariff-table .tariff-delay{grid-column:1;grid-row:2;align-self:start}
+ html body #main .tariff-table .tariff-value{grid-column:2;grid-row:1/3;align-self:start}
+ html body #main .tariff-value-stack{gap:1px}
+ html body #main .tariff-value-stack strong{font-size:15px;line-height:1.4}
+ html body #main .tariff-value-stack .tariff-on-request{font-size:14px}
+ html body #main .tariff-table .tariff-calculate{min-height:44px;gap:5px}
+ html body #main .tariff-page .estimator{padding:18px}
+}
+@media(max-width:360px){html body #main .tariff-table tbody tr{column-gap:10px}html body #main .tariff-table .tariff-service{font-size:14px}}
+@media(prefers-reduced-motion:reduce){html body #main .tariff-calculate svg{transition:none!important;transform:none!important}}
