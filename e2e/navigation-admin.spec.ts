@@ -29,5 +29,9 @@ test("Navigation administrative bureau · catalogue, médiathèque et filtres", 
   await expect(page.getByRole("searchbox", { name: "Rechercher" })).toBeVisible();
   await navigation.getByRole("link", { name: "Médiathèque", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Médiathèque", level: 1 })).toBeVisible();
+  const footer = page.locator(".admin-private-footer");
+  await expect(footer).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await page.screenshot({ path: "test-results/recette-mediatheque-bureau.png", fullPage: true });
+  await footer.getByRole("button", { name: "Préférences de cookies" }).click();
+  await expect(page.getByRole("dialog", { name: "Préférences de cookies" })).toBeVisible();
 });

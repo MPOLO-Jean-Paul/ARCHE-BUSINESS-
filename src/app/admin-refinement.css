@@ -54,8 +54,8 @@ html body #main .admin-kpi-grid>.card{padding:17px;min-width:0}
 .admin-service-edit{border:1px solid var(--line);border-radius:14px;background:var(--panel);margin:10px 0;overflow:hidden}
 .admin-service-edit summary{padding:16px;cursor:pointer;font-weight:600;font-size:14px}
 html body #main .admin-service-edit form{border:0;border-top:1px solid var(--line);border-radius:0;margin:0}
-.admin-private-footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:40px;padding:18px 0;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
-.admin-private-footer button{background:none;border:0;padding:8px 0;color:var(--primary);font-size:12px;cursor:pointer}
+.admin-private-footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:40px;padding:18px 0;border-top:1px solid var(--line);background:transparent;font-size:12px;color:var(--muted)}
+.admin-private-footer button{min-height:44px;background:none;border:0;padding:8px 0;color:var(--primary);font-size:12px;cursor:pointer}
 .admin-directory-shortcuts{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 24px}
 .directory-admin-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}
 .directory-admin-summary>div{padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;display:grid;gap:6px;min-width:0}
