@@ -1,2 +1,18 @@
 import { allowsIndexing } from "@/lib/release";
-import type {MetadataRoute} from "next";export default function robots():MetadataRoute.Robots{const live=allowsIndexing();return {rules:{userAgent:"*",allow:live?"/":undefined,disallow:live?["/admin","/api/"]:["/"]},sitemap:live&&process.env.SITE_URL?process.env.SITE_URL+"/sitemap.xml":undefined};}
+import { publicOrigin } from "@/lib/seo";
+import type { MetadataRoute } from "next";
+
+export const dynamic = "force-dynamic";
+
+export default function robots(): MetadataRoute.Robots {
+  const indexing = allowsIndexing();
+  const origin = publicOrigin();
+  return {
+    rules: {
+      userAgent: "*",
+      allow: indexing ? "/" : undefined,
+      disallow: indexing ? ["/admin", "/api/"] : ["/"],
+    },
+    sitemap: indexing && origin ? new URL("/sitemap.xml", origin).href : undefined,
+  };
+}
