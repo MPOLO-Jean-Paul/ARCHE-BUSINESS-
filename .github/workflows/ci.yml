@@ -35,6 +35,8 @@ jobs:
       ADMIN_TOTP_SECRET: GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ
       SITE_URL: http://localhost:3000
       PUBLIC_LAUNCH: "1"
+      # Valeurs d’essai uniquement dans le job PostgreSQL isolé.
+      PUBLIC_INDEXING: "1"
     steps:
       - name: Checkout compatible SHA-1 et SHA-256
         shell: bash
