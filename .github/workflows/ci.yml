@@ -67,6 +67,16 @@ jobs:
             echo "::warning::Lockfile absent : livraison interdite."
             pnpm install --no-frozen-lockfile
           fi
+      # Le lockfile est un manifeste public de dépendances, jamais un secret.
+      - name: Preuve reproductible du lockfile candidat
+        if: success()
+        run: |
+          if ! git ls-files --error-unmatch pnpm-lock.yaml >/dev/null 2>&1; then
+            sha256sum pnpm-lock.yaml
+            echo 'BEGIN_ARCHE_LOCKFILE_V1'
+            cat pnpm-lock.yaml
+            echo 'END_ARCHE_LOCKFILE_V1'
+          fi
       - name: Audit des dépendances de production (élevées et critiques)
         run: pnpm audit --prod --audit-level high
       - run: pnpm typecheck
