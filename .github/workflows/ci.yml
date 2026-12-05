@@ -165,9 +165,46 @@ jobs:
           diff -u "$schema_before" "$schema_after"
           diff -u "$before" "$after"
           echo 'Schéma, volumes, empreintes et séquences : restauration fictive vérifiée.'
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      SITE_URL: http://127.0.0.1:3100
+      PUBLIC_LAUNCH: "0"
+      PUBLIC_INDEXING: "0"
+      CSP_NONCE_REPORT_ONLY: "0"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - name: Checkout compatible SHA-1 et SHA-256
+        shell: bash
+        env:
+          GIT_AUTH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "${#GITHUB_SHA}" -eq 64 ]; then
+            git init --object-format=sha256 .
+          elif [ "${#GITHUB_SHA}" -eq 40 ]; then
+            git init --object-format=sha1 .
+          else
+            echo "Format de commit inconnu"; exit 1
+          fi
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          auth="$(printf 'x-access-token:%s' "$GIT_AUTH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c "http.extraHeader=Authorization: Basic $auth" fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Vérifier aperçu fermé, redémarrage et indisponibilité fictive
+        run: node scripts/preview-smoke.mjs
   release-gate:
     if: always()
-    needs: [checks, restore]
+    needs: [checks, restore, preview]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout compatible SHA-1 et SHA-256
@@ -193,8 +230,10 @@ jobs:
         env:
           CHECKS: ${{ needs.checks.result }}
           RESTORE: ${{ needs.restore.result }}
+          PREVIEW: ${{ needs.preview.result }}
         run: |
           set -euo pipefail
           test "$CHECKS" = success
           test "$RESTORE" = success
+          test "$PREVIEW" = success
           git ls-files --error-unmatch pnpm-lock.yaml
