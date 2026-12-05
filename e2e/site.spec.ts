@@ -190,6 +190,8 @@ for (const width of [320, 360, 393, 412, 768, 1024, 1440]) {
     await expect(banner).toBeVisible();
     await expect(action).toBeVisible();
     const [bannerBox, actionBox] = await Promise.all([banner.boundingBox(), action.boundingBox()]);
+    expect(bannerBox!.x).toBeGreaterThanOrEqual(0);
+    expect(bannerBox!.x + bannerBox!.width).toBeLessThanOrEqual(width + 1);
     expect(bannerBox!.y + bannerBox!.height).toBeLessThanOrEqual(actionBox!.y);
     await action.click({ trial: true });
     await page.getByRole("button", { name: "Refuser les facultatifs", exact: true }).click();

@@ -4,6 +4,7 @@
   inset: auto;
   margin: 12px auto 0;
   transform: none;
+  animation: none;
   z-index: auto;
   max-height: none;
   overflow: visible;
