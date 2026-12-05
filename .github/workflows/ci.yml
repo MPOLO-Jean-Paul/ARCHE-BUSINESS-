@@ -61,24 +61,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Installer les dépendances (transition lockfile)
-        run: |
-          if git ls-files --error-unmatch pnpm-lock.yaml >/dev/null 2>&1; then
-            pnpm install --frozen-lockfile
-          else
-            echo "::warning::Lockfile absent : livraison interdite."
-            pnpm install --no-frozen-lockfile
-          fi
-      # Le lockfile est un manifeste public de dépendances, jamais un secret.
-      - name: Preuve reproductible du lockfile candidat
-        if: success()
-        run: |
-          if ! git ls-files --error-unmatch pnpm-lock.yaml >/dev/null 2>&1; then
-            sha256sum pnpm-lock.yaml
-            echo 'BEGIN_ARCHE_LOCKFILE_V1'
-            cat pnpm-lock.yaml
-            echo 'END_ARCHE_LOCKFILE_V1'
-          fi
+      - run: pnpm install --frozen-lockfile
       - name: Audit des dépendances de production (élevées et critiques)
         run: pnpm audit --prod --audit-level high
       - run: pnpm typecheck
@@ -87,7 +70,7 @@ jobs:
       - name: Vérifier la migration de réparation et son idempotence
         run: |
           set -euo pipefail
-          id="$(docker ps -q --filter ancestor=postgres:16 | head -1)"
+          id="${{ job.services.postgres.id }}"
           docker exec "$id" psql -U arche -d arche_test -v ON_ERROR_STOP=1 -c "alter table services drop constraint services_data_object; update services set data=to_jsonb(data::text) where id='express';"
           pnpm db:migrate
           docker exec "$id" psql -U arche -d arche_test -v ON_ERROR_STOP=1 -c "select id, data->>'price' as price from services where id='express';"
@@ -97,13 +80,6 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
       # Dépôt public : ne pas publier les rapports et captures de recette.
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: lockfile-candidat
-          path: pnpm-lock.yaml
-          if-no-files-found: error
-          retention-days: 3
 
   restore:
     runs-on: ubuntu-latest
@@ -154,14 +130,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Installer les dépendances (transition lockfile)
-        run: |
-          if git ls-files --error-unmatch pnpm-lock.yaml >/dev/null 2>&1; then
-            pnpm install --frozen-lockfile
-          else
-            echo "::warning::Lockfile absent : livraison interdite."
-            pnpm install --no-frozen-lockfile
-          fi
+      - run: pnpm install --frozen-lockfile
       - run: pnpm db:migrate
       - name: Vérifier la restauration PostgreSQL
         run: |
