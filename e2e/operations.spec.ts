@@ -1,5 +1,8 @@
 import {test,expect,request} from "@playwright/test";
 import {otpCode,sealOtp} from "../src/lib/otp";
+import {execFile} from "node:child_process";
+import {promisify} from "node:util";
+const exec=promisify(execFile);
 import postgres from "postgres";
 import sharp from "sharp";
 const origin="http://localhost:3000";
@@ -179,4 +182,31 @@ test("Agent enrôlé : authentification à deux facteurs et accès attribué",as
  expect((await agent.post("/api/admin/login",{headers,data:{email,password,otp}})).status()).toBe(200);
  expect((await agent.patch("/api/admin",{headers,data:{kind:"quote",id:quote.id,status:"en cours"}})).status()).toBe(200);
  expect((await agent.get("/api/admin/export")).status()).toBe(403);
+}));
+
+test("Exercice supervisé : enrôlement et récupération MFA fictifs",async()=>scope(7,async(s)=>{
+ const {admin,agent,db,email}=s;
+ await login(s);const user=await createAgent(s);const {quote}=await createQuote(s);
+ expect((await admin.patch("/api/admin",{headers,data:{kind:"assign",id:quote.id,agent:user.id}})).status()).toBe(200);
+ const first="JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP",second="MFRGGZDFMZTWQ2LKMFRGGZDFMZTWQ2LK";
+ const run=async(action:"enroll"|"recover",secret:string,ticket:string)=>{
+  const step=Math.floor(Date.now()/30000);
+  await exec("pnpm",["db:agent-mfa"],{env:{...process.env,AGENT_EMAIL:email,AGENT_TOTP_SECRET:secret,AGENT_TOTP_CODE:otpCode(secret,step),AGENT_MFA_ACTION:action,AGENT_MFA_TICKET:ticket},timeout:10000});
+  return step;
+ };
+ await test.step("Enrôlement par la procédure opérateur",async()=>{
+  expect((await agent.post("/api/admin/login",{headers,data:{email,password}})).status()).toBe(200);
+  const step=await run("enroll",first,"CI-ENROLL-7");
+  expect((await agent.get("/api/admin/export")).status()).toBe(401);
+  expect((await agent.post("/api/admin/login",{headers,data:{email,password,otp:otpCode(first,step+1)}})).status()).toBe(200);
+  expect((await agent.patch("/api/admin",{headers,data:{kind:"quote",id:quote.id,status:"en cours"}})).status()).toBe(200);
+ });
+ await test.step("Récupération avec nouvelle application et révocation",async()=>{
+  const step=await run("recover",second,"CI-RECOVER-7");
+  expect((await agent.get("/api/admin/export")).status()).toBe(401);
+  expect((await agent.post("/api/admin/login",{headers,data:{email,password,otp:otpCode(second,step+1)}})).status()).toBe(200);
+  expect((await agent.patch("/api/admin",{headers,data:{kind:"quote",id:quote.id,status:"clôturée"}})).status()).toBe(200);
+  const rows=await db`select action from audit where entity=${user.id} and action like 'MFA agent %' order by id`;
+  expect(rows.map(r=>r.action)).toEqual(["MFA agent enroll ticket CI-ENROLL-7","MFA agent recover ticket CI-RECOVER-7"]);
+ });
 }));
