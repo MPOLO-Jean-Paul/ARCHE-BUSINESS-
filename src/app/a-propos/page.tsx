@@ -1,6 +1,5 @@
 import {PageHeading} from "@/components/page-heading";
-import Link from "next/link";import {hasIllustrations} from "@/lib/home-media";
-import {publicDirectory} from "@/lib/directory";import {Members} from "@/components/directory-public";
+import Link from "next/link";import {publicDirectory} from "@/lib/directory";import {Members} from "@/components/directory-public";
 export const dynamic="force-dynamic";
 import {pageMetadata} from "@/lib/seo";
 import {CTA} from "@/components/visual";
@@ -44,5 +43,4 @@ export default async function Page(){const members=await publicDirectory("member
  <Members entries={members}/>
  <section className="shell section about-local" data-motion-section><div><span className="eyebrow">Notre proximité</span><h2>Votre interlocuteur à Lubumbashi.</h2><p><MapPin size={18}/> {address}, RDC.</p><p>Ouvrable du lundi au samedi.</p></div><Link href="/contact#localisation" className="btn secondary">Nous localiser <ArrowUpRight size={17}/></Link></section>
  <CTA/>
- {hasIllustrations()&&<div className="shell about-image-credit"><p>Crédits visuels : les illustrations générées par intelligence artificielle ne représentent pas les clients, les locaux ou les moyens de transport réels d’Arche Business.</p></div>}
  </>}

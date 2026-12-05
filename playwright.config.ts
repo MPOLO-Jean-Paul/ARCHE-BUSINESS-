@@ -1,2 +1,4 @@
 import {defineConfig,devices} from "@playwright/test";
-export default defineConfig({testDir:"./e2e",workers:1,fullyParallel:false,reporter:[["list"],["html",{open:"never"}]],use:{baseURL:"http://localhost:3000",trace:"retain-on-failure",screenshot:"only-on-failure"},projects:[{name:"chromium",use:{...devices["Desktop Chrome"]}}],webServer:{command:"pnpm start",url:"http://localhost:3000",reuseExistingServer:!process.env.CI,timeout:120000}});
+const url=new URL(process.env.DATABASE_URL||"");
+if(!["localhost","127.0.0.1"].includes(url.hostname)||url.pathname!=="/arche_test"||url.username!=="arche"||process.env.SITE_URL!=="http://localhost:3000")throw Error("Playwright exige une base arche_test locale et jetable.");
+export default defineConfig({testDir:"./e2e",workers:1,fullyParallel:false,reporter:[["list"],["html",{open:"never"}]],use:{baseURL:"http://localhost:3000",trace:"retain-on-failure",screenshot:"only-on-failure"},projects:[{name:"chromium",use:{...devices["Desktop Chrome"]}}],webServer:{command:"pnpm start",url:"http://localhost:3000",reuseExistingServer:false,timeout:120000}});

@@ -35,6 +35,9 @@ jobs:
       ADMIN_TOTP_SECRET: GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ
       SITE_URL: http://localhost:3000
       PUBLIC_LAUNCH: "1"
+      # Valeurs d’essai uniquement dans le job PostgreSQL isolé.
+      PUBLIC_INDEXING: "1"
+      CSP_NONCE_REPORT_ONLY: "1"
     steps:
       - name: Checkout compatible SHA-1 et SHA-256
         shell: bash
@@ -59,7 +62,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: pnpm install --no-frozen-lockfile
+      - run: pnpm install --frozen-lockfile
       - name: Audit des dépendances de production (élevées et critiques)
         run: pnpm audit --prod --audit-level high
       - run: pnpm typecheck
@@ -68,7 +71,7 @@ jobs:
       - name: Vérifier la migration de réparation et son idempotence
         run: |
           set -euo pipefail
-          id="$(docker ps -q --filter ancestor=postgres:16 | head -1)"
+          id="${{ job.services.postgres.id }}"
           docker exec "$id" psql -U arche -d arche_test -v ON_ERROR_STOP=1 -c "alter table services drop constraint services_data_object; update services set data=to_jsonb(data::text) where id='express';"
           pnpm db:migrate
           docker exec "$id" psql -U arche -d arche_test -v ON_ERROR_STOP=1 -c "select id, data->>'price' as price from services where id='express';"
@@ -77,28 +80,160 @@ jobs:
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
+      # Dépôt public : ne pas publier les rapports et captures de recette.
+
+  restore:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: arche
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: arche_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U arche -d arche_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgres://arche:ci-only-password@localhost:5432/arche_test
+      SESSION_SECRET: ci-only-session-key-not-for-production-12345
+      MFA_ENCRYPTION_KEY: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      ADMIN_EMAIL: admin@example.test
+      ADMIN_PASSWORD: ci-only-admin-password-123
+      ADMIN_TOTP_SECRET: GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ
+      SITE_URL: http://localhost:3000
+      PUBLIC_LAUNCH: "0"
+    steps:
+      - name: Checkout compatible SHA-1 et SHA-256
+        shell: bash
+        env:
+          GIT_AUTH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "${#GITHUB_SHA}" -eq 64 ]; then
+            git init --object-format=sha256 .
+          elif [ "${#GITHUB_SHA}" -eq 40 ]; then
+            git init --object-format=sha1 .
+          else
+            echo "Format de commit inconnu"; exit 1
+          fi
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          auth="$(printf 'x-access-token:%s' "$GIT_AUTH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c "http.extraHeader=Authorization: Basic $auth" fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:migrate
       - name: Vérifier la restauration PostgreSQL
         run: |
           set -euo pipefail
-          id="$(docker ps -q --filter ancestor=postgres:16 | head -1)"
+          id="${{ job.services.postgres.id }}"
           test -n "$id"
           dump="$(mktemp)"
           before="$(mktemp)"
           after="$(mktemp)"
-          trap 'rm -f "$dump" "$before" "$after"' EXIT
+          schema_before="$(mktemp)"
+          schema_after="$(mktemp)"
+          trap 'rm -f "$dump" "$before" "$after" "$schema_before" "$schema_after"' EXIT
           docker exec -i "$id" psql -X -U arche -d arche_test -v ON_ERROR_STOP=1 < scripts/restore-fixtures.sql
           docker exec -i "$id" psql -qAtX -U arche -d arche_test -v ON_ERROR_STOP=1 < scripts/restore-fingerprint.sql > "$before"
-          docker exec "$id" pg_dump -U arche -Fc arche_test > "$dump"
+          docker exec "$id" pg_dump -U arche --schema-only --no-owner --no-privileges arche_test | sed '/^\\restrict /d; /^\\unrestrict /d' > "$schema_before"
+          # Clé éphémère dans le runner isolé ; aucun secret réel ni dépôt de backup.
+          umask 077
+          key="$(mktemp)"
+          trap 'rm -f "$dump" "$before" "$after" "$schema_before" "$schema_after" "$key"' EXIT
+          command -v gpg >/dev/null
+          openssl rand -hex 32 > "$key"
+          docker exec "$id" pg_dump -U arche -Fc arche_test | gpg --batch --yes --pinentry-mode loopback --passphrase-file "$key" --symmetric --cipher-algo AES256 --output "$dump"
+          test -s "$dump"
+          digest="$(sha256sum "$dump")"
+          printf '%s\n' "$digest" | sha256sum --check --status
           docker exec "$id" createdb -U arche arche_restore
-          docker exec -i "$id" pg_restore -U arche --exit-on-error -d arche_restore < "$dump"
+          gpg --batch --yes --pinentry-mode loopback --passphrase-file "$key" --decrypt "$dump" | docker exec -i "$id" pg_restore -U arche --exit-on-error -d arche_restore
+          echo 'Sauvegarde fictive chiffrée et déchiffrée en flux : vérifiée.'
           docker exec -i "$id" psql -qAtX -U arche -d arche_restore -v ON_ERROR_STOP=1 < scripts/restore-fingerprint.sql > "$after"
+          docker exec "$id" pg_dump -U arche --schema-only --no-owner --no-privileges arche_restore | sed '/^\\restrict /d; /^\\unrestrict /d' > "$schema_after"
+          diff -u "$schema_before" "$schema_after"
           diff -u "$before" "$after"
-          echo 'Catalogue, devis, comptes, audit, annuaire et demandes : restauration vérifiée.'
-      - uses: actions/upload-artifact@v4
-        if: always()
+          echo 'Schéma, volumes, empreintes et séquences : restauration fictive vérifiée.'
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      SITE_URL: http://127.0.0.1:3100
+      PUBLIC_LAUNCH: "0"
+      PUBLIC_INDEXING: "0"
+      CSP_NONCE_REPORT_ONLY: "0"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - name: Checkout compatible SHA-1 et SHA-256
+        shell: bash
+        env:
+          GIT_AUTH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "${#GITHUB_SHA}" -eq 64 ]; then
+            git init --object-format=sha256 .
+          elif [ "${#GITHUB_SHA}" -eq 40 ]; then
+            git init --object-format=sha1 .
+          else
+            echo "Format de commit inconnu"; exit 1
+          fi
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          auth="$(printf 'x-access-token:%s' "$GIT_AUTH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c "http.extraHeader=Authorization: Basic $auth" fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
         with:
-          name: recette-arche
-          path: |
-            playwright-report/
-            test-results/
-          if-no-files-found: ignore
+          node-version: 22
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Vérifier aperçu fermé, redémarrage et indisponibilité fictive
+        run: node scripts/preview-smoke.mjs
+  release-gate:
+    if: always()
+    needs: [checks, restore, preview]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout compatible SHA-1 et SHA-256
+        shell: bash
+        env:
+          GIT_AUTH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "${#GITHUB_SHA}" -eq 64 ]; then
+            git init --object-format=sha256 .
+          elif [ "${#GITHUB_SHA}" -eq 40 ]; then
+            git init --object-format=sha1 .
+          else
+            echo "Format de commit inconnu"; exit 1
+          fi
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          auth="$(printf 'x-access-token:%s' "$GIT_AUTH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c "http.extraHeader=Authorization: Basic $auth" fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Bloquer toute qualification si une recette ou le verrou échoue
+        env:
+          CHECKS: ${{ needs.checks.result }}
+          RESTORE: ${{ needs.restore.result }}
+          PREVIEW: ${{ needs.preview.result }}
+        run: |
+          set -euo pipefail
+          test "$CHECKS" = success
+          test "$RESTORE" = success
+          test "$PREVIEW" = success
+          git ls-files --error-unmatch pnpm-lock.yaml

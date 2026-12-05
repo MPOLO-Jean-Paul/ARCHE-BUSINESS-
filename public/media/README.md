@@ -1,2 +1,2 @@
-# Visuels d’illustration validés
-Les cinq fichiers WebP historiques sont affichés à titre illustratif (générés par IA). Le site privilégie une photo réelle autorisée de même nom dans photos-approuvees/ lorsqu'elle existe. Sans aucun fichier correspondant, le pictogramme ou le bloc textuel reste disponible. Aucun fichier n'a été renommé ni modifié.
+# Archives visuelles
+Les cinq WebP historiques sont des illustrations générées par IA. Ils sont conservés pour l'historique, mais ne sont plus chargés par les pages. Le site affiche uniquement les photographies réelles autorisées dans photos-approuvees/ lorsqu'elles existent, sinon des pictogrammes ou une présentation textuelle. Aucun nouveau visuel d'entreprise n'est inventé.
