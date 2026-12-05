@@ -16,6 +16,7 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "db:admin": "tsx scripts/admin.ts",
     "db:mfa": "tsx scripts/mfa.ts",
+    "db:agent-mfa": "tsx scripts/agent-mfa.ts",
     "test:e2e": "playwright test",
     "security:audit": "pnpm audit --prod --audit-level high"
   },
