@@ -1,4 +1,4 @@
-/* Palette Geist et cobalt de JP Services, adaptée aux composants Arche. */
+/* Palette Arche Business. Bleu #083f72 et orange #ee841e issus du logo. */
 :root {
   color-scheme: light;
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
@@ -12,13 +12,16 @@
   --muted: #65656f;
   --line: rgb(9 9 11 / .10);
   --line-strong: rgb(9 9 11 / .19);
-  --primary: #2b4ef0;
-  --action: #2b4ef0;
-  --action-hover: #223dcc;
+  --brand-blue: #083f72;
+  --brand-orange: #ee841e;
+  --primary: var(--brand-blue);
+  --action: var(--brand-blue);
+  --action-hover: #06325a;
   --on-action: #fff;
-  --accent: var(--primary);
-  --tonal: #eff3ff;
-  --on-tonal: #223dcc;
+  --accent: var(--brand-orange);
+  --accent-text: #924706;
+  --tonal: #edf4fa;
+  --on-tonal: var(--brand-blue);
   --focus: var(--primary);
   --danger: #b42318;
   --glass: rgb(255 255 255 / .88);
@@ -39,11 +42,13 @@
   --muted: #a1a1aa;
   --line: rgb(255 255 255 / .12);
   --line-strong: rgb(255 255 255 / .22);
-  --primary: #9bb0ff;
-  --action: #3d63ff;
-  --action-hover: #3659e8;
-  --tonal: #1c223a;
-  --on-tonal: #bdcaff;
+  --primary: #b3d4ef;
+  --action: #b3d4ef;
+  --action-hover: #d4e8f9;
+  --on-action: #102b43;
+  --accent-text: #ffbd78;
+  --tonal: #1b2d40;
+  --on-tonal: #e4effa;
   --danger: #ffb5ad;
   --glass: rgb(9 9 11 / .84);
   --shadow: 0 8px 24px -6px rgb(0 0 0 / .42);

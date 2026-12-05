@@ -49,16 +49,16 @@
 .site-footer .footer-quote {
   min-height: 42px;
   border-radius: 12px;
-  background: var(--ink);
-  color: var(--canvas);
-  border-color: var(--ink);
+  background: var(--action);
+  color: var(--on-action);
+  border-color: var(--action);
 }
 
 .header .actions .navquote:hover,
 .site-footer .footer-quote:hover {
-  background: var(--action);
+  background: var(--action-hover);
   color: var(--on-action);
-  border-color: var(--action);
+  border-color: var(--action-hover);
 }
 
 .header .actions .icon-btn {

@@ -1,4 +1,6 @@
-export type Service={id:string;name:string;description:string;price:number|null;unit:"kg"|"piece"|"cbm"|null;delay:string;minimum?:number};
+export const serviceCategories = ["air", "sea", "other"] as const;
+export const serviceIcons = ["plane", "ship", "parcel", "truck", "computer", "phone", "boxes", "battery"] as const;
+export type Service={id:string;name:string;description:string;price:number|null;unit:"kg"|"piece"|"cbm"|null;delay:string;minimum?:number;category?:typeof serviceCategories[number];icon?:typeof serviceIcons[number];featured?:boolean};
 export const contacts=["+243 899 930 304","+243 905 757 210","+243 977 152 825"];
 export const address="Quartier Kasapa, Avenue Sud Banga, Numéro 13, Lubumbashi";
 export const digits=(s:string)=>s.replace(/\D/g,"");
@@ -17,3 +19,11 @@ export const initial:Service[]=[
 export function priceLabel(s:Service){return s.price===null?"Sur demande":!s.unit?"Sur devis":new Intl.NumberFormat("fr-CD",{maximumFractionDigits:2}).format(s.price)+" $"+(s.unit==="kg"?"/kg":s.unit==="piece"?"/pièce":s.unit==="cbm"?"/CBM":"");}
 export function estimate(s:Service,amount:number){if(s.price===null||!s.unit||!Number.isFinite(amount)||amount<=0||amount<(s.minimum??0)||(s.unit==="piece"&&!Number.isInteger(amount)))return null;const total=amount*s.price;return Number.isFinite(total)?total:null;}
 export const statuses=["reçue","en cours","devis transmis","acceptée","refusée","clôturée"] as const;
+export function serviceCategory(service: Service): typeof serviceCategories[number] {
+  return service.category ?? (["express", "standard", "cargo"].includes(service.id) ? "air" : service.id === "maritime" ? "sea" : "other");
+}
+
+const defaultFeatured = ["express", "maritime", "cargo", "electronique"];
+export function featuredService(service: Service) {
+  return service.featured ?? defaultFeatured.includes(service.id);
+}

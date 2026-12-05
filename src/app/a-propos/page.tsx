@@ -1,12 +1,15 @@
 import {PageHeading} from "@/components/page-heading";
-import Link from "next/link";import {hasIllustrations} from "@/lib/home-media";
+import Link from "next/link";
+import {mediaAt,siteImages} from "@/lib/site-media";
+import {websiteContent} from "@/lib/site-content";
+import {services} from "@/lib/db";
 import {publicDirectory} from "@/lib/directory";import {Members} from "@/components/directory-public";
 export const dynamic="force-dynamic";
 import {pageMetadata} from "@/lib/seo";
 import {CTA} from "@/components/visual";
 import {BrandMark} from "@/components/brand-mark";
 import {ArrowUpRight,Plane,Ship,Package,Laptop,Truck,Boxes,Clock3,CheckCircle2,Shield,ClipboardList,Headset,MapPin} from "@/components/ui/icons";
-import {address} from "@/lib/catalog";
+
 
 export const metadata=pageMetadata("À propos","Découvrez la mission, les valeurs et les secteurs d’activité d’Arche Business, entreprise de fret international à Lubumbashi.","/a-propos");
 
@@ -26,11 +29,13 @@ const sectors=[
  {Icon:Boxes,title:"Matériels de construction",description:"Solutions de transport à étudier selon la nature et le volume des matériels.",href:"/services/construction"},
 ];
 
-export default async function Page(){const members=await publicDirectory("member");return <>
- <PageHeading eyebrow="Qui sommes-nous ?" title={<>Arche Business, <em>à vos côtés.</em></>} text="Basée à Lubumbashi, Arche Business propose des solutions de fret international et d’accompagnement logistique pour les particuliers, commerçants et entreprises." crumbs={[{label:"À propos"}]} actions={<><Link href="/services" className="btn primary">Découvrir nos prestations <ArrowUpRight size={18}/></Link><Link href="/contact" className="btn secondary">Nous contacter</Link></>} aside={<div className="about-signature"><BrandMark/><strong>Arche Business</strong><p>Rapide · Fiable · Sécurisé</p><span><MapPin size={17}/> Lubumbashi, RDC</span></div>}/>
+export default async function Page(){const [members,{content},images,list]=await Promise.all([publicDirectory("member"),websiteContent(),siteImages(),services()]);
+const {address,hours}=content;
+const publicSectors=sectors.filter(sector=>list.some(service=>sector.href===`/services/${service.id}`));return <>
+ <PageHeading eyebrow="Qui sommes-nous ?" title={<>Arche Business, <em>à vos côtés.</em></>} text={content.aboutDescription} crumbs={[{label:"À propos"}]} actions={<><Link href="/services" className="btn primary">Découvrir nos prestations <ArrowUpRight size={18}/></Link><Link href="/contact" className="btn secondary">Nous contacter</Link></>} aside={<div className="about-signature"><BrandMark/><strong>Arche Business</strong><p>Rapide · Fiable · Sécurisé</p><span><MapPin size={17}/> Lubumbashi, RDC</span></div>}/>
  <section className="shell section about-mission" data-motion-section aria-labelledby="about-mission-title">
   <div><span className="eyebrow">Notre raison d’être</span><h2 id="about-mission-title">Notre mission</h2></div>
-  <div><p className="about-mission-lead">Faciliter le transport international de marchandises en proposant des solutions fiables, rapides et sécurisées, adaptées aux besoins des particuliers et des entreprises.</p><p>Nous souhaitons simplifier chaque étape de l’expédition, depuis le choix du mode de transport jusqu’à la confirmation des conditions et des modalités de retrait. Notre ambition est de rendre les échanges commerciaux plus accessibles, avec un accompagnement clair et attentif.</p></div>
+  <div><p className="about-mission-lead">{content.mission}</p>{content.missionDetail&&<p>{content.missionDetail}</p>}</div>
  </section>
  <section className="about-values" data-motion-section aria-labelledby="about-values-title"><div className="shell section">
   <div className="sectionhead"><div><span className="eyebrow">Notre engagement</span><h2 id="about-values-title">Nos valeurs</h2></div><p>Des principes qui orientent notre manière de servir et d’accompagner nos clients.</p></div>
@@ -39,10 +44,10 @@ export default async function Page(){const members=await publicDirectory("member
  <section className="shell section about-sectors" data-motion-section aria-labelledby="about-sectors-title">
   <div className="sectionhead"><div><span className="eyebrow">Nos domaines d’intervention</span><h2 id="about-sectors-title">Nos secteurs d’activité</h2></div><Link href="/services" className="textlink">Toutes nos prestations <ArrowUpRight size={17}/></Link></div>
   <p className="about-sector-intro">Des solutions de transport adaptées à la diversité des marchandises et aux besoins logistiques de nos clients.</p>
-  <div className="about-sector-grid">{sectors.map(({Icon,title,description,href},i)=><Link key={href} href={href} className="about-sector"><span className="icon-box"><Icon size={24}/></span><div><small>{String(i+1).padStart(2,"0")}</small><h3>{title}</h3><p>{description}</p></div><ArrowUpRight size={19}/></Link>)}</div>
+  <div className="about-sector-grid">{publicSectors.map(({Icon,title,description,href},i)=><Link key={href} href={href} className="about-sector"><span className="icon-box"><Icon size={24}/></span><div><small>{String(i+1).padStart(2,"0")}</small><h3>{title}</h3><p>{description}</p></div><ArrowUpRight size={19}/></Link>)}</div>
  </section>
  <Members entries={members}/>
- <section className="shell section about-local" data-motion-section><div><span className="eyebrow">Notre proximité</span><h2>Votre interlocuteur à Lubumbashi.</h2><p><MapPin size={18}/> {address}, RDC.</p><p>Ouvrable du lundi au samedi.</p></div><Link href="/contact#localisation" className="btn secondary">Nous localiser <ArrowUpRight size={17}/></Link></section>
+ <section className="shell section about-local" data-motion-section><div><span className="eyebrow">Notre proximité</span><h2>Votre interlocuteur à Lubumbashi.</h2><p><MapPin size={18}/> {address}, RDC.</p>{hours&&<p>{hours}</p>}</div><Link href="/contact#localisation" className="btn secondary">Nous localiser <ArrowUpRight size={17}/></Link></section>
  <CTA/>
- {hasIllustrations()&&<div className="shell about-image-credit"><p>Crédits visuels : les illustrations générées par intelligence artificielle ne représentent pas les clients, les locaux ou les moyens de transport réels d’Arche Business.</p></div>}
+ {(["accueil",...list.map(service=>`service-${service.id}`)].some(slot=>mediaAt(images,slot)?.illustration))&&<div className="shell about-image-credit"><p>Crédits visuels : les illustrations générées par intelligence artificielle ne représentent pas les clients, les locaux ou les moyens de transport réels d’Arche Business.</p></div>}
  </>}

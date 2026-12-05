@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { address, contacts, whatsapp } from "@/lib/catalog";
-import { officeMapUrl } from "@/lib/location";
+import { whatsapp } from "@/lib/catalog";
+import { officeLinks } from "@/lib/location";
 import { readChoice } from "@/lib/privacy";
 import { ArrowUpRight, MapPin, Moon, Sun } from "@/components/ui/icons";
 import { WhatsApp } from "@/components/ui/whatsapp";
@@ -12,6 +12,7 @@ import { BrandMark } from "./brand-mark";
 import { MobileDrawer } from "./mobile-drawer";
 import { NavigationFeedback } from "./navigation-feedback";
 import { PrivacySettingsButton } from "./privacy-controls";
+import { useSiteIdentity } from "./site-identity";
 import { SiteSearch } from "./site-search";
 
 const links = [
@@ -99,13 +100,15 @@ export function Header() {
   );
 }
 
-export function Footer() {
+export function Footer({ title, description, serviceIds }: { title: string; description: string; serviceIds: string[] }) {
+  const { contact } = useSiteIdentity();
+  const { map } = officeLinks(contact);
   return (
     <footer className="site-footer">
       <div className="shell footer-top">
         <div className="footer-intro">
-          <h2>Préparez votre expédition.</h2>
-          <p>Notre équipe à Lubumbashi vous accompagne dans votre choix de transport.</p>
+          <h2>{title}</h2>
+          {description && <p>{description}</p>}
         </div>
         <div className="footer-top-actions">
           <Link className="footer-quote" href="/devis">Préparer mon expédition <ArrowUpRight size={18} /></Link>
@@ -131,23 +134,22 @@ export function Footer() {
         <div className="footer-services">
           <h2>Nos prestations</h2>
           <div>
-            <Link href="/services/express">Fret express</Link>
-            <Link href="/services/standard">Fret standard</Link>
-            <Link href="/services/maritime">Fret maritime</Link>
-            <Link href="/services/cargo">Cargo</Link>
+            {[["express", "Fret express"], ["standard", "Fret standard"], ["maritime", "Fret maritime"], ["cargo", "Cargo"]]
+              .filter(([id]) => serviceIds.includes(id)).map(([id, label]) => <Link key={id} href={`/services/${id}`}>{label}</Link>)}
+            {!serviceIds.some(id => ["express", "standard", "maritime", "cargo"].includes(id)) && <Link href="/services">Catalogue des prestations</Link>}
           </div>
         </div>
         <div className="footer-contacts">
           <h2>Nous joindre</h2>
-          <p className="footer-address"><MapPin size={18} /><span>{address}</span></p>
-          <a className="footer-map-link" href={officeMapUrl} target="_blank" rel="noopener noreferrer">
+          <p className="footer-address"><MapPin size={18} /><span>{contact.address}</span></p>
+          <a className="footer-map-link" href={map} target="_blank" rel="noopener noreferrer">
             Voir sur Google Maps <ArrowUpRight size={15} />
           </a>
-          <p className="footer-hours">Ouvrable du lundi au samedi</p>
+          {contact.hours && <p className="footer-hours">{contact.hours}</p>}
           <div className="footer-phone-list">
-            {contacts.map(contact => (
-              <a className="footer-phone" key={contact} href={whatsapp(contact)} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp ${contact}`}>
-                <WhatsApp size={19} /><span>{contact}</span><ArrowUpRight size={15} />
+            {contact.phones.map(phone => (
+              <a className="footer-phone" key={phone} href={whatsapp(phone)} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp ${phone}`}>
+                <WhatsApp size={19} /><span>{phone}</span><ArrowUpRight size={15} />
               </a>
             ))}
           </div>

@@ -1,0 +1,111 @@
+/* Le trait Lucide fin et les surfaces arrondies reprennent la vitrine JP Services. */
+svg.jp-md3-icon {
+  display: inline-block;
+  flex: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
+}
+
+svg.jp-md3-icon-emphasis,
+:is(.arche-drawer-nav, .admin-nav-links) a[aria-current="page"] svg.jp-md3-icon:first-child {
+  stroke-width: 2.1;
+}
+
+#main .icon-box,
+.admin-media-preview {
+  color: var(--primary);
+  background: var(--tonal);
+  border-radius: 14px;
+}
+
+.brand-fallback { display: none; color: var(--primary); font-weight: 750; font-size: 17px; }
+[data-theme="light"] .brand-fallback[data-light="true"],
+[data-theme="dark"] .brand-fallback[data-dark="true"] { display: inline; }
+
+.admin-content-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px;
+}
+
+.admin-content-grid :is(.admin-editor-fields, .admin-inline-field, .admin-editor-grid) { min-width: 0; }
+.admin-content-grid .admin-panel-heading > svg { color: var(--primary); }
+.admin-library, .admin-content-footer { grid-column: 1 / -1; }
+.admin-content-footer { padding-block: 8px; }
+
+.admin-editor-grid {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.admin-editor-fields { display: grid; align-content: start; gap: 12px; }
+.admin-editor-fields > .btn { justify-self: start; }
+.admin-editor-fields h3 { margin: 0; font-size: 15px; }
+.admin-editor-fields > p { margin: 0; }
+
+.admin-editor-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.admin-editor-actions .btn { flex: none; }
+.admin-success { color: var(--primary); font-size: 13px; }
+.admin-delete-button { color: var(--danger); }
+
+.admin-media-preview {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.admin-media-preview img { width: 100%; height: 100%; object-fit: contain; }
+
+.admin-media-record { border-bottom: 1px solid var(--line); }
+.admin-media-record summary, .admin-new-service summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding-block: 9px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+}
+.admin-media-record summary::after, .admin-new-service summary::after {
+  content: "+";
+  margin-inline-start: auto;
+  color: var(--muted);
+}
+.admin-media-record[open] summary::after, .admin-new-service[open] summary::after { content: "−"; }
+.admin-media-record summary::-webkit-details-marker, .admin-new-service summary::-webkit-details-marker { display: none; }
+.admin-media-record summary > div { width: 74px; flex: none; border-radius: 10px; }
+.admin-media-record summary span { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.admin-media-record summary small { font-weight: 400; }
+.admin-media-record form { padding-block: 0 16px; }
+.admin-media-record .admin-editor-actions { margin-top: 6px; }
+
+.admin-inline-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; }
+.admin-faq-item { display: grid; min-width: 0; gap: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.admin-faq-item legend { padding-inline: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.admin-faq-item .btn { justify-self: start; }
+
+.admin-new-service { margin-bottom: 18px; }
+.admin-new-service summary { padding: 0; }
+.admin-new-service summary > svg { color: var(--primary); }
+.admin-new-service .admin-service-form { padding-inline: 0; }
+.admin-service-form { padding: 15px 18px; }
+.admin-service-status { padding: 0 18px 18px; }
+.admin-archived-services { margin-top: 28px; }
+
+@media (max-width: 1140px) {
+  .admin-content-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 480px) {
+  .admin-editor-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-editor-grid > .admin-media-preview { width: 120px; }
+  .admin-editor-actions .btn { flex: 1 1 auto; }
+  .admin-service-form, .admin-service-status { padding-inline: 12px; }
+}

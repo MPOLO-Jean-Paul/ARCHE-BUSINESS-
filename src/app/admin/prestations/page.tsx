@@ -1,3 +1,20 @@
-import {current} from "@/lib/auth";import {redirect,notFound} from "next/navigation";import {services} from "@/lib/db";import {priceLabel} from "@/lib/catalog";import {AdminHeading} from "@/components/admin-heading";import {EditService} from "@/components/admin";import {Package,ArrowUpRight} from "@/components/ui/icons";import Link from "next/link";
-export const dynamic="force-dynamic";export const metadata={title:"Prestations et tarifs",robots:{index:false,follow:false}};
-export default async function Page(){const u=await current();if(!u)redirect("/admin");if(u.role!=="admin")notFound();const list=await services();return <section className="shell section"><AdminHeading eyebrow="Catalogue" title="Prestations et tarifs" text="Actualisez les informations commerciales publiées. Les unités et conditions existantes sont conservées." actions={<Link href="/tarifs" className="btn secondary">Voir les tarifs publics <ArrowUpRight size={17}/></Link>}/><p className="admin-results-heading">{list.length} prestations actives</p><div className="admin-service-list">{list.map(s=><details className="admin-service-edit" key={s.id}><summary><Package size={20}/><div><strong>{s.name}</strong><small>{s.delay}</small></div><span>{priceLabel(s)}</span></summary><EditService key={JSON.stringify(s)} s={s}/></details>)}</div></section>;}
+import { current } from "@/lib/auth";
+import { redirect, notFound } from "next/navigation";
+import { adminServices } from "@/lib/db";
+import { AdminHeading } from "@/components/admin-heading";
+import { AdminServices } from "@/components/admin-services";
+import { ArrowUpRight } from "@/components/ui/icons";
+import Link from "next/link";
+
+export const metadata = { title: "Prestations et tarifs", robots: { index: false, follow: false } };
+
+export default async function Page() {
+  const user = await current();
+  if (!user) redirect("/admin");
+  if (user.role !== "admin") notFound();
+  const services = await adminServices();
+  return <section className="shell section">
+    <AdminHeading eyebrow="Catalogue" title="Prestations et tarifs" text="Gérez le catalogue, les tarifs, les pictogrammes et les prestations mises en avant." actions={<Link href="/tarifs" className="btn secondary">Voir les tarifs publics <ArrowUpRight size={17} /></Link>} />
+    <AdminServices services={services} />
+  </section>;
+}

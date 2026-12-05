@@ -6,7 +6,7 @@ import {
  LockKeyhole, LogOut, Mail, MapPin, Menu, MessageSquareText, Monitor, Moon, Newspaper,
  Rocket, Search, Settings, Shield, Sun, UserRound, Users, Video, X, Network, House,
  Phone, Building2, ListFilter, Sparkles, FolderKanban, Send, BriefcaseBusiness,
- Laptop, CircleUserRound, Plane, Ship, Package, Boxes, Smartphone, Truck, BatteryCharging, Calculator, ClipboardList, CheckCircle2, MessageCircle, Inbox, Eye, EyeOff, LoaderCircle
+ Laptop, CircleUserRound, Image, Plus, Trash2, Archive, ArchiveRestore, Plane, Ship, Package, Boxes, Smartphone, Truck, BatteryCharging, Calculator, ClipboardList, CheckCircle2, MessageCircle, Inbox, Eye, EyeOff, LoaderCircle
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 const cn=(...values:(string|undefined)[])=>values.filter(Boolean).join(" ");
@@ -26,11 +26,11 @@ const icons: Record<string,LucideIcon>={
  newspaper:Newspaper,forum:MessageSquareText,handshake:Handshake,
  menu_book:BookOpen,support_agent:Headset,explore:Search,send:Send,
  home:House,phone:Phone,business:Building2,list:ListFilter,lock:LockKeyhole,
- article:FileText,star:Sparkles,folder_kanban:FolderKanban,laptop:Laptop,
+ article:FileText,image:Image,add:Plus,delete:Trash2,archive:Archive,unarchive:ArchiveRestore,star:Sparkles,folder_kanban:FolderKanban,laptop:Laptop,
  briefcase:BriefcaseBusiness,apps_outage:Grid2X2,flight:Plane,directions_boat:Ship,inventory_2:Package,warehouse:Boxes,smartphone:Smartphone,local_shipping:Truck,battery_charging_full:BatteryCharging,calculate:Calculator,assignment:ClipboardList,check_circle:CheckCircle2,chat:MessageCircle,inbox:Inbox,visibility:Eye,visibility_off:EyeOff,progress_activity:LoaderCircle
 };
 export function MaterialIcon({name,size=20,filled=false,className}:Props){
  const Icon=icons[name]??CircleHelp;
- return createElement(Icon,{className:cn("jp-md3-icon",className),style:{width:size,height:size,flexShrink:0},
+ return createElement(Icon,{className:cn("jp-md3-icon",filled ? "jp-md3-icon-emphasis" : undefined,className),style:{width:size,height:size,flexShrink:0},
   strokeWidth:filled?2.35:1.9,"aria-hidden":true,focusable:"false"});
 }
