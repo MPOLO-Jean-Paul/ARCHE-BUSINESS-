@@ -1,0 +1,15 @@
+/* L’information et les choix de cookies occupent leur propre espace. */
+.privacy-banner.privacy-banner {
+  position: relative;
+  inset: auto;
+  margin: 12px auto 0;
+  transform: none;
+  z-index: auto;
+  max-height: none;
+  overflow: visible;
+}
+
+.admin-agent-row > details { grid-column: 1 / -1; width: 100%; min-width: 0; }
+.admin-agent-row > details summary, .admin-requests > details summary { cursor: pointer; font-weight: 600; }
+.admin-agent-row > details form, .admin-requests > details form { margin-top: 12px; }
+.admin-requests > details { margin-bottom: 14px; }

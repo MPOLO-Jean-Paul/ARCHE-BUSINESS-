@@ -18,5 +18,5 @@ export function isMediaSlot(value: string) {
 
 export type MediaAsset = { id: string; name: string; alt: string };
 export type MediaPlacement = { slot: string; mode: "custom" | "hidden"; mediaId: string | null };
-export type SiteImage = { src: string; alt: string; uploaded?: boolean; illustration?: boolean };
+export type SiteImage = { src: string; alt: string; uploaded?: boolean };
 export type SiteImageMap = Record<string, SiteImage | null | undefined>;

@@ -1,3 +1,4 @@
+import {redirect} from "next/navigation";
 import {current} from "@/lib/auth";
 import {db,adminServices} from "@/lib/db";
 import {sql} from "drizzle-orm";
@@ -12,6 +13,7 @@ export default async function Page(){
  if(!process.env.DATABASE_URL)return <section className="shell section narrow"><h1 className="page-title">Administration</h1><p>Base de données indisponible.</p><Link className="btn secondary" href="/">Retour à l’accueil</Link></section>;
  const u=await current();
  if(!u){let setup=false;if(process.env.ADMIN_SETUP_HASH&&Date.parse(process.env.ADMIN_SETUP_EXPIRES||"")>Date.now()){try{setup=!(await db().execute(sql`select 1 from users limit 1`)).length;}catch{}}return <section className="shell section narrow admin-login"><span className="eyebrow">Espace réservé</span><h1 className="page-title">Connexion.</h1><p className="lead">Accédez à votre espace professionnel Arche Business.</p><Login/>{setup&&<Link className="btn secondary" href="/admin/initialisation">Configurer le premier administrateur</Link>}<p className="admin-login-note"><Shield size={17}/> Accès réservé aux comptes autorisés.</p></section>;}
+ if(!u.mfa)redirect("/admin/compte");
  const [data,catalog]=await Promise.all([dashboardData(u),adminServices()]);const total=data.counts.reduce((sum,x)=>sum+x.count,0);const count=(s:string)=>data.counts.find(x=>x.status===s)?.count??0;const weekly=data.activity.reduce((sum,x)=>sum+x.count,0);const peak=Math.max(1,...data.activity.map(x=>x.count));
  const metrics=[{label:"Demandes totales",count:total,Icon:Inbox,href:"/admin/demandes",note:"Toutes les demandes accessibles"},{label:"Nouvelles demandes",count:count("reçue"),Icon:Clock,href:"/admin/demandes?status=re%C3%A7ue",note:"À prendre en charge"},{label:"En cours",count:count("en cours"),Icon:Send,href:"/admin/demandes?status=en+cours",note:"Demandes en traitement"},{label:"Acceptées",count:count("acceptée"),Icon:CheckCircle2,href:"/admin/demandes?status=accept%C3%A9e",note:"Devis acceptés"}];
  return <section className="shell section admin-overview"><AdminHeading eyebrow="Espace professionnel" title="Tableau de bord" text={u.role==="admin"?"Pilotez les activités commerciales et l’organisation d’Arche Business.":"Retrouvez les demandes qui vous sont attribuées."} actions={<Link className="btn primary" href="/admin/demandes"><Inbox size={18}/> Gérer les demandes <ArrowRight size={17}/></Link>}/>

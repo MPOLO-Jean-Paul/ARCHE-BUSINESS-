@@ -1,6 +1,5 @@
 import {PageHeading} from "@/components/page-heading";
 import Link from "next/link";
-import {mediaAt,siteImages} from "@/lib/site-media";
 import {websiteContent} from "@/lib/site-content";
 import {services} from "@/lib/db";
 import {publicDirectory} from "@/lib/directory";import {Members} from "@/components/directory-public";
@@ -29,7 +28,7 @@ const sectors=[
  {Icon:Boxes,title:"Matériels de construction",description:"Solutions de transport à étudier selon la nature et le volume des matériels.",href:"/services/construction"},
 ];
 
-export default async function Page(){const [members,{content},images,list]=await Promise.all([publicDirectory("member"),websiteContent(),siteImages(),services()]);
+export default async function Page(){const [members,{content},list]=await Promise.all([publicDirectory("member"),websiteContent(),services()]);
 const {address,hours}=content;
 const publicSectors=sectors.filter(sector=>list.some(service=>sector.href===`/services/${service.id}`));return <>
  <PageHeading eyebrow="Qui sommes-nous ?" title={<>Arche Business, <em>à vos côtés.</em></>} text={content.aboutDescription} crumbs={[{label:"À propos"}]} actions={<><Link href="/services" className="btn primary">Découvrir nos prestations <ArrowUpRight size={18}/></Link><Link href="/contact" className="btn secondary">Nous contacter</Link></>} aside={<div className="about-signature"><BrandMark/><strong>Arche Business</strong><p>Rapide · Fiable · Sécurisé</p><span><MapPin size={17}/> Lubumbashi, RDC</span></div>}/>
@@ -49,5 +48,4 @@ const publicSectors=sectors.filter(sector=>list.some(service=>sector.href===`/se
  <Members entries={members}/>
  <section className="shell section about-local" data-motion-section><div><span className="eyebrow">Notre proximité</span><h2>Votre interlocuteur à Lubumbashi.</h2><p><MapPin size={18}/> {address}, RDC.</p>{hours&&<p>{hours}</p>}</div><Link href="/contact#localisation" className="btn secondary">Nous localiser <ArrowUpRight size={17}/></Link></section>
  <CTA/>
- {(["accueil",...list.map(service=>`service-${service.id}`)].some(slot=>mediaAt(images,slot)?.illustration))&&<div className="shell about-image-credit"><p>Crédits visuels : les illustrations générées par intelligence artificielle ne représentent pas les clients, les locaux ou les moyens de transport réels d’Arche Business.</p></div>}
  </>}

@@ -1,6 +1,78 @@
 import "server-only";
-import {SignJWT,jwtVerify} from "jose";import {randomUUID} from "node:crypto";import {cookies} from "next/headers";import {sql} from "drizzle-orm";import {db} from "./db";
-function key(){const s=process.env.SESSION_SECRET;if(!s||s.length<32)throw Error("SESSION_SECRET invalide");return new TextEncoder().encode(s);}
-export async function loginToken(id:string,expectedHash:string){const sid=randomUUID();const token=await new SignJWT({}).setProtectedHeader({alg:"HS256"}).setSubject(id).setJti(sid).setIssuedAt().setExpirationTime("8h").sign(key());await db().transaction(async t=>{const user=await t.execute(sql`select id from users where id=${id} and active=true and password_hash=${expectedHash} for update`);if(!user.length)throw Error("Compte modifié");await t.execute(sql`delete from sessions where expires_at<now()`);await t.execute(sql`insert into sessions(id,user_id,expires_at) values(${sid},${id},now()+interval '8 hours')`);});return token;}
-export async function current(){try{const t=(await cookies()).get("arche_session")?.value;if(!t)return null;const {payload}=await jwtVerify(t,key(),{algorithms:["HS256"]});if(!payload.jti||!payload.sub)return null;const r=await db().execute(sql`select u.id,u.email,u.role,s.id as sid from users u join sessions s on s.user_id=u.id where u.id=${payload.sub} and s.id=${payload.jti} and s.expires_at>now() and u.active=true`);return (r[0] as {id:string;email:string;role:string;sid:string}|undefined)??null;}catch{return null;}}
-export function sameOrigin(req:Request){const origin=req.headers.get("origin");try{const site=req.headers.get("sec-fetch-site");return !!origin&&(!site||site==="same-origin"||site==="none")&&origin===new URL(process.env.SITE_URL||req.url).origin;}catch{return false;}}
+
+import { SignJWT, jwtVerify } from "jose";
+import { randomUUID } from "node:crypto";
+import { cookies } from "next/headers";
+import { sql } from "drizzle-orm";
+import { db } from "./db";
+import { openOtp, verifyOtp } from "./otp";
+
+type Session = { id: string; email: string; role: string; sid: string; mfa: boolean; enrolled: boolean };
+type Executor = Pick<ReturnType<typeof db>, "execute">;
+
+function key() {
+  const secret = process.env.SESSION_SECRET;
+  if (!secret || secret.length < 32) throw Error("SESSION_SECRET invalide");
+  return new TextEncoder().encode(secret);
+}
+
+export async function loginToken(id: string, expectedHash: string, cipher: string | null, step: number | null) {
+  const sid = randomUUID();
+  const token = await new SignJWT({}).setProtectedHeader({ alg: "HS256" }).setSubject(id).setJti(sid).setIssuedAt().setExpirationTime("8h").sign(key());
+  return db().transaction(async transaction => {
+    const [user] = await transaction.execute(sql`
+      select role, otp_last_step from users where id=${id} and active and password_hash=${expectedHash}
+      and otp_cipher is not distinct from ${cipher}::text for update`);
+    if (!user || ((cipher !== null || user.role === "admin") && step === null)) return null;
+    if (step !== null) {
+      if (step <= Number(user.otp_last_step)) return null;
+      await transaction.execute(sql`update users set otp_last_step=${step} where id=${id}`);
+    }
+    await transaction.execute(sql`delete from sessions where expires_at < now()`);
+    await transaction.execute(sql`
+      insert into sessions(id,user_id,expires_at,mfa_at)
+      values(${sid},${id},now()+interval '8 hours',case when ${step !== null} then now() else null end)`);
+    return token;
+  });
+}
+
+export async function current(): Promise<Session | null> {
+  try {
+    const token = (await cookies()).get("arche_session")?.value;
+    if (!token) return null;
+    const { payload } = await jwtVerify(token, key(), { algorithms: ["HS256"] });
+    if (!payload.jti || !payload.sub) return null;
+    const [row] = await db().execute(sql`
+      select u.id,u.email,u.role,s.id as sid,s.mfa_at is not null as mfa,u.otp_cipher is not null as enrolled
+      from users u join sessions s on s.user_id=u.id
+      where u.id=${payload.sub} and s.id=${payload.jti} and s.expires_at>now() and u.active
+      and (u.role <> 'admin' or s.mfa_at is not null)`);
+    return row ? row as Session : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function consumeFreshOtp(transaction: Executor, user: Session, otp: string) {
+  if (!user.mfa) return false;
+  const [row] = await transaction.execute(sql`
+    select u.otp_cipher,u.otp_last_step from users u join sessions s on s.user_id=u.id
+    where u.id=${user.id} and u.active and s.id=${user.sid} and s.expires_at>now() and s.mfa_at is not null
+    for update of u`);
+  if (!row?.otp_cipher) return false;
+  const step = verifyOtp(openOtp(String(row.otp_cipher)), otp, Date.now(), Number(row.otp_last_step));
+  if (step === null) return false;
+  await transaction.execute(sql`update users set otp_last_step=${step} where id=${user.id}`);
+  return true;
+}
+
+export function sameOrigin(request: Request) {
+  const origin = request.headers.get("origin");
+  try {
+    const site = request.headers.get("sec-fetch-site");
+    if (!process.env.SITE_URL && process.env.NODE_ENV === "production") return false;
+    return !!origin && (!site || site === "same-origin" || site === "none") && origin === new URL(process.env.SITE_URL || request.url).origin;
+  } catch {
+    return false;
+  }
+}

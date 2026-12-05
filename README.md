@@ -1,121 +1,38 @@
-# Arche Business — V1 de recette
-Branche dédiée `arche-business`. Référence technique et graphique : JP-SERVICES-SITE, branche ccr-598b649d-2fiktj (Next.js 16, React 19, TypeScript, Geist, Tailwind 4, icônes Lucide, PostgreSQL/Drizzle). Adaptation bleu marine/orange, surfaces sobres, navigation responsive, illustrations SVG non photographiques. Aucun code métier JP Services ni donnée de ses clients réutilisés.
+# Arche Business
 
-## Démarrage
-Node 22 et pnpm 10. Installer avec `pnpm install`, copier .env.example vers .env.local, configurer DATABASE_URL et SESSION_SECRET (32 caractères minimum), SITE_URL (origine HTTPS finale). Pour les scripts, exporter les variables dans le terminal : `pnpm db:migrate` puis `pnpm db:admin` avec ADMIN_EMAIL et ADMIN_PASSWORD. Effacer le mot de passe initial des variables ensuite. `pnpm dev`, `pnpm typecheck`, `pnpm test`, `pnpm build`.
+Vitrine et espace commercial Next.js pour Arche Business. La version auditée `0.10.21` correspond au commit `103d6c8ca41f` de `arche-business`. La livraison de perfectionnement passe par une PR brouillon et la vérification des résultats sur le commit proposé.
 
-Le catalogue de démonstration est disponible sans base ; une base configurée mais inaccessible produit une erreur visible, pas de faux devis. Le formulaire est bloqué tant que PUBLIC_LAUNCH=0. Ne pas ouvrir en production avant validation juridique, MFA, protection anti-abus globale/IP, tests de sauvegarde/restauration et tests de recette. Authentification JWT et bcrypt de base, rôle vérifié en base à chaque requête ; révocation de session individuelle et MFA à compléter. Administration : consultation (100 dernières demandes), modification des statuts et des prestations, journal SQL ; affectation des agents, gestion des comptes, filtres, exports et audit avancé restent à compléter. Pas de suivi V2 sans validation.
+## Développement
 
-Tarifs corrigés d'après les dernières instructions : express 26 USD/kg, standard 19,50 USD/kg, électronique 22 USD (unité inconnue), ordinateur 100 USD/pièce. Les autres tarifs viennent du cahier des charges. QR définitif à créer vers SITE_URL/contact seulement après validation du domaine et test sur appareils. Les illustrations sont schématiques, pas des photos de l'entreprise. Pas de domaine ni d'adresse électronique inventés.
+Node.js 22 et pnpm 10.28.0. Le verrou est versionné. Un environnement sans configuration de lancement présente le catalogue de référence et propose de préparer les demandes sur WhatsApp. Une base PostgreSQL est nécessaire pour l’administration. La page de santé expose un état de service sans informations de connexion.
 
-## Administration — évolution
-Migration 002 obligatoire : sessions révocables, attribution des devis, création/désactivation des agents, filtres par date/service/statut, export CSV administrateur (5 000 maximum), journal des opérations. Les anciens JWT doivent être renouvelés. MFA TOTP intégré dans la migration 003 ; récupération des comptes et tests de sécurité complets restent à valider. Les tests avec PostgreSQL restent à effectuer.
+```sh
+corepack enable
+pnpm install --frozen-lockfile
+pnpm build
+pnpm typecheck
+pnpm test
+```
 
-## MFA V0.2
-Avant migration, sauvegarder la base. Configurer MFA_ENCRYPTION_KEY avec 32 octets aléatoires en hexadécimal (openssl rand -hex 32). Créer un secret TOTP Base32 de 160 bits minimum dans un gestionnaire de mots de passe, l'enregistrer dans l'application d'authentification de l'administrateur et le passer temporairement via ADMIN_TOTP_SECRET. Pour un compte admin existant, exécuter pnpm db:mfa après migration ; cela révoque ses sessions. Retirer les secrets temporaires et le mot de passe initial de l'environnement de déploiement. Conserver la clé MFA dans une sauvegarde sécurisée. Aucun secret ne doit être commité. Le formulaire public reste désactivé en préproduction. Les tests d'intégration et de restauration demeurent requis avant lancement.
+Les modèles de données sont dans `db/`. `pnpm db:migrate` applique les migrations en ordre et initialise les prestations de référence absentes. La migration `009` ajoute la preuve de double authentification aux sessions, l’enrôlement des agents et le volume au journal. Elle impose une reconnexion des anciennes sessions administrateur. L’agent sans MFA accède à son compte pour terminer l’enrôlement, puis se reconnecte avec un code TOTP pour consulter ses devis attribués.
 
-## V0.3 — recette automatisée
-Le dépôt utilise des identifiants Git SHA-256 : la CI initialise Git avec le format correspondant à GITHUB_SHA et vérifie le commit effectivement récupéré. Les tests Playwright couvrent les largeurs 320, 375, 768, 1024 et 1440 px, les trois contacts, le calculateur, la persistance des demandes, l'idempotence, les permissions, le MFA et la révocation. PostgreSQL 16 est lancé uniquement dans la CI, avec identifiants de test. Un dump/restauration sur une autre base de test est prévu dans le workflow. Les rapports ne contiennent que des données fictives. En local : démarrer une base de test dédiée, exporter les variables CI adaptées, migrer, initialiser l'administrateur, compiler puis pnpm test:e2e. Ne jamais exécuter la recette contre une base de production. Le formulaire public reste fermé par défaut. Les résultats ne sont considérés validés qu'après réussite effective de GitHub Actions.
+## Recette locale fictive
 
-## V0.3.1 — correctifs de recette
-Le premier build V0.3 a réussi, ainsi que 6 des 8 scénarios Playwright. Le stockage JSONB du catalogue contenait des chaînes JSON au lieu d'objets. Migration 004 : réparation des chaînes valides, contraintes d'intégrité et paramètres SQL explicitement typés texte avant conversion JSONB. Sauvegarder avant migration sur une base existante ; si une chaîne est invalide, la migration échoue et demande une intervention. Le catalogue est désormais validé côté serveur. En préproduction, le formulaire de devis est remplacé par un accès clair aux contacts WhatsApp. Le menu mobile inclut un accès direct au devis et se ferme avec Échap. Les tests restent à relancer sur ce commit.
+Utiliser un PostgreSQL 16 isolé, sur une interface de boucle locale, avec une base nommée `arche_recette` et un utilisateur `arche`. Renseigner `DATABASE_URL`, `SESSION_SECRET` et `MFA_ENCRYPTION_KEY` avec des valeurs exclusivement fictives. Définir `SITE_URL=http://localhost:3000`, `ARCHE_RECETTE=1`, `PUBLIC_LAUNCH=0` et `PUBLIC_INDEXING=0`. Playwright démarre son propre serveur de boucle locale, refuse de réutiliser un serveur déjà démarré et n’accepte que cette configuration fictive. Les scénarios créent leurs comptes de test.
 
-## V0.4 — expérience et mise en production préparée
-Recette V0.3.1 intégralement réussie (8 scénarios Playwright, compilation et restauration PostgreSQL). V0.4 ajoute un parcours d'expédition sur l'accueil, métadonnées et sitemap des prestations, données structurées sans coordonnées inventées, changement de mot de passe avec révocation des sessions. Le nouveau commit reste à valider. Le domaine, les mentions juridiques, la base distante et les photographies officielles restent à confirmer. Aucun suivi V2 ni lancement public automatique.
+```sh
+pnpm db:migrate
+pnpm build
+pnpm exec playwright install chromium
+pnpm test:e2e
+```
 
-## V0.4.1 — aperçu Render
-Configuration gratuite dans render.yaml et guide docs/deploiement-preview.md. Sans base et avec PUBLIC_LAUNCH=0, le catalogue est disponible, l'administration neutralisée. Route /api/health et script de vérification de l'URL. V0.4.0 a compilé et réussi 8/9 scénarios ; le test canonical accepte désormais la normalisation Next.js avec ou sans slash. La nouvelle recette est à confirmer. Aucun service distant créé par ce commit.
+Le job indépendant de restauration utilise un autre conteneur et la base source fictive `arche_recette_source`. Après `pnpm db:migrate` sur cette base, `bash scripts/recette-restore.sh <conteneur-postgres-16>` chiffre, restaure puis compare le schéma, les volumes, le contenu et les séquences. Les captures et traces restent dans l’espace de recette ou dans des artefacts accessibles uniquement si le dépôt est privé.
 
-## V0.5 — design et fluidité
-En-tête responsive, menu mobile accessible, thème persistant initialisé avant affichage, cartes de services homogènes, recherche et filtres locaux, tarifs et estimation en deux colonnes sur desktop, formulaires structurés et skeleton de chargement. Animations CSS légères, désactivées si l'utilisateur préfère limiter les mouvements. Aucun tarif, contact ni fonctionnement serveur modifié. Le service Render Free auto-déploie la branche arche-business ; vérifier la recette et le déploiement avant de qualifier cette version de validée.
+## Aperçu et ouverture
 
-## V0.9 — parcours commercial et fluidité
-V0.8 validée par la CI et déployée sur Render. Comparaison des prestations aériennes avec les prix de la base, continuité du choix entre calculateur et devis, préparation locale du message WhatsApp en aperçu (aucun enregistrement, aucun envoi automatique), indicateur de navigation Next.js et pages de récupération. Respect des mouvements réduits. Tarifs et contacts inchangés. V0.9 à valider après compilation. La production reste fermée.
+`PUBLIC_LAUNCH` pilote la collecte réelle. `PUBLIC_INDEXING` pilote l’indexation et exige une origine HTTPS configurée dans `SITE_URL`. Les deux options sont à `0` par défaut. Le choix d’indexer ou de collecter requiert une décision distincte. La configuration Render versionnée conserve le palier gratuit et désactive le déploiement automatique.
 
-## V0.9.3 — cadres éditoriaux
-Les cinq visuels WebP validés et ajoutés par le propriétaire sont conservés sans modification. Cadre principal au ratio naturel 3:2 avec bande d’information séparée ; cartes de service homogènes, catégories discrètes, tarifs et délais issus du catalogue, actions Détails et Devis. Aucun filtre coloré ni effet de luminosité sur les images. Les visuels restent identifiés comme illustrations générées, et les animations sont désactivées en mouvement réduit. Recette responsive à cinq largeurs avec vérification du décodage des images et de l’alignement des cartes. Déploiement Render Free inchangé.
-
-## V0.9.4 — finition JP Services adaptée
-Référence consultée : JP-SERVICES-SITE, branche ccr-598b649d-2fiktj, commit 058172857692c035129940ab02e9e2979a792a70. Reprise des principes de responsive-type.css, native-feel.css, consistency.css, material3.css et desktop-refinement.css, ainsi que du composant de progression de navigation adapté. Palette Arche conservée, logo transparent et photographies intactes. Contraste contrôlé sur les paires de couleurs principales (objectif WCAG AA 4,5:1 pour le texte courant, 3:1 pour le focus), ce qui ne constitue pas un audit WCAG exhaustif. Contrôles tactiles 44 px, transition de page légère, champs avec symboles locaux, thème sombre lisible et mouvement réduit. V0.9.3 validée et publiée ; V0.9.4 à vérifier après compilation. Aucun changement des tarifs, contacts, cookies ou hébergement.
-
-## V0.9.5 — navigation de pied de page et animations
-Bouton Retour en haut avec ancre de repli, focus clavier et défilement respectant la préférence de mouvement réduit. Animations d’entrée discrètes sur les sections, sans masquer les contenus avant le chargement JS. Correction de la mesure de contraste Playwright : conversion des couleurs CSS valides via le navigateur, sans assouplir les seuils. Version 0.9.4 publiée, compilation réussie mais 19/20 scénarios réussis (NaN dans le calcul de contraste). Les nouveaux tests restent à valider. Aucun changement de tarif, d’image, de traitement des données ou d’hébergement.
-
-## V0.9.6 — référence JP Services mobile
-BackToTop flottant (icône seule, après 1,5 écran), AutoScrollRow repris du dépôt JP-SERVICES-SITE, branche ccr-598b649d-2fiktj. Cartes mobiles à défilement horizontal, points, pause, arrêt hors écran et mouvement réduit ; grille desktop conservée. En-tête mobile menu à gauche, symbole Arche transparent, recherche locale fonctionnelle et devis. Pied de page clair tonal avec variante sombre, contraste renforcé, boutons d’accueil arrondis. Les cinq photographies approuvées et les tarifs restent intacts. Recherche locale sans journalisation. V0.9.5 validée et publiée. V0.9.6 à vérifier après compilation et tests.
-
-## V0.9.8 — présentation institutionnelle
-Suppression des deux légendes visibles sur l’accueil, conservation des crédits des illustrations sur À propos et des descriptions alternatives. Mission et valeurs rédigées comme engagements, secteurs limités aux activités du catalogue. Mise en page responsive, liens vers prestations et localisation, sans changement des tarifs, images, contacts ou configuration. V0.9.7 publiée et tests réussis ; V0.9.8 en validation.
-
-## V0.9.9 — correction de l’intégration cartographique
-Le document initial conserve sa CSP lors des navigations Next.js côté client. Autorisation étroite des chemins Google Maps sur les pages publiques, interdiction des cadres tiers dans l’administration et maintien des autres protections. URL canonique www.google.com/maps, chargement après consentement explicite et lien externe de secours permanent. Test navigateur vérifiant le contenu du cadre simulé après accès direct ET depuis l’accueil ; le fournisseur réel doit encore être vérifié sur le site publié. V0.9.8 publiée et CI réussie.
-
-## V0.10.0 — Membres et partenariats
-Migration 006 : annuaire public modéré, demandes d’adhésion privées. Administration réservée aux admins ; création, modification, ordre, publication, retrait, suppression, photos/logos JPEG/PNG/WebP réencodés côté serveur et stockés dans PostgreSQL. Une acceptation crée une fiche partenaire brouillon, jamais publiée automatiquement. Aucun contact privé dans le carrousel. Sans base ni lancement public, sections vides réelles et demande via WhatsApp, pas de faux partenaires. Exécuter pnpm db:migrate sur la base privée avant activation. Pas de changement de configuration Render ni de base payante.
-
-## V0.10.1 — revue générale
-V0.10.0 publiée et CI complète réussie (migrations, compilation, tests, restauration). Navigation partenaires accessible depuis menu mobile et pied de page. Préparation locale d’une proposition WhatsApp en aperçu, sans transmission automatique. Idempotence des adhésions renforcée, traitement JSON invalide, réponses non mises en cache. Aperçus des images de fiches réservés aux admins, filtres et compteurs sur les fiches chargées. Pause clavier sur les carrousels et finitions responsive. Tests étendus aux pages partenariat et détails, upload et réencodage des photos, accès aux brouillons, doublons et erreurs. La base de production demeure non connectée ; aucun changement d’hébergement, de tarifs ou de visuels.
-
-## V0.10.2 — finition éditoriale et continuité commerciale
-V0.10.1 publiée et CI complète réussie. Nouvelle couche éditoriale pour l’ensemble des zones, images existantes réutilisées dans les détails, liens tarifaires vers le calculateur, poids/quantité/dimensions validés transmis au devis (aucune donnée d’identité dans l’URL), recherche globale du catalogue actif sans cache, gestion des dialogues et navigation, vérification de la connexion PostgreSQL par la route santé si configurée. Tests unitaires et navigateur supplémentaires. La base de production n’est pas connectée ; aucun lancement public, changement des tarifs ou abonnement engagé. Les visuels restent des illustrations et aucune photo d’équipe fictive n’est créée.
-
-## V0.10.3 — correctifs de l’audit
-Accueil mobile allégé, choix de cookies plus court et prix sans unité présenté
-sur devis. L’accueil utilise des icônes et un encart éditorial en attendant des
-photos réelles autorisées. Le pipeline de recette couvre l’enregistrement d’une
-demande depuis le formulaire mobile, sans publication automatique. Voir le
-[guide d’activation](docs/activation-partenariats.md) pour la configuration de production.
-
-## V0.10.4 — grammaire graphique JP Services
-Référence source vérifiée : JP-SERVICES-SITE, branche ccr-598b649d-2fiktj, commit 058172857692c035129940ab02e9e2979a792a70 ; PageHeader, PageHero, CtaBand, senior-ui.css, responsive-type.css, visual-polish.css, native-feel.css et desktop-elegance.css. En-tête éditorial partagé (11 rubriques), fil d’Ariane, titres et proportions, bandeau final et listes à séparateurs inspirés du site de référence. Palette Arche et règles de confidentialité conservées. Les photos restent soumises au mécanisme photos-approuvees de 0.10.3 ; aucune illustration n’est réactivée sans validation documentaire. Aucun changement des tarifs, de la base, du logo, des contacts ni de l’hébergement. 0.10.3 publiée et CI réussie ; 0.10.4 à valider.
-
-## V0.10.5 — interactions JP Services
-Adaptation de FormAssist, LegalPage et SearchPalette du commit JP 058172857692c035129940ab02e9e2979a792a70. Erreurs de saisie françaises sous les champs (validation native maintenue), sommaires internes sans changement des politiques, recherche clavier / et Ctrl+K, flèches et focus, libellé de recherche desktop large. Retours de traitement et rafraîchissement des données administratives après confirmation du serveur ; verrouillage des envois répétés. Tests supplémentaires. Aucun changement de tarifs, de règles de validation serveur, de photos ou d’hébergement. V0.10.4 publiée, compilation réussie, recette navigateur en cours au début de ce changement.
-
-## V0.10.6 — navigation latérale JP Services
-V0.10.5 publiée et CI complète réussie. MobileDrawer repris du HeaderNav JP (commit 058172857692c035129940ab02e9e2979a792a70) avec dialogue natif, groupes Expédier/Arche Business/Assistance, focus, fermeture clavier et verrouillage de défilement. Barre desktop ajustée, filtres tonals Material 3, recherche multicritère et tri alphabétique sans comparaison trompeuse entre unités de prix. SectionMotion observe aussi les contenus chargés après navigation. Aucun changement de données commerciales ou d’hébergement. Recette ajoutée au navigateur.
-
-## V0.10.7 — initialisation sécurisée du propriétaire
-Neon PostgreSQL 17 dédié à Francfort, migrations 001–006 et 10 prestations initialisées. Render Free configuré ; PUBLIC_LAUNCH reste 0 tant que les conditions de lancement (identité juridique, conservation, mentions) ne sont pas validées. L'initialisation /admin/initialisation exige ADMIN_SETUP_HASH (SHA-256 d'un code aléatoire de 32 octets, en hexadécimal) et ADMIN_SETUP_EXPIRES (ISO UTC), TLS, même origine, mot de passe 14 caractères minimum, TOTP 160 bits confirmé, verrou transactionnel et absence de tout utilisateur. Le code ne fonctionne plus après création du premier compte ; retirer ses variables à l'issue de l'activation. Aucun identifiant réel ou code d'activation dans Git. Les formulaires publics restent orientés WhatsApp en aperçu.
-
-## V0.10.8 — priorité Android / mobile
-Correction du double logo du tiroir (règles de thème globales, dimensions fixes de la marque). En-tête compact, menu à densité maîtrisée, cibles tactiles, titres et formulaires, catalogue, tarifs en lignes lisibles, comparateur, parcours, contacts, pages d’erreur et pied de page. Style mobile limité aux tailles d’écran ; bureau conservé sauf correction globale de la marque. Accès à l’activation depuis la connexion seulement si configurée et aucun utilisateur. 0.10.7 publiée et CI réussie ; la 404 observée avant publication n’a pas été reproduite en direct par l’outil web. Tests dédiés aux largeurs 320/360/393/412, thèmes et accès initialisation. Aucun changement tarifaire ni abonnement.
-
-## V0.10.9 — reproduction de la structure publique JP Services
-Pages publiques accueil et services consultées (HTTP 200, extraction mobile 393×852). Mesures JP : titres 30.56/33.6 px, sections 23.68/25.6 px, champs 14 px, actions 999 px. Captures distantes produites mais non ouvertes par l'environnement ; validation visuelle manuelle encore nécessaire. Code de référence JP @058172857692c035129940ab02e9e2979a792a70, src/app/(site)/services/page.tsx et styles responsive-type/home-illustrations. Catalogue Arche refait en rangées alternées, numérotées, index ancré, faits et CTA, filtres et recherche existants préservés. Visuels uniquement photos approuvées ou pictogrammes ; aucune illustration présentée comme photo réelle. Harmonisation mobile des titres, boutons pilule, champs, accès directs, carrousel. 0.10.8 publiée et CI réussie ; 0.10.9 à valider.
-
-## V0.10.10 — restauration des visuels existants
-V0.10.9 publiée et CI réussie. Les cinq WebP déjà validés par le propriétaire dans public/media sont rétablis, sans réencodage ni modification. Priorité aux photos réelles autorisées, sinon illustration validée explicitement identifiée, sinon pictogramme. Accueil, carrousel, catalogue et pages détaillées utilisent le même résolveur. Les crédits restent sur À propos, et une mention discrète intégrée aux images évite toute confusion avec les photos réelles. Tests de décodage et non-régression adaptés. Aucun changement du design général ou de l'hébergement.
-
-## V0.10.11 — référence internationale Maersk
-Benchmark DHL, Maersk, Flexport, FedEx (voir docs/reference-internationale.md). Bannière photo bord à bord, accès rapides aux opérations, traitement institutionnel des pages internes, cartes et boutons rectangulaires. Photos et identité Arche conservées. Correction du test historique qui attendait un pictogramme alors que les illustrations sont restaurées ; le test vérifie maintenant le décodage et l’absence de filtre, ou le pictogramme de secours. Nouveaux tests de mise en page à cinq largeurs. Déploiement sur Render Free existant.
-
-## V0.10.12 — durcissement et présentation des visuels
-Suppression des étiquettes superposées, conservation de l'information honnête dans À propos. Audit du code selon les recommandations OWASP REST et Authentication : limites réelles en octets avant parsing JSON et multipart, contrôle MIME, quota uploads et exports, protection contre soumissions automatisées, plafond numérique, vérification du compte sous verrou avant émission d'une session, comparaison bcrypt même pour un compte absent, limites globales avant clés individuelles, restriction des sources du service d'optimisation Next Image. Aucun changement des secrets, de la base ou du mode de lancement. Tests de requêtes et de droits renforcés, audit des dépendances production élevé/critique ajouté à CI. Les tests et le scan restent à exécuter ; aucune garantie d'absence de vulnérabilité. Un audit indépendant, les sauvegardes réelles et une protection réseau contre DDoS restent nécessaires.
-
-## V0.10.13 — correctif des dépendances images
-L'audit CI 47274363308 a détecté trois avis élevés concernant sharp et ses bibliothèques natives (GHSA-f88m-g3jw-g9cj, GHSA-rgj7-g3m4-5g8c, GHSA-wq5f-xc86-pv6w). Mise à niveau vers 0.35.5 et override pour les dépendances transitives. Le contrôle pnpm audit --prod --audit-level high reste bloquant en CI. Nouvelle validation requise avant de considérer les alertes corrigées.
-
-## V0.10.14 — interactions et listes personnalisées
-V0.10.13 publiée et audit CI réussi. ChoiceField remplace les select du calculateur, devis, catalogue et administration par un dialogue accessible : panneau inférieur sur mobile, dialogue centré sur desktop, recherche accent-insensible, détails tarifaires, focus, Échap, navigation clavier et valeur de formulaire conservée. Tiroir affiné, surfaces légèrement lumineuses, press states et transitions courtes, mouvement réduit respecté. Tests de non-régression adaptés. Aucun changement de tarif ni de sécurité.
-
-## V0.10.15 — titre accueil mobile
-Titre inchangé, découpage éditorial en deux lignes, largeur complète et taille responsive. Aucun changement desktop. Tests de mise en page aux largeurs 320 à 640 CSS px ; retour naturel à la ligne si agrandissement d’accessibilité. V0.10.14 publiée et CI réussie.
-
-## V0.10.16 — typographie et accueil JP Services
-Sources JP-SERVICES-SITE ccr-598b649d-2fiktj : layout.tsx (Geist), responsive-type.css, material3.css, experience.css, desktop-elegance.css. Police Geist déjà chargée, désormais cohérente avec la référence : graisse 680, approche -.043em, fond lumineux, titre bicolore, boutons capsule, photo Arche conservée dans un cadre, aucun changement des données. Thème sombre maintenu. Test de deux lignes de 0.10.15 corrigé : mesure des hauteurs de lignes plutôt que des rectangles Range qui renvoyaient 0. La nouvelle recette reste à confirmer.
-
-## V0.10.17 — tiroir latéral sobre JP Services
-Référence relue : HeaderNav/MobileDrawer, material3.css et native-feel.css de JP-SERVICES-SITE (058172857692c035129940ab02e9e2979a792a70). Surfaces unies, icônes libres sans tuiles, libellés Geist 14 px, état actif tonal 16 px, séparateurs fins et bouton WhatsApp capsule. Animation d’ouverture 320 ms, fermeture 200 ms, respect du mouvement réduit, focus et accès clavier conservés. Pas de modification des autres pages, des données ni des protections. V0.10.16 publiée et CI réussie. Nouvelle recette à confirmer.
-
-## V0.10.18 — lecture et fluidité JP Services
-Pages publiques JP accueil/services et Arche accueil consultées en extraction mobile : Geist, tailles JP 30.56 / 33.6 px (h1), 23.68 / 25.6 px (h2). Arche 23.22 px sur le titre. Référence responsive-type.css, native-feel.css, experience.css (JP commit 058172857692c035129940ab02e9e2979a792a70). Echelle commune sur les pages internes, interlignes, libellés naturels, boutons, footer, retour tactile et transition d'opacité sans transform global ; mouvement réduit. Correction ciblée des deux tests échoués en 0.10.17 (42/44 réussis) : taille, graisse et disposition des deux lignes, assertions après rendu. Captures distantes non inspectées visuellement; aucun benchmark de fluidité sur appareil physique. Aucune modification commerciale ou de sécurité.
-
-## V0.10.19 — présentation des tarifs
-Correction du chevauchement observé sur Android : montant et action empilés dans une cellule dédiée, alignés à droite, ligne tactile 44 px. Les prestations non calculables ont un lien direct vers leur devis. Rythme et hiérarchie Geist, calculateur et raccourci d'accès, thèmes conservés. Montants et unités issus du catalogue inchangés (électronique sur devis tant que son unité n'est pas confirmée). Tests géométriques 320–1440 px et parcours calcul/devis. V0.10.18 publiée, 44 tests navigateur réussis et un test de graisse du titre encore en échec ; aucune modification de cet accueil dans ce lot.
-
-## V0.10.20 — espace administratif et annuaire
-Navigation dédiée aux utilisateurs authentifiés, sidebar fixe sur bureau, tiroir mobile, thèmes et contrôles d’accès conservés. Distinction comptes agents/profils publics. Migration additive 007 : date de début du partenariat, nullable pour les brouillons; validation serveur nom, fonction, photo et autorisation avant publication des membres, nom, visuel, description, date et autorisation des partenaires. Aucune date inventée. Formulaires avec aperçu local, modification, retrait, publication et demandes d’adhésion. Tests API et navigateur adaptés. Ancien test typographique accueil (graisse 680/650) encore à vérifier. Migration production appliquée avant déploiement; aucun profil existant n'a été changé.
-
-## V0.10.21 — administration professionnelle
-Tableau de bord séparé : 4 indicateurs, activité réelle sur 7 jours en heure de Lubumbashi, répartition des statuts, demandes récentes, annuaire et accès rapides. Devis paginés (20/page), recherche paramétrée et export filtré (5 000 maximum). Pages prestations, agents, journal paginé et compte, formulaires harmonisés. Aucun chiffre fictif, aucun changement des tarifs ou de la base. Contrôles d’autorisation conservés; plafond tarif 1 000 000 USD. Correction de la cible tactile Tarifs et délai du scénario E2E enrichi (ancien timeout 30s). Version précédente publiée, audit réussi, 44/46 tests navigateur réussis; nouvelle recette à confirmer.
+- [Recette, validations et écarts](docs/recette-ouverture.md)
+- [Sauvegarde, restauration, retour arrière et récupération MFA](docs/exploitation.md)
+- [Conservation, effacement et demandes privées](docs/confidentialite-securite.md)

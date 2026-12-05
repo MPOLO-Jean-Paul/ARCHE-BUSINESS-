@@ -1,4 +1,6 @@
+import { allowsIndexing } from "@/lib/release";
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { connection } from "next/server";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Suspense, type ReactNode } from "react";
@@ -9,6 +11,7 @@ import { PrivacyControls } from "@/components/privacy-controls";
 import { SectionMotion } from "@/components/section-motion";
 import { Footer, Header } from "@/components/shell";
 import { SiteIdentityProvider } from "@/components/site-identity";
+import { defaultContent } from "@/lib/site-content-types";
 import { websiteContent } from "@/lib/site-content";
 import { mediaAt, siteImages } from "@/lib/site-media";
 import { services } from "@/lib/db";
@@ -29,6 +32,7 @@ import "./admin-refinement.css";
 import "./admin-polish.css";
 import "./jp-vitrine.css";
 import "./content-editor.css";
+import "./recette-layout.css";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
@@ -36,14 +40,14 @@ const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono", display: 
 const origin = publicOrigin();
 export async function generateMetadata(): Promise<Metadata> {
   await connection();
-  const icon = mediaAt(await siteImages(), "icone");
+  const icon = mediaAt(await siteImages().catch(() => ({})), "icone");
   return {
     title: { default: "Arche Business — Fret international", template: "%s | Arche Business" },
     description,
     metadataBase: origin ? new URL(origin) : undefined,
     applicationName: "Arche Business",
     ...(icon && { icons: { icon: icon.src } }),
-    robots: process.env.PUBLIC_LAUNCH === "1" ? undefined : { index: false, follow: false },
+    robots: allowsIndexing() ? undefined : { index: false, follow: false },
   };
 }
 
@@ -72,25 +76,30 @@ const initialTheme = `
 
 export default async function Layout({ children }: { children: ReactNode }) {
   await connection();
-  const [images, { content }, catalog] = await Promise.all([siteImages(), websiteContent(), services()]);
+  const nonce = (await headers()).get("x-arche-nonce") ?? undefined;
+  const [images, { content }, catalog] = await Promise.all([
+    siteImages().catch(() => ({})),
+    websiteContent().catch(() => ({ content: { ...defaultContent, phones: [], hours: "" } })),
+    services().catch(() => []),
+  ]);
   const { address, hours, phones, latitude, longitude, footerTitle, footerDescription } = content;
   const logos = { light: mediaAt(images, "logo-clair")?.src ?? null, dark: mediaAt(images, "logo-sombre")?.src ?? null };
   return (
     <html lang="fr" suppressHydrationWarning className={`${geist.variable} ${mono.variable}`}>
-      <head><script dangerouslySetInnerHTML={{ __html: initialTheme }} /></head>
+      <head><script nonce={nonce} dangerouslySetInnerHTML={{ __html: initialTheme }} /></head>
       <body>
         <div id="site-top" tabIndex={-1} className="top-anchor" aria-label="Haut de la page" />
         <a className="skip" href="#main">Aller au contenu</a>
         <Suspense fallback={null}><NavigationProgress /></Suspense>
         <SiteIdentityProvider value={{ contact: { address, hours, phones, latitude, longitude }, logos }}>
           <Header />
+          <PrivacyControls />
           <main id="main">{children}</main>
           <Footer title={footerTitle} description={footerDescription} serviceIds={catalog.map(service => service.id)} />
         </SiteIdentityProvider>
         <SectionMotion />
         <FormAssist />
         <BackToTop />
-        <PrivacyControls />
       </body>
     </html>
   );

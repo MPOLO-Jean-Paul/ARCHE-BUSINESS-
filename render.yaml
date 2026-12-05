@@ -6,14 +6,16 @@ services:
     plan: free
     region: frankfurt
     branch: arche-business
-    buildCommand: corepack enable && pnpm install --no-frozen-lockfile --prod=false && pnpm build
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm build
     startCommand: pnpm exec next start --hostname 0.0.0.0 --port "$PORT"
     healthCheckPath: /api/health
-    autoDeployTrigger: commit
+    autoDeployTrigger: "off"
     envVars:
       - key: NODE_VERSION
         value: "22"
       - key: PUBLIC_LAUNCH
+        value: "0"
+      - key: PUBLIC_INDEXING
         value: "0"
       - key: NEXT_TELEMETRY_DISABLED
         value: "1"

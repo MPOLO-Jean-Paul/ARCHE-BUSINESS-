@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import bcrypt from "bcryptjs";
-import { randomUUID } from "node:crypto";
+import { adminSecret, fixtureId } from "./fixtures";
 import postgres from "postgres";
 import sharp from "sharp";
 import { otpCode, sealOtp } from "../src/lib/otp";
@@ -9,14 +9,13 @@ const origin = "http://localhost:3000";
 const validHeaders = { origin, "content-type": "application/json" };
 
 test("Un administrateur publie et retire les visuels, le contenu et les prestations", async ({ page, request }) => {
-  test.setTimeout(90000);
   const db = postgres(process.env.DATABASE_URL!, { max: 1 });
-  const suffix = randomUUID().slice(0, 8);
+  const suffix = fixtureId("gestion-contenu").slice(0, 8);
   const email = `editeur-${suffix}@example.test`;
   const slug = `fret-recette-${suffix}`;
   const name = `Couverture de recette ${suffix}`;
   const password = "recette-editeur-uniquement-123";
-  const totp = process.env.ADMIN_TOTP_SECRET!;
+  const totp = adminSecret;
   let asset: string | undefined;
   const [previous] = await db`select data, updated_at from site_content where id = 1`;
   const [previousPlacement] = await db`select mode, media_id from site_media_placements where slot = 'accueil'`;
@@ -27,7 +26,7 @@ test("Un administrateur publie et retire les visuels, le contenu et les prestati
     await page.goto("/admin");
     await page.getByLabel("E-mail", { exact: true }).fill(email);
     await page.getByLabel("Mot de passe", { exact: true }).fill(password);
-    await page.getByLabel("Code de sécurité (administrateurs)").fill(otpCode(totp, Math.floor(Date.now() / 30000)));
+    await page.getByLabel("Code de sécurité à six chiffres").fill(otpCode(totp, Math.floor(Date.now() / 30000)));
     await page.getByRole("button", { name: "Se connecter", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Tableau de bord" })).toBeVisible();
     await page.getByRole("link", { name: "Médiathèque", exact: true }).click();

@@ -1,1 +1,2 @@
-import type {MetadataRoute} from "next";export default function robots():MetadataRoute.Robots{const live=process.env.PUBLIC_LAUNCH==="1";return {rules:{userAgent:"*",allow:live?"/":undefined,disallow:live?["/admin","/api/"]:["/"]},sitemap:live&&process.env.SITE_URL?process.env.SITE_URL+"/sitemap.xml":undefined};}
+import { allowsIndexing } from "@/lib/release";
+import type {MetadataRoute} from "next";export default function robots():MetadataRoute.Robots{const live=allowsIndexing();return {rules:{userAgent:"*",allow:live?"/":undefined,disallow:live?["/admin","/api/"]:["/"]},sitemap:live&&process.env.SITE_URL?process.env.SITE_URL+"/sitemap.xml":undefined};}

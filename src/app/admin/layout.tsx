@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const user = await current();
   if (user) {
-    return <AdminWorkspace role={user.role} email={user.email}>{children}</AdminWorkspace>;
+    return <AdminWorkspace role={user.role} email={user.email} mfa={user.mfa}>{children}</AdminWorkspace>;
   }
 
   const photo = mediaAt(await siteImages(), "connexion");

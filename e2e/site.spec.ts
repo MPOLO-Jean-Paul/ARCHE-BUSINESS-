@@ -1,11 +1,11 @@
 import {test,expect} from "@playwright/test";
 test.beforeEach(async({context})=>{await context.addCookies([{name:"arche_privacy",value:"v1.preferences",url:"http://localhost:3000"}]);});
 const pages=["/","/services","/tarifs","/devis","/contact","/a-propos","/partenariat","/services/express","/services/maritime","/confidentialite","/cookies","/donnees","/securite"];
-for(const width of [320,375,768,1024,1440])test("Navigation responsive "+width,async({page})=>{await page.setViewportSize({width,height:900});for(const route of pages){const response=await page.goto(route);expect(response?.status()).toBe(200);await expect(page.locator("h1")).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();}await page.goto("/");if(width<=960){await page.getByRole("button",{name:"Menu",exact:true}).click();await expect(page.getByRole("navigation",{name:"Navigation principale"}).getByRole("link",{name:"Tarifs"})).toBeVisible();}await page.screenshot({path:"test-results/accueil-"+width+".png",fullPage:true});});
+for(const width of [320,360,393,412,768,1024,1440])test("Navigation responsive "+width,async({page})=>{await page.setViewportSize({width,height:900});for(const route of pages){const response=await page.goto(route);expect(response?.status()).toBe(200);await expect(page.locator("h1")).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();}await page.goto("/");if(width<=960){await page.getByRole("button",{name:"Menu",exact:true}).click();await expect(page.getByRole("navigation",{name:"Navigation principale"}).getByRole("link",{name:"Tarifs"})).toBeVisible();}await page.screenshot({path:"test-results/accueil-"+width+".png",fullPage:true});});
 test("Les trois contacts",async({page})=>{await page.goto("/contact");for(const n of ["243899930304","243905757210","243977152825"]){await expect(page.locator('main a[href="https://wa.me/'+n+'"]')).toHaveCount(1);await expect(page.locator('main a[href="tel:+'+n+'"]')).toHaveCount(1);}});
 test("Calculateur cargo et tarifs",async({page})=>{await page.goto("/tarifs");await expect(page.locator("table")).toContainText("26");await page.locator(".estimator").getByRole("button",{name:"Service",exact:true}).click();await page.getByRole("option",{name:/^Cargo/}).click();await page.getByLabel("Poids facturable (kg)").fill("29");await expect(page.locator(".estimate")).toContainText("Minimum 30 kg");await page.getByLabel("Poids facturable (kg)").fill("35");await expect(page.locator(".estimate")).toContainText("525");});
 
-test("Référencement et navigation des prestations",async({page})=>{await page.goto("/");await expect(page.locator(".journey-step")).toHaveCount(4);await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href",/^http:\/\/localhost:3000\/?$/);await page.goto("/services/express");await expect(page).toHaveTitle(/Fret aérien express/);const sitemap=await page.request.get("/sitemap.xml");expect(sitemap.ok()).toBeTruthy();expect(await sitemap.text()).toContain("/services/express");});
+test("Référencement et navigation des prestations",async({page})=>{await page.goto("/");await expect(page.locator(".journey-step")).toHaveCount(4);await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href",/^http:\/\/localhost:3000\/?$/);await page.goto("/services/express");await expect(page).toHaveTitle(/Fret aérien express/);const sitemap=await page.request.get("/sitemap.xml");expect(sitemap.ok()).toBeTruthy();expect(await sitemap.text()).not.toContain("/services/express");});
 test("Santé du serveur",async({request})=>{const response=await request.get("/api/health");expect(response.status()).toBe(200);expect(await response.json()).toMatchObject({status:"ok",application:"arche-business"});});
 test("Catalogue interactif, thème et navigation mobile",async({page})=>{await page.setViewportSize({width:375,height:812});await page.goto("/services");await expect(page.locator(".service-card")).toHaveCount(10);await page.getByRole("button",{name:"Maritime",exact:true}).click();await expect(page.locator(".service-card")).toHaveCount(1);await page.getByRole("button",{name:"Toutes",exact:true}).click();await page.getByRole("textbox",{name:"Rechercher une prestation"}).fill("electronique");await expect(page.locator(".service-card")).toHaveCount(2);await page.getByRole("button",{name:"Effacer la recherche"}).click();await expect(page.locator(".service-card")).toHaveCount(10);await page.getByRole("button",{name:"Menu",exact:true}).click();await expect(page.getByRole("navigation",{name:"Navigation principale"})).toBeVisible();await page.keyboard.press("Escape");await expect(page.getByRole("button",{name:"Menu",exact:true})).toHaveAttribute("aria-expanded","false");await page.getByRole("button",{name:"Thème sombre"}).click();await expect(page.locator("html")).toHaveAttribute("data-theme","dark");await page.reload();await expect(page.locator("html")).toHaveAttribute("data-theme","dark");expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();await page.screenshot({path:"test-results/services-mobile-dark.png",fullPage:true});});
 test("Identité transparente et icônes",async({page})=>{await page.goto("/");await expect(page.locator(".brand .logo-light")).toBeVisible();expect(await page.locator(".brand .logo-light").evaluate(e=>getComputedStyle(e).backgroundColor)).toBe("rgba(0, 0, 0, 0)");if(await page.locator(".customer-visual").count()){await expect(page.locator(".customer-visual img")).toBeVisible();await expect(page.locator(".illustrated-service")).toHaveCount(4);}else await expect(page.locator(".hero-brief .brief-link")).toHaveCount(3);await expect(page.locator(".support-strip .avatar-group img")).toHaveCount(3);expect(await page.locator(".jp-md3-icon").count()).toBeGreaterThan(10);await page.getByRole("button",{name:"Thème sombre"}).click();await expect(page.locator(".brand .logo-dark")).toBeVisible();await expect(page.locator(".brand .logo-light")).toBeHidden();});
@@ -14,17 +14,17 @@ test("Consentement, refus, retrait et protection",async({page,context})=>{await 
 test("Guide commercial et FAQ",async({page})=>{await page.goto("/");await expect(page.locator(".guide-item")).toHaveCount(4);await page.locator(".faq-list summary").first().click();await expect(page.locator(".faq-list details").first()).toHaveAttribute("open","");});
 test("Comparaison aérienne et continuité du calculateur",async({page})=>{await page.goto("/");await expect(page.locator(".comparison-option")).toHaveCount(2);await page.locator(".comparison-option").last().getByRole("link",{name:"Estimer le coût"}).click();await expect(page.locator(".estimator .choice-trigger")).toHaveAttribute("data-value","standard");await page.getByRole("link",{name:"Demander un devis pour ce service"}).click();await expect(page.locator("main input[name=service]")).toHaveValue("standard");});
 test("Navigation accessible et mouvement réduit",async({page})=>{await page.emulateMedia({reducedMotion:"reduce"});await page.setViewportSize({width:320,height:800});await page.goto("/");expect(await page.locator(".hero-brief,.customer-visual").evaluate(e=>getComputedStyle(e).animationName)).toBe("none");await page.goto("/page-inexistante-arche");await expect(page.getByRole("heading",{name:"Cette page n’est plus disponible."})).toBeVisible();await page.getByRole("link",{name:"Voir les prestations",exact:true}).click();await expect(page).toHaveURL(/services$/);});
-test("Visuels restaurés et décodés",async({page})=>{await page.goto("/");await expect(page.locator(".customer-visual img")).toBeVisible();await expect(page.locator(".illustrated-service img")).toHaveCount(4);for(const img of await page.locator(".customer-visual img,.illustrated-service img").all()){await img.scrollIntoViewIfNeeded();expect(await img.evaluate(async(el:HTMLImageElement)=>{await el.decode();return el.naturalWidth>0;})).toBeTruthy();}await page.goto("/services");await expect(page.locator(".arche-service-visual img")).toHaveCount(8);await page.goto("/services/express");await expect(page.locator(".detail-photo img")).toBeVisible();expect(await page.locator(".detail-photo img").evaluate(async(el:HTMLImageElement)=>{await el.decode();return el.naturalWidth>0;})).toBeTruthy();});
+test("Pictogrammes de remplacement et absence de visuels IA",async({page})=>{await page.goto("/");await expect(page.locator(".hero-brief")).toBeVisible();await expect(page.locator(".illustrated-service .service-cover-icon")).toHaveCount(4);await page.goto("/services");await expect(page.locator(".arche-service-visual > svg")).toHaveCount(10);await page.goto("/services/express");await expect(page.locator(".detail-photo img")).toHaveCount(0);});
 test("Cartes de prestations lisibles et homogènes",async({page})=>{
  await page.emulateMedia({reducedMotion:"reduce"});await page.goto("/");
- await expect(page.locator(".customer-visual")).toBeVisible();
+ await expect(page.locator(".hero-brief")).toBeVisible();
  await expect(page.locator(".illustrated-service")).toHaveCount(4);
  for(const width of [320,375,768,1024,1440]){
    await page.setViewportSize({width,height:900});
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
    const cards=await page.locator(".illustrated-service").evaluateAll(es=>es.map(e=>({top:Math.round(e.getBoundingClientRect().top),height:e.getBoundingClientRect().height})));
    for(const a of cards)for(const b of cards)if(Math.abs(a.top-b.top)<=1)expect(Math.abs(a.height-b.height)).toBeLessThanOrEqual(2);
-   await page.locator(".customer-visual").scrollIntoViewIfNeeded();
+   await page.locator(".hero-brief").scrollIntoViewIfNeeded();
    await page.screenshot({path:"test-results/cadres-"+width+".png",fullPage:true});
  }
  await page.locator(".illustrated-service").first().getByRole("link",{name:"Demander un devis : Fret aérien"}).click();
@@ -111,7 +111,7 @@ test("Présentation institutionnelle et accueil épuré",async({page})=>{
  for(const name of ["Notre mission","Nos valeurs","Nos secteurs d’activité"])await expect(page.getByRole("heading",{name,exact:true})).toBeVisible();
  await expect(page.locator(".about-value")).toHaveCount(5);
  await expect(page.locator(".about-sector")).toHaveCount(6);
- await expect(page.locator(".about-image-credit")).toContainText("illustrations générées");
+ await expect(page.locator(".about-image-credit")).toHaveCount(0);
  for(const width of [320,375,768,1440]){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();}
  await page.locator(".about-sector").first().click();await expect(page).toHaveURL(/services\/express$/);
 });
@@ -158,7 +158,7 @@ test("Référence JP : rangées éditoriales et index des prestations",async({pa
 
 test("Référence internationale : bannière, opérations et responsive",async({page})=>{for(const width of [320,375,768,1024,1440]){await page.setViewportSize({width,height:900});await page.goto("/");const hero=page.locator(".global-freight-hero");await expect(hero.getByRole("heading",{level:1})).toHaveText("Le transport international, à votre portée.");const dock=page.getByRole("navigation",{name:"Accès rapides aux opérations"});await expect(dock.getByRole("link")).toHaveCount(4);await expect(dock.getByRole("link",{name:/Prix et estimation/})).toHaveAttribute("href","/tarifs");const layout=await hero.locator(".hero-layout").evaluate(e=>getComputedStyle(e).display);expect(layout).toBe(width>960?"grid":"flex");expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();await page.screenshot({path:"test-results/international-accueil-"+width+".png",fullPage:true});}await page.getByRole("navigation",{name:"Accès rapides aux opérations"}).getByRole("link",{name:/Prix et estimation/}).click();await expect(page).toHaveURL(/tarifs$/);});
 
-test("Visuels sans étiquette superposée",async({page})=>{for(const route of ["/","/services","/services/express"]){await page.goto(route);await expect(page.locator(".arche-visual-credit")).toHaveCount(0);await expect(page.getByText("Illustration IA",{exact:true})).toHaveCount(0);}await page.goto("/");await expect(page.locator(".customer-visual img")).toBeVisible();await expect(page.locator(".illustrated-service img")).toHaveCount(4);});
+test("Visuels sans étiquette superposée",async({page})=>{for(const route of ["/","/services","/services/express"]){await page.goto(route);await expect(page.locator(".arche-visual-credit")).toHaveCount(0);await expect(page.getByText("Illustration IA",{exact:true})).toHaveCount(0);}await page.goto("/");await expect(page.locator(".hero-brief")).toBeVisible();await expect(page.locator(".illustrated-service img")).toHaveCount(0);});
 
 test("Sélecteur Android personnalisé et clavier",async({page})=>{
  await page.setViewportSize({width:393,height:852});await page.goto("/tarifs?service=standard");
@@ -172,10 +172,63 @@ test("Sélecteur Android personnalisé et clavier",async({page})=>{
 
 test("Accueil Android : titre sur deux lignes complètes",async({page})=>{for(const width of [320,360,375,393,412,480,640]){await page.setViewportSize({width,height:852});await page.goto("/");const title=page.locator("#freight-hero-title");await expect(title).toHaveText("Le transport international, à votre portée.");await page.evaluate(()=>document.fonts.ready);await expect(title).toBeVisible();await expect.poll(()=>title.evaluate(el=>{const style=getComputedStyle(el);const lines=[...el.querySelectorAll(".freight-title-line")].map(s=>Math.round(s.getBoundingClientRect().height/parseFloat(getComputedStyle(s).lineHeight)));return {lines,two:Math.abs(el.getBoundingClientRect().height/parseFloat(style.lineHeight)-2)<.1,fits:el.scrollWidth<=el.clientWidth+1};})).toEqual({lines:[1,1],two:true,fits:true});if(width===393)await page.screenshot({path:"test-results/accueil-titre-deux-lignes.png"});}});
 
-test("Typographie et actions selon JP Services",async({page})=>{await page.setViewportSize({width:393,height:852});await page.goto("/");await page.evaluate(()=>document.fonts.ready);const hero=page.locator(".global-freight-hero");const title=hero.locator("h1");expect(await title.evaluate(el=>getComputedStyle(el).fontFamily.toLowerCase())).toContain("geist");expect(await title.evaluate(el=>Number(getComputedStyle(el).fontWeight))).toBe(680);expect(await hero.locator(".heroactions .primary").evaluate(el=>parseFloat(getComputedStyle(el).borderTopLeftRadius))).toBeGreaterThan(40);await expect(hero.locator(".customer-image img")).toBeVisible();await page.screenshot({path:"test-results/jp-typographie-mobile.png",fullPage:true});});
+test("Typographie et actions selon JP Services",async({page})=>{await page.setViewportSize({width:393,height:852});await page.goto("/");await page.evaluate(()=>document.fonts.ready);const hero=page.locator(".global-freight-hero");const title=hero.locator("h1");expect(await title.evaluate(el=>getComputedStyle(el).fontFamily.toLowerCase())).toContain("geist");expect(await title.evaluate(el=>Number(getComputedStyle(el).fontWeight))).toBe(680);expect(await hero.locator(".heroactions .primary").evaluate(el=>parseFloat(getComputedStyle(el).borderTopLeftRadius))).toBeGreaterThan(40);await expect(hero.locator(".hero-brief")).toBeVisible();await page.screenshot({path:"test-results/jp-typographie-mobile.png",fullPage:true});});
 
 test("Tiroir JP : typographie, surface sobre et thème",async({page})=>{await page.setViewportSize({width:393,height:852});await page.goto("/");const trigger=page.getByRole("button",{name:"Menu",exact:true});await trigger.click();const drawer=page.locator("#arche-mobile-drawer");await expect(drawer).toBeVisible();const home=drawer.getByRole("link",{name:"Accueil",exact:true});await expect(home).toHaveAttribute("aria-current","page");expect(await home.evaluate(el=>getComputedStyle(el).fontFamily.toLowerCase())).toContain("geist");expect(await home.locator(".drawer-link-icon").evaluate(el=>getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");expect(await home.evaluate(el=>parseFloat(getComputedStyle(el).borderTopLeftRadius))).toBe(16);await expect(drawer.locator(".brand-mark img:visible")).toHaveCount(1);await expect(drawer.getByRole("link",{name:"Contacts WhatsApp"})).toBeVisible();await page.screenshot({path:"test-results/tiroir-jp-clair.png",animations:"disabled"});await drawer.getByRole("button",{name:"Fermer le menu"}).click();await expect(drawer).toBeHidden();await expect(trigger).toBeFocused();await page.getByRole("button",{name:"Thème sombre"}).click();await trigger.click();await expect(drawer.locator(".logo-dark")).toBeVisible();await page.screenshot({path:"test-results/tiroir-jp-sombre.png",animations:"disabled"});await page.keyboard.press("Escape");await expect(drawer).toBeHidden();await page.emulateMedia({reducedMotion:"reduce"});await trigger.click();await expect(drawer).toBeVisible();await page.keyboard.press("Escape");await expect(drawer).toBeHidden();});
 
 test("Lecture et mouvement : échelle JP sur les pages internes",async({page})=>{await page.setViewportSize({width:393,height:852});for(const route of ["/services","/tarifs","/devis","/contact","/a-propos","/partenariat"]){await page.goto(route);await page.evaluate(()=>document.fonts.ready);const title=page.locator("main h1");await expect(title).toBeVisible();const style=await title.evaluate(el=>({font:getComputedStyle(el).fontFamily.toLowerCase(),size:parseFloat(getComputedStyle(el).fontSize),line:parseFloat(getComputedStyle(el).lineHeight)}));expect(style.font).toContain("geist");expect(style.size).toBeGreaterThanOrEqual(28);expect(style.line/style.size).toBeGreaterThan(1.1);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();}await page.emulateMedia({reducedMotion:"reduce"});await page.goto("/");expect(await page.locator(".arche-page-enter").evaluate(el=>getComputedStyle(el).animationName)).toBe("none");});
 
 test("Tarifs Android : montants et actions distincts, accès au calculateur",async({page})=>{for(const width of [320,360,393,412,640,1440]){await page.setViewportSize({width,height:852});await page.goto("/tarifs");await expect(page.locator(".tariff-table tbody tr")).toHaveCount(10);for(const row of await page.locator(".tariff-table tbody tr").all()){const metrics=await row.evaluate(el=>{const price=el.querySelector(".tariff-value-stack strong")!.getBoundingClientRect();const action=el.querySelector(".tariff-calculate")!.getBoundingClientRect();const cell=el.querySelector(".tariff-value")!.getBoundingClientRect();return {separate:action.top>=price.bottom-1,fits:action.right<=cell.right+1&&price.right<=cell.right+1,touch:action.height>=44};});expect(metrics).toEqual({separate:true,fits:true,touch:true});}expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();if(width===393)await page.screenshot({path:"test-results/tarifs-mobile-clair.png",fullPage:true});}await page.setViewportSize({width:393,height:852});await page.getByRole("link",{name:"Estimer Cargo",exact:true}).click();await expect(page).toHaveURL(/service=cargo#estimation$/);await expect(page.locator(".estimator .choice-trigger")).toHaveAttribute("data-value","cargo");await page.getByLabel("Poids facturable (kg)").fill("35");await expect(page.locator(".estimate")).toContainText("525");await page.getByRole("button",{name:"Thème sombre"}).click();await page.screenshot({path:"test-results/tarifs-mobile-sombre.png",fullPage:true});await page.getByRole("link",{name:"Demander un devis pour Électronique",exact:true}).click();await expect(page).toHaveURL(/devis\?service=electronique/);});
+
+for (const width of [320, 360, 393, 412, 768, 1024, 1440]) {
+  test(`Cookies et action principale sans chevauchement à ${width} px`, async ({ page, context }) => {
+    await context.clearCookies();
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const banner = page.locator(".privacy-banner");
+    const action = page.locator(".heroactions").getByRole("link", { name: "Demander un devis", exact: true });
+    await expect(banner).toBeVisible();
+    await expect(action).toBeVisible();
+    const [bannerBox, actionBox] = await Promise.all([banner.boundingBox(), action.boundingBox()]);
+    expect(bannerBox!.y + bannerBox!.height).toBeLessThanOrEqual(actionBox!.y);
+    await action.click({ trial: true });
+    await page.getByRole("button", { name: "Refuser les facultatifs", exact: true }).click();
+    await expect(banner).toHaveCount(0);
+    await expect(action).toBeVisible();
+  });
+}
+
+test("CSP avec nonce distinct par document et thème avant hydratation", async ({ page, request }) => {
+  const first = await request.get("/");
+  const second = await request.get("/");
+  const policy = first.headers()["content-security-policy"];
+  const script = policy.split(";").find(source => source.trim().startsWith("script-src"))!;
+  const nonce = script.match(/'nonce-([^']+)'/)?.[1];
+  expect(nonce).toBeTruthy();
+  expect(script).not.toContain("'unsafe-inline'");
+  expect(await first.text()).toContain(`nonce="${nonce}"`);
+  expect(second.headers()["content-security-policy"]).not.toBe(policy);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.getByRole("button", { name: "Thème clair" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+});
+
+test("Barème en lecture seule · références actuelles dans les vues et l’API", async ({ page, request }) => {
+  const catalog = await (await request.get("/api/services")).json();
+  expect(catalog).toEqual(expect.arrayContaining([
+    expect.objectContaining({ id: "express", price: 26, unit: "kg" }),
+    expect.objectContaining({ id: "telephone", price: 50, unit: "piece" }),
+    expect.objectContaining({ id: "electronique", price: 22, unit: null }),
+  ]));
+  await page.goto("/");
+  await expect(page.locator(".comparison-grid")).toContainText("26 $/kg");
+  await page.goto("/services/express");
+  await expect(page.locator(".detail-price")).toContainText("26 $/kg");
+  await page.goto("/tarifs?service=express");
+  await page.getByLabel("Poids facturable (kg)").fill("2");
+  await expect(page.locator(".estimate")).toContainText("52");
+  await page.goto("/devis?service=electronique");
+  await expect(page.locator(".selected-service")).toContainText("Sur devis");
+});

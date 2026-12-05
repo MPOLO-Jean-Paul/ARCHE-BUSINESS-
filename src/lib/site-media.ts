@@ -12,19 +12,15 @@ const bundledServices = {
 } as const;
 
 function bundledPhoto(name: string, alt = ""): SiteImage | undefined {
-  for (const directory of ["media/photos-approuvees", "media"]) {
-    const path = `${directory}/${name}.webp`;
-    if (existsSync(join(process.cwd(), "public", path))) {
-      return { src: `/${path}`, alt, illustration: directory === "media" };
-    }
-  }
+  const path = `media/photos-approuvees/${name}.webp`;
+  return existsSync(join(process.cwd(), "public", path)) ? { src: `/${path}`, alt } : undefined;
 }
 
 function bundledImage(slot: string): SiteImage | undefined {
   if (slot === "accueil" || slot === "connexion") {
     const photo = bundledPhoto("hero-retrait");
     if (photo && slot === "accueil") {
-      photo.alt = photo.illustration ? "Illustration générée par IA : retrait de colis" : "Point de retrait Arche Business à Lubumbashi";
+      photo.alt = "Point de retrait Arche Business à Lubumbashi";
     }
     return photo;
   }

@@ -1,4 +1,4 @@
-name: Validation V1
+name: Validation Arche Business
 on:
   push:
     branches: [arche-business]
@@ -10,87 +10,157 @@ concurrency:
   group: arche-ci-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  checks:
+  build:
+    name: Dépendances, types et build
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: arche
-          POSTGRES_PASSWORD: ci-only-password
-          POSTGRES_DB: arche_test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U arche -d arche_test"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 12
-    env:
-      DATABASE_URL: postgres://arche:ci-only-password@localhost:5432/arche_test
-      SESSION_SECRET: ci-only-session-key-not-for-production-12345
-      MFA_ENCRYPTION_KEY: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-      ADMIN_EMAIL: admin@example.test
-      ADMIN_PASSWORD: ci-only-admin-password-123
-      ADMIN_TOTP_SECRET: GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ
-      SITE_URL: http://localhost:3000
-      PUBLIC_LAUNCH: "1"
     steps:
-      - name: Checkout compatible SHA-1 et SHA-256
-        shell: bash
+      - name: Récupérer le commit exact en SHA-1 ou SHA-256
         env:
           GIT_AUTH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if [ "${#GITHUB_SHA}" -eq 64 ]; then
-            git init --object-format=sha256 .
-          elif [ "${#GITHUB_SHA}" -eq 40 ]; then
-            git init --object-format=sha1 .
-          else
-            echo "Format de commit inconnu"; exit 1
-          fi
+          case "${#GITHUB_SHA}" in
+            64) git init --object-format=sha256 . ;;
+            40) git init --object-format=sha1 . ;;
+            *) exit 1 ;;
+          esac
           git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
           auth="$(printf 'x-access-token:%s' "$GIT_AUTH_TOKEN" | base64 -w0)"
           echo "::add-mask::$auth"
-          git -c "http.extraHeader=Authorization: Basic $auth" fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          git -c "http.extraHeader=Authorization: Basic $auth" fetch --no-tags --depth=1 origin "$GITHUB_SHA"
           git checkout --detach FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: pnpm install --no-frozen-lockfile
-      - name: Audit des dépendances de production (élevées et critiques)
-        run: pnpm audit --prod --audit-level high
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm security:audit
+      - run: pnpm build
       - run: pnpm typecheck
       - run: pnpm test
-      - run: pnpm db:migrate
-      - name: Vérifier la migration de réparation et son idempotence
+  browser:
+    name: Recette navigateur fictive
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: arche
+          POSTGRES_PASSWORD: arche-recette-fictive
+          POSTGRES_DB: arche_recette
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U arche -d arche_recette"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      ARCHE_RECETTE: "1"
+      DATABASE_URL: postgres://arche:arche-recette-fictive@localhost:5432/arche_recette
+      SESSION_SECRET: exemple-ci-recette-secret-fictif-0123456789
+      MFA_ENCRYPTION_KEY: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      SITE_URL: http://localhost:3000
+      PUBLIC_LAUNCH: "0"
+      PUBLIC_INDEXING: "0"
+    steps:
+      - name: Récupérer le commit exact en SHA-1 ou SHA-256
+        env:
+          GIT_AUTH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          id="$(docker ps -q --filter ancestor=postgres:16 | head -1)"
-          docker exec "$id" psql -U arche -d arche_test -v ON_ERROR_STOP=1 -c "alter table services drop constraint services_data_object; update services set data=to_jsonb(data::text) where id='express';"
-          pnpm db:migrate
-          docker exec "$id" psql -U arche -d arche_test -v ON_ERROR_STOP=1 -c "select id, data->>'price' as price from services where id='express';"
+          case "${#GITHUB_SHA}" in
+            64) git init --object-format=sha256 . ;;
+            40) git init --object-format=sha1 . ;;
+            *) exit 1 ;;
+          esac
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          auth="$(printf 'x-access-token:%s' "$GIT_AUTH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c "http.extraHeader=Authorization: Basic $auth" fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - run: pnpm db:migrate
-      - run: pnpm db:admin
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
-      - name: Vérifier la restauration PostgreSQL
-        run: |
-          set -euo pipefail
-          docker exec "$(docker ps -q --filter ancestor=postgres:16 | head -1)" pg_dump -U arche -Fc arche_test > /tmp/arche.dump
-          id="$(docker ps -q --filter ancestor=postgres:16 | head -1)"
-          docker exec "$id" createdb -U arche arche_restore
-          docker exec -i "$id" pg_restore -U arche --exit-on-error -d arche_restore < /tmp/arche.dump
-          docker exec "$id" psql -U arche -d arche_restore -v ON_ERROR_STOP=1 -c "select count(*) from services"
-          rm -f /tmp/arche.dump
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ always() && github.event.repository.private }}
         with:
-          name: recette-arche
+          name: recette-privee-arche
           path: |
             playwright-report/
             test-results/
           if-no-files-found: ignore
+          retention-days: 7
+  restore:
+    name: Restauration PostgreSQL fictive indépendante
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: arche
+          POSTGRES_PASSWORD: arche-recette-fictive
+          POSTGRES_DB: arche_recette_source
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U arche -d arche_recette_source"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgres://arche:arche-recette-fictive@localhost:5432/arche_recette_source
+      RECIPE_CONTAINER: ${{ job.services.postgres.id }}
+    steps:
+      - name: Récupérer le commit exact en SHA-1 ou SHA-256
+        env:
+          GIT_AUTH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          case "${#GITHUB_SHA}" in
+            64) git init --object-format=sha256 . ;;
+            40) git init --object-format=sha1 . ;;
+            *) exit 1 ;;
+          esac
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          auth="$(printf 'x-access-token:%s' "$GIT_AUTH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c "http.extraHeader=Authorization: Basic $auth" fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:migrate
+      - name: Réparer un ancien JSON de catalogue fictif
+        run: |
+          docker exec "$RECIPE_CONTAINER" psql -U arche -d arche_recette_source -v ON_ERROR_STOP=1 \
+            -c "alter table services drop constraint services_data_object; update services set data=to_jsonb(data::text) where id='express';"
+          pnpm db:migrate
+          pnpm db:migrate
+      - run: bash scripts/recette-restore.sh "$RECIPE_CONTAINER"
+  release-gate:
+    name: Vérifications de livraison
+    runs-on: ubuntu-latest
+    if: ${{ always() }}
+    needs: [build, browser, restore]
+    steps:
+      - name: Exiger les trois résultats
+        env:
+          BUILD: ${{ needs.build.result }}
+          BROWSER: ${{ needs.browser.result }}
+          RESTORE: ${{ needs.restore.result }}
+        run: test "$BUILD" = success && test "$BROWSER" = success && test "$RESTORE" = success
