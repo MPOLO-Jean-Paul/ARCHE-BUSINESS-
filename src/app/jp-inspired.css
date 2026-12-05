@@ -1,8 +1,6 @@
 /* Fidélité aux captures JP Services : BackToTop, AutoScrollRow, header et footer.
  * Référence : JP-SERVICES-SITE ccr-598b649d-2fiktj, 058172857692c035129940ab02e9e2979a792a70.
  * Palette, images et contenus d’Arche Business conservés. */
-:root{--ink:#10151a;--copy:#303e4a;--muted:#506170;--footer-surface:#f3f6f9}
-[data-theme=dark]{--ink:#f4f7fa;--copy:#d2dce5;--muted:#b6c5d1;--footer-surface:#15212c}
 .arche-back-to-top{position:fixed;bottom:max(20px,env(safe-area-inset-bottom));right:20px;z-index:35;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);box-shadow:0 10px 24px -12px rgb(11 13 26 / .35);opacity:0;transform:translateY(12px);pointer-events:none;transition:transform .32s var(--ease),background-color .2s ease,opacity .24s ease}
 .arche-back-to-top[data-visible=true]{opacity:1;transform:none;pointer-events:auto}
 .arche-back-to-top[data-visible=true]:hover{color:var(--primary);border-color:var(--primary)}
@@ -54,9 +52,9 @@
 .search-results a:hover,.search-results a:focus-visible{background:var(--tonal);color:var(--on-tonal)}
 .search-results strong,.search-results small{display:block;overflow-wrap:anywhere}.search-results strong{font-size:14px}.search-results small{font-size:12px}
 .search-results svg{color:var(--primary)}
-@media(min-width:961px){.nav>#mobile-menu-toggle{display:none}.actions .nav-wa{display:none}.navlinks{gap:2px}.navlinks a{padding-inline:8px}.navquote{border-radius:12px}}
+@media(min-width:961px){.nav>#mobile-menu-toggle{display:none}.navlinks{gap:2px}.navlinks a{padding-inline:8px}.navquote{border-radius:12px}}
 @media(max-width:960px){
- .header .topline{display:none}.header .nav{min-height:65px;justify-content:flex-start;gap:8px}
+ .header .nav{min-height:65px;justify-content:flex-start;gap:8px}
  .nav>#mobile-menu-toggle{display:inline-flex;background:transparent;border:0;min-width:44px;width:44px;min-height:44px;padding:8px;border-radius:10px}
  .nav>.brand{margin-right:auto}.nav>.brand>span:not(.brand-mark){display:none}
  .nav .brand-mark{width:53px;height:39px}
@@ -102,7 +100,7 @@
 
 /* La carte ne charge aucun fournisseur avant activation. */
 .office-location{margin-top:44px;padding-top:32px;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,4vw,52px);align-items:center;scroll-margin-top:18px}
-.office-location-copy{min-width:0}.office-location-copy h2{font-size:var(--type-section);line-height:1.23}
+.office-location-copy{min-width:0}.office-location-copy h2{font-size:var(--jp-type-section);line-height:1.23}
 .office-address{display:flex;align-items:flex-start;gap:9px;line-height:1.65}.office-address svg{color:var(--primary);margin-top:3px}
 .office-map-actions,.home-location-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.home-location-actions{flex-direction:column;align-items:flex-start}
 .office-map-frame{overflow:hidden;min-width:0;border:1px solid var(--line);border-radius:20px;background:var(--panel)}

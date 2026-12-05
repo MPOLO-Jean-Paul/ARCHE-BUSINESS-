@@ -1,11 +1,168 @@
 "use client";
-import Link from "next/link";import {MobileDrawer} from "./mobile-drawer";import {officeMapUrl} from "@/lib/location";import {SiteSearch} from "./site-search";import {NavigationFeedback} from "./navigation-feedback";import {PrivacySettingsButton} from "./privacy-controls";import {readChoice} from "@/lib/privacy";import {BrandMark} from "./brand-mark";import {WhatsApp} from "./ui/whatsapp";import {usePathname} from "next/navigation";import {useEffect,useState,useRef} from "react";import {ArrowUpRight,Menu,X,Sun,Moon,MapPin,MessageCircle,Home,Package,Calculator,Info,Phone,ChevronRight} from "@/components/ui/icons";import {contacts,whatsapp,address} from "@/lib/catalog";
-const links=[{href:"/",label:"Accueil",Icon:Home},{href:"/services",label:"Services",Icon:Package},{href:"/tarifs",label:"Tarifs",Icon:Calculator},{href:"/a-propos",label:"À propos",Icon:Info},{href:"/contact",label:"Contact",Icon:Phone}];
-export function Header(){const path=usePathname();const [dark,setDark]=useState(false);const header=useRef<HTMLElement>(null);
-useEffect(()=>{const sync=()=>setDark(document.documentElement.dataset.theme==="dark");sync();const media=matchMedia("(prefers-color-scheme: dark)");const change=()=>{try{if(readChoice(document.cookie)==="preferences"&&localStorage.getItem("arche-theme"))return;}catch{}document.documentElement.dataset.theme=media.matches?"dark":"light";sync();};media.addEventListener("change",change);return()=>media.removeEventListener("change",change);},[]);
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { address, contacts, whatsapp } from "@/lib/catalog";
+import { officeMapUrl } from "@/lib/location";
+import { readChoice } from "@/lib/privacy";
+import { ArrowUpRight, MapPin, Moon, Sun } from "@/components/ui/icons";
+import { WhatsApp } from "@/components/ui/whatsapp";
+import { BrandMark } from "./brand-mark";
+import { MobileDrawer } from "./mobile-drawer";
+import { NavigationFeedback } from "./navigation-feedback";
+import { PrivacySettingsButton } from "./privacy-controls";
+import { SiteSearch } from "./site-search";
 
-useEffect(()=>{const update=()=>{if(header.current){if(window.scrollY>12)header.current.setAttribute("data-scrolled","");else header.current.removeAttribute("data-scrolled");}};update();window.addEventListener("scroll",update,{passive:true});return()=>window.removeEventListener("scroll",update);},[]);
-function theme(){const d=document.documentElement.dataset.theme!=="dark";setDark(d);document.documentElement.dataset.theme=d?"dark":"light";try{if(readChoice(document.cookie)==="preferences")localStorage.setItem("arche-theme",d?"dark":"light");}catch{}}
-return <><header className="header" ref={header}><div className="topline"><div className="shell"><span><MapPin size={14}/> Lubumbashi, RDC</span><span>Ouvrable du lundi au samedi</span></div></div><div className="shell nav"><MobileDrawer/><Link className="brand" href="/" aria-label="Arche Business accueil"><BrandMark/><span><strong>Arche Business</strong><small>Fret international</small></span></Link><nav id="main-navigation" aria-label="Navigation principale" className="navlinks">{links.map(({href,label,Icon})=><Link key={href} href={href} aria-current={(href==="/"?path===href:path===href||path.startsWith(href+"/"))?"page":undefined}><Icon className="mobile nav-symbol" size={19}/>{label}<ChevronRight className="mobile nav-chevron" size={16}/><NavigationFeedback/></Link>)}</nav><div className="actions"><SiteSearch/><button className="icon-btn" onClick={theme} aria-label={dark?"Thème clair":"Thème sombre"} title={dark?"Thème clair":"Thème sombre"}>{dark?<Sun size={20}/>:<Moon size={20}/>}</button><Link className="icon-btn nav-wa" href="/contact" aria-label="Choisir un contact WhatsApp" title="Contacts WhatsApp"><WhatsApp size={20}/></Link><Link className={path==="/"?"btn primary navquote navquote-home":"btn primary navquote"} href="/devis">Devis <ArrowUpRight size={17}/></Link></div></div></header></>}
-export function Footer(){return <footer className="site-footer"><div className="shell footer-top"><div className="footer-intro"><Link className="footer-identity" href="/" aria-label="Arche Business, accueil"><BrandMark/><span><strong className="footerbrand">Arche Business</strong><small>Fret international</small></span></Link><p>Rapide · Fiable · Sécurisé</p></div><div className="footer-top-actions"><Link className="footer-quote" href="/devis">Préparer mon expédition <ArrowUpRight size={18}/></Link></div></div><div className="shell footergrid"><nav aria-label="Navigation de pied de page" className="footer-nav"><h2>Navigation</h2><div>{links.map(({href,label})=><Link key={href} href={href}>{label}</Link>)}<Link href="/devis">Demander un devis</Link><Link href="/partenariat">Devenir partenaire</Link><Link href="/a-propos#membres">Notre équipe</Link></div></nav><div className="footer-services"><h2>Nos prestations</h2><div><Link href="/services/express">Fret express</Link><Link href="/services/standard">Fret standard</Link><Link href="/services/maritime">Fret maritime</Link><Link href="/services/cargo">Cargo</Link></div></div><div className="footer-contacts"><h2>Nous joindre</h2><p className="footer-address"><MapPin size={18}/><span>{address}</span></p><a className="footer-map-link" href={officeMapUrl} target="_blank" rel="noopener noreferrer">Voir sur Google Maps <ArrowUpRight size={15}/></a><p className="footer-hours">Ouvrable du lundi au samedi</p><div className="footer-phone-list">{contacts.map(c=><a className="footer-phone" key={c} href={whatsapp(c)} target="_blank" rel="noopener noreferrer" aria-label={"WhatsApp "+c}><WhatsApp size={19}/><span>{c}</span><ArrowUpRight size={15}/></a>)}</div></div></div><div className="shell footend"><span>© {new Date().getFullYear()} Arche Business</span><div><Link href="/confidentialite">Confidentialité</Link><Link href="/cookies">Cookies</Link><PrivacySettingsButton className="footer-privacy-button"/><Link href="/donnees">Gestion des données</Link><Link href="/securite">Sécurité</Link></div></div></footer>}
+const links = [
+  { href: "/", label: "Accueil" },
+  { href: "/services", label: "Services" },
+  { href: "/tarifs", label: "Tarifs" },
+  { href: "/a-propos", label: "À propos" },
+  { href: "/contact", label: "Contact" },
+];
+
+export function Header() {
+  const path = usePathname();
+  const [dark, setDark] = useState(false);
+  const header = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    function syncTheme() {
+      setDark(document.documentElement.dataset.theme === "dark");
+    }
+
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    function followSystemTheme() {
+      try {
+        if (readChoice(document.cookie) === "preferences" && localStorage.getItem("arche-theme")) return;
+      } catch {}
+      document.documentElement.dataset.theme = media.matches ? "dark" : "light";
+      syncTheme();
+    }
+
+    syncTheme();
+    media.addEventListener("change", followSystemTheme);
+    return () => media.removeEventListener("change", followSystemTheme);
+  }, []);
+
+  useEffect(() => {
+    function updateScroll() {
+      header.current?.toggleAttribute("data-scrolled", window.scrollY > 12);
+    }
+    updateScroll();
+    window.addEventListener("scroll", updateScroll, { passive: true });
+    return () => window.removeEventListener("scroll", updateScroll);
+  }, []);
+
+  function toggleTheme() {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    setDark(next === "dark");
+    try {
+      if (readChoice(document.cookie) === "preferences") localStorage.setItem("arche-theme", next);
+    } catch {}
+  }
+
+  const themeLabel = dark ? "Thème clair" : "Thème sombre";
+
+  return (
+    <header className="header" ref={header}>
+      <div className="shell nav">
+        <MobileDrawer />
+        <Link className="brand" href="/" aria-label="Arche Business accueil">
+          <BrandMark />
+          <span><strong>Arche Business</strong><small>Fret international</small></span>
+        </Link>
+        <nav id="main-navigation" aria-label="Navigation principale" className="navlinks">
+          {links.map(({ href, label }) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={path === href || path.startsWith(`${href}/`) ? "page" : undefined}
+            >
+              {label}<NavigationFeedback />
+            </Link>
+          ))}
+        </nav>
+        <div className="actions">
+          <SiteSearch />
+          <button className="icon-btn" type="button" onClick={toggleTheme} aria-label={themeLabel} title={themeLabel}>
+            {dark ? <Sun size={20} /> : <Moon size={20} />}
+          </button>
+          <Link className={`btn primary navquote${path === "/" ? " navquote-home" : ""}`} href="/devis">
+            Devis <ArrowUpRight size={17} />
+          </Link>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+export function Footer() {
+  return (
+    <footer className="site-footer">
+      <div className="shell footer-top">
+        <div className="footer-intro">
+          <h2>Préparez votre expédition.</h2>
+          <p>Notre équipe à Lubumbashi vous accompagne dans votre choix de transport.</p>
+        </div>
+        <div className="footer-top-actions">
+          <Link className="footer-quote" href="/devis">Préparer mon expédition <ArrowUpRight size={18} /></Link>
+        </div>
+      </div>
+      <div className="shell footergrid">
+        <div className="footer-brand-block">
+          <Link className="footer-identity" href="/" aria-label="Arche Business, accueil">
+            <BrandMark />
+            <span><strong className="footerbrand">Arche Business</strong><small>Fret international</small></span>
+          </Link>
+          <p>Rapide · Fiable · Sécurisé</p>
+        </div>
+        <nav aria-label="Navigation de pied de page" className="footer-nav">
+          <h2>Navigation</h2>
+          <div>
+            {links.map(({ href, label }) => <Link key={href} href={href}>{label}</Link>)}
+            <Link href="/devis">Demander un devis</Link>
+            <Link href="/partenariat">Devenir partenaire</Link>
+            <Link href="/a-propos#membres">Notre équipe</Link>
+          </div>
+        </nav>
+        <div className="footer-services">
+          <h2>Nos prestations</h2>
+          <div>
+            <Link href="/services/express">Fret express</Link>
+            <Link href="/services/standard">Fret standard</Link>
+            <Link href="/services/maritime">Fret maritime</Link>
+            <Link href="/services/cargo">Cargo</Link>
+          </div>
+        </div>
+        <div className="footer-contacts">
+          <h2>Nous joindre</h2>
+          <p className="footer-address"><MapPin size={18} /><span>{address}</span></p>
+          <a className="footer-map-link" href={officeMapUrl} target="_blank" rel="noopener noreferrer">
+            Voir sur Google Maps <ArrowUpRight size={15} />
+          </a>
+          <p className="footer-hours">Ouvrable du lundi au samedi</p>
+          <div className="footer-phone-list">
+            {contacts.map(contact => (
+              <a className="footer-phone" key={contact} href={whatsapp(contact)} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp ${contact}`}>
+                <WhatsApp size={19} /><span>{contact}</span><ArrowUpRight size={15} />
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="shell footend">
+        <span>© {new Date().getFullYear()} Arche Business</span>
+        <div>
+          <Link href="/confidentialite">Confidentialité</Link>
+          <Link href="/cookies">Cookies</Link>
+          <PrivacySettingsButton className="footer-privacy-button" />
+          <Link href="/donnees">Gestion des données</Link>
+          <Link href="/securite">Sécurité</Link>
+        </div>
+      </div>
+    </footer>
+  );
+}

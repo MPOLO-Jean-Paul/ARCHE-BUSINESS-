@@ -1,30 +1,12 @@
 /* Arche Business — adaptation de responsive-type, native-feel, consistency,
    material3 et desktop-refinement de JP Services (058172857692c035129940ab02e9e2979a792a70).
    Identité Arche conservée. Aucun filtre sur les photographies ou le logo. */
-:root {
- --canvas:#ffffff; --panel:#ffffff; --soft:#f3f6f8;
- --ink:#142330; --copy:#364756; --muted:#506170; --line:#d5dfe7; --line-strong:#9aabb9;
- --primary:#103f64; --accent:#ee841e; --focus:#a64c00; --danger:#a11e17;
- --glass:rgb(255 255 255 / .96); --action:#0b385b; --action-hover:#154e76; --on-action:#ffffff;
- --tonal:#e6eef5; --on-tonal:#123d5e; --ease:cubic-bezier(.22,1,.36,1);
- --type-hero:clamp(2rem,1.22rem + 2.35vw,3.68rem);
- --type-page:clamp(1.8rem,1.16rem + 2.05vw,3.12rem);
- --type-section:clamp(1.5rem,1.13rem + 1.32vw,2.58rem);
- --type-lead:clamp(1rem,.94rem + .28vw,1.15rem);
-}
-[data-theme=dark] {
- --canvas:#101923; --panel:#1a2834; --soft:#15212c;
- --ink:#f4f7fa; --copy:#d2dce5; --muted:#b6c5d1; --line:#354858; --line-strong:#71899d;
- --primary:#c2e0f8; --focus:#ffbe78; --danger:#ffb5ad;
- --glass:rgb(16 25 35 / .96); --action:#b6d8f3; --action-hover:#d1e9ff; --on-action:#102f47;
- --tonal:#273d50; --on-tonal:#e2f0fc;
-}
 html{scroll-padding-top:110px}body{line-height:1.65;font-weight:400;text-rendering:optimizeLegibility}
 #main :is(h1,h2,h3){overflow-wrap:break-word;text-wrap:balance;color:var(--ink)}
-#main .hero h1{font-size:var(--type-hero);line-height:1.13;letter-spacing:-.045em;font-weight:680}
-#main .page-title{font-size:var(--type-page);line-height:1.2;letter-spacing:-.04em}
-#main .sectionhead h2{font-size:var(--type-section);line-height:1.24;letter-spacing:-.037em}
-#main .lead{font-size:var(--type-lead);line-height:1.72;color:var(--copy)}
+#main .hero h1{font-size:var(--jp-type-hero);line-height:1.13;letter-spacing:-.045em;font-weight:680}
+#main .page-title{font-size:var(--jp-type-page);line-height:1.2;letter-spacing:-.04em}
+#main .sectionhead h2{font-size:var(--jp-type-section);line-height:1.24;letter-spacing:-.037em}
+#main .lead{font-size:var(--jp-type-lead);line-height:1.72;color:var(--copy)}
 #main :is(p,li,label){overflow-wrap:break-word}
 #main .eyebrow{font-size:clamp(.75rem,.72rem + .12vw,.875rem);font-weight:600;letter-spacing:.035em;color:var(--primary)}
 #main .section{padding-block:clamp(36px,5.6vw,82px)}
@@ -53,10 +35,6 @@ html{scroll-padding-top:110px}body{line-height:1.65;font-weight:400;text-renderi
 :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 .textlink{line-height:1.5;min-height:40px}
 .textlink:hover{text-decoration:underline;text-underline-offset:4px}
-#main .premium-callout{background:#103650;color:#fff}
-#main .premium-callout :is(h2,p,.eyebrow){color:#fff}
-#main .premium-callout .btn{background:#fff;color:#103650;border-color:#fff}
-#main .premium-callout .btn:hover{background:#e8f1f8}
 .error{color:var(--danger)}
 input:not([type=checkbox]),textarea,select{color:var(--ink);background:var(--panel);border-color:var(--line-strong);font-size:16px;min-height:48px}
 input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
@@ -78,7 +56,7 @@ input[type=checkbox]{accent-color:var(--primary)}
 .privacy-dialog-actions .btn{min-height:44px}
 .arche-route-progress{position:fixed;inset:0 0 auto;z-index:70;height:3px;pointer-events:none;overflow:hidden;opacity:0}
 .arche-route-progress[data-state=loading],.arche-route-progress[data-state=done]{opacity:1}
-.arche-route-progress span{display:block;height:100%;width:100%;background:#ee841e;transform-origin:left;transform:scaleX(0)}
+.arche-route-progress span{display:block;height:100%;width:100%;background:var(--primary);transform-origin:left;transform:scaleX(0)}
 .arche-route-progress[data-state=loading] span{animation:arche-progress 3s var(--ease) forwards}
 .arche-route-progress[data-state=done]{animation:arche-progress-end .35s ease forwards}
 .arche-route-progress[data-state=done] span{transform:scaleX(1);transition:transform .15s ease}

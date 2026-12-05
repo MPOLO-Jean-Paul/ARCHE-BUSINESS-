@@ -51,14 +51,14 @@
 #main .about-sector{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding-block:22px}
 #main .about-sector:hover{background:var(--soft)}
 #main .arche-final-wrap{margin-block:0 clamp(40px,6vw,78px)}
-.arche-service-band{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:clamp(24px,4vw,48px);border-radius:20px;background:#103650;color:#fff}
-#main .arche-service-band h2{color:#fff;font-size:var(--jp-type-section);margin:0 0 10px;line-height:1.2}
-#main .arche-service-band p{color:#e0edf7;margin:0;max-width:50ch}
+.arche-service-band{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:clamp(24px,4vw,48px);border-radius:20px;background:var(--ink);color:var(--canvas)}
+#main .arche-service-band h2{color:var(--canvas);font-size:var(--jp-type-section);margin:0 0 10px;line-height:1.2}
+#main .arche-service-band p{color:var(--canvas);margin:0;max-width:50ch}
 .arche-band-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;flex:none}
-.arche-band-action,.arche-band-ghost{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:46px;padding:10px 17px;border-radius:999px;font-size:14px;font-weight:600;border:1px solid #fff;transition:background-color .22s ease,color .22s ease}
-.arche-band-action{background:#fff;color:#103650}.arche-band-action:hover{background:#dcecf6}
-.arche-band-ghost{color:#fff;border-color:#ffffff80}.arche-band-ghost:hover{background:#ffffff18}
-.arche-band-action:focus-visible,.arche-band-ghost:focus-visible{outline-color:#ffbe78}
+.arche-band-action,.arche-band-ghost{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:46px;padding:10px 17px;border-radius:999px;font-size:14px;font-weight:600;border:1px solid var(--canvas);transition:background-color .22s ease,color .22s ease}
+.arche-band-action{background:var(--canvas);color:var(--ink)}.arche-band-action:hover{background:color-mix(in srgb,var(--canvas) 90%,var(--ink))}
+.arche-band-ghost{color:var(--canvas);border-color:currentColor}.arche-band-ghost:hover{background:color-mix(in srgb,var(--canvas) 12%,transparent)}
+.arche-band-action:focus-visible,.arche-band-ghost:focus-visible{outline-color:var(--canvas)}
 .header .actions .icon-btn{border-color:transparent;background:transparent;box-shadow:none}
 .header .actions .icon-btn:hover{background:var(--tonal);color:var(--on-tonal);transform:none}
 .arche-page-enter{animation:arche-jp-fade .32s cubic-bezier(.22,1,.36,1) both}

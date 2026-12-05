@@ -1,0 +1,503 @@
+/* Navigation et compositions éditoriales adaptées de la vitrine JP Services. */
+.shell {
+  width: min(calc(100% - 40px), 1320px);
+}
+
+.narrow {
+  max-width: 760px;
+}
+
+.header {
+  z-index: 40;
+  border-color: var(--line-strong);
+  background: var(--glass);
+  backdrop-filter: saturate(180%) blur(16px);
+}
+
+.header[data-scrolled] {
+  box-shadow: var(--shadow);
+}
+
+.header .nav {
+  min-height: 65px;
+}
+
+.header .brand .brand-mark {
+  height: 36px;
+}
+
+.header .navlinks a {
+  padding-inline: clamp(9px, .95vw, 15px);
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 570;
+  white-space: nowrap;
+}
+
+.header .navlinks a:hover,
+.header .navlinks a[aria-current="page"] {
+  background: var(--tonal);
+  color: var(--on-tonal);
+  box-shadow: none;
+}
+
+.header .navlinks a[aria-current="page"] {
+  font-weight: 650;
+}
+
+.header .actions .navquote,
+.site-footer .footer-quote {
+  min-height: 42px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--canvas);
+  border-color: var(--ink);
+}
+
+.header .actions .navquote:hover,
+.site-footer .footer-quote:hover {
+  background: var(--action);
+  color: var(--on-action);
+  border-color: var(--action);
+}
+
+.header .actions .icon-btn {
+  border-radius: 50%;
+}
+
+.header .arche-search-desktop {
+  display: none;
+}
+
+.arche-search-dialog {
+  width: min(620px, calc(100% - 32px));
+  max-height: min(620px, 80dvh);
+  margin: min(8dvh, 64px) auto auto;
+  border-color: var(--line-strong);
+  border-radius: var(--radius);
+  padding: clamp(16px, 3vw, 24px);
+}
+
+.arche-search-dialog::backdrop {
+  background: rgb(9 9 11 / .47);
+  backdrop-filter: blur(4px);
+}
+
+.search-dialog-field input {
+  margin-top: 0;
+  border-radius: 12px;
+  background: var(--soft);
+}
+
+.search-results a {
+  border-radius: 12px;
+}
+
+.search-results a:hover,
+.search-results a:focus-visible {
+  background: var(--tonal);
+}
+
+#main .global-freight-hero {
+  background:
+    radial-gradient(ellipse at 92% 28%, color-mix(in srgb, var(--primary) 13%, transparent), transparent 54%),
+    var(--canvas);
+  border: 0;
+}
+
+#main .global-freight-hero .hero-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .98fr) minmax(0, 1.02fr);
+  gap: clamp(35px, 5vw, 86px);
+  align-items: center;
+  min-height: clamp(515px, 48vw, 720px);
+  padding-block: clamp(54px, 6vw, 88px) clamp(46px, 4.5vw, 72px);
+}
+
+#main .global-freight-hero #freight-hero-title {
+  margin-block: 22px 26px;
+  font-size: clamp(2.25rem, 3.55vw, 3.55rem);
+  color: var(--ink);
+}
+
+#main .global-freight-hero #freight-hero-title .freight-title-line {
+  display: block;
+  color: inherit;
+}
+
+#main .global-freight-hero #freight-hero-title .freight-title-line:last-child {
+  color: var(--primary);
+}
+
+#main .global-freight-hero .eyebrow {
+  margin: 0;
+  color: var(--primary);
+}
+
+#main .global-freight-hero .lead {
+  margin: 0;
+  font-size: clamp(1rem, 1.22vw, 1.2rem);
+  color: var(--copy);
+}
+
+#main .global-freight-hero .heroactions {
+  gap: 15px;
+  margin-block: 31px 0;
+}
+
+#main .global-freight-hero .heroactions .btn {
+  min-height: 52px;
+  border-radius: 12px;
+  padding-inline: 19px;
+  gap: 15px;
+}
+
+#main .global-freight-hero .heroactions .primary {
+  box-shadow: 0 9px 22px -10px var(--action);
+}
+
+#main .global-freight-hero .trust {
+  margin: 28px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+#main .global-freight-hero .customer-visual {
+  width: 100%;
+  margin: 0;
+  min-width: 0;
+  position: relative;
+}
+
+#main .global-freight-hero .customer-frame {
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+#main .global-freight-hero .customer-image {
+  aspect-ratio: 5 / 4;
+  border-radius: 0;
+}
+
+#main .global-freight-hero .customer-frame-info {
+  padding: 12px 15px;
+  background: var(--panel);
+}
+
+#main .global-operation-dock {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  min-width: 0;
+  margin-top: 0;
+  border: 0;
+  border-block: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+#main .global-operation-dock a {
+  min-width: 0;
+  min-height: 89px;
+  gap: 12px;
+  border: 0;
+  padding: 14px clamp(12px, 1.5vw, 22px);
+  background: transparent;
+}
+
+#main .global-operation-dock a + a {
+  border-inline-start: 1px solid var(--line);
+}
+
+#main .global-operation-dock a:hover {
+  background: var(--tonal);
+}
+
+#main .global-operation-dock a:focus-visible {
+  outline-offset: -4px;
+}
+
+#main .global-operation-dock a > span {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  line-height: 1.4;
+}
+
+#main .global-operation-dock a > svg:last-child {
+  color: var(--muted);
+}
+
+#main .global-operation-dock strong {
+  font-size: 14px;
+}
+
+#main .global-operation-dock small {
+  font-size: 12px;
+}
+
+#main .arche-page-heading {
+  background:
+    radial-gradient(ellipse at 92% 25%, color-mix(in srgb, var(--primary) 6%, transparent), transparent 58%),
+    var(--canvas);
+}
+
+#main .illustrated-service {
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+
+#main .illustrated-service .service-photo {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+}
+
+#main :is(.card, .contact-option, .member-card, .partner-card, .office-map-frame, .tablewrap, .comparison-grid) {
+  border-radius: var(--radius);
+}
+
+#main :is(.arche-heading-actions, .arche-service-actions, .illustrated-actions) .btn,
+#main .filter-tab,
+#main .tariff-calculate {
+  border-radius: 999px;
+}
+
+#main .premium-callout {
+  background: var(--ink);
+  color: var(--canvas);
+}
+
+#main .premium-callout :is(h2, p, .eyebrow) {
+  color: var(--canvas);
+}
+
+#main .premium-callout .btn {
+  border-color: var(--canvas);
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+#main .premium-callout .btn:hover {
+  background: color-mix(in srgb, var(--canvas) 90%, var(--ink));
+}
+
+#main .premium-callout .btn:focus-visible {
+  outline-color: var(--canvas);
+}
+
+.site-footer .footer-top {
+  padding-block: clamp(32px, 5vw, 72px);
+}
+
+.site-footer .footer-intro h2 {
+  margin: 0;
+  font-size: var(--arche-type-section);
+}
+
+.site-footer .footer-intro p {
+  max-width: 46ch;
+  margin-block: 12px 0;
+}
+
+.site-footer .footergrid {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, .9fr) minmax(0, 1.35fr);
+  gap: 24px;
+  padding-block: clamp(28px, 4.5vw, 64px);
+}
+
+.site-footer .footergrid h2 {
+  border: 0;
+  padding: 0;
+  margin: 0 0 10px;
+}
+
+.site-footer .footer-brand-block .footer-identity {
+  margin: 0;
+  gap: 7px;
+}
+
+.site-footer .footer-brand-block .brand-mark {
+  width: 49px;
+  height: 35px;
+}
+
+.site-footer .footer-brand-block .footerbrand {
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.site-footer .footer-brand-block p {
+  color: var(--copy);
+  font-size: 13px;
+}
+
+.site-footer .footend {
+  margin-top: 0;
+}
+
+@media (min-width: 961px) {
+  .shell {
+    width: min(calc(100% - clamp(64px, 8.4vw, 132px)), 1320px);
+  }
+
+  .header .nav {
+    min-height: 78px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: clamp(12px, 2vw, 30px);
+  }
+
+  .header .navlinks {
+    justify-content: center;
+  }
+
+  .header .actions {
+    gap: 5px;
+    border-inline-start: 1px solid var(--line-strong);
+    padding-inline-start: 10px;
+  }
+
+  #main .global-service-section {
+    padding-block-start: clamp(65px, 7vw, 105px);
+  }
+}
+
+@media (min-width: 1100px) {
+  .header .actions .site-search-trigger {
+    width: auto;
+    min-height: 42px;
+    padding: 0 12px;
+    gap: 9px;
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    color: var(--copy);
+    background: var(--panel-2);
+    font-size: 13px;
+    font-weight: 550;
+  }
+
+  .header .site-search-trigger svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .header .site-search-trigger span.arche-search-desktop {
+    display: inline;
+  }
+}
+
+@media (min-width: 1250px) {
+  .header .site-search-trigger kbd.arche-search-desktop {
+    display: inline-block;
+    border: 1px solid var(--line-strong);
+    border-radius: 5px;
+    padding: 1px 4px;
+    font: 11px/1.45 var(--font-geist-mono), monospace;
+    color: var(--copy);
+    background: var(--panel);
+  }
+}
+
+@media (max-width: 960px) {
+  #main .global-freight-hero .hero-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-height: auto;
+    max-width: 680px;
+    gap: 32px;
+    padding-block: 42px 32px;
+  }
+
+  #main .global-freight-hero .customer-image {
+    aspect-ratio: 16 / 10;
+  }
+
+  #main .global-operation-dock {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #main .global-operation-dock a:nth-child(odd) {
+    border-inline-start: 0;
+  }
+
+  #main .global-operation-dock a:nth-child(n + 3) {
+    border-block-start: 1px solid var(--line);
+  }
+
+  .site-footer .footergrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  #main .global-freight-hero #freight-hero-title {
+    margin-block: 18px 20px;
+  }
+
+  #main .global-freight-hero .lead {
+    font-size: 15px;
+  }
+
+  #main .global-freight-hero .heroactions {
+    margin-top: 23px;
+  }
+
+  #main .global-freight-hero .heroactions .btn {
+    min-height: 50px;
+    border-radius: 999px;
+  }
+
+  #main .global-freight-hero .heroactions .primary {
+    width: 100%;
+  }
+
+  #main .global-freight-hero .trust {
+    margin-top: 18px;
+  }
+
+  #main .global-freight-hero .customer-frame {
+    border-radius: 18px;
+  }
+
+  #main .global-freight-hero .customer-frame-info {
+    display: none;
+  }
+
+  #main .global-operation-dock a {
+    min-height: 66px;
+    gap: 8px;
+    padding: 10px 7px;
+  }
+
+  #main .global-operation-dock a > svg:first-child {
+    width: 18px;
+  }
+
+  #main .global-operation-dock a > svg:last-child {
+    width: 13px;
+  }
+
+  #main .global-operation-dock strong {
+    font-size: 13px;
+  }
+
+  #main .global-operation-dock small {
+    font-size: 11px;
+  }
+
+  .site-footer .footer-brand-block,
+  .site-footer .footer-contacts {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 360px) {
+  .shell {
+    width: calc(100% - 32px);
+  }
+}

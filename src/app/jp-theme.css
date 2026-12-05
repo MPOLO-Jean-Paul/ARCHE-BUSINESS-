@@ -1,0 +1,59 @@
+/* Palette Geist et cobalt de JP Services, adaptée aux composants Arche. */
+:root {
+  color-scheme: light;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-geist-mono: var(--font-mono);
+  --canvas: #fff;
+  --panel: #fff;
+  --soft: #fafafa;
+  --panel-2: #f4f4f5;
+  --ink: #09090b;
+  --copy: #3f3f46;
+  --muted: #65656f;
+  --line: rgb(9 9 11 / .10);
+  --line-strong: rgb(9 9 11 / .19);
+  --primary: #2b4ef0;
+  --action: #2b4ef0;
+  --action-hover: #223dcc;
+  --on-action: #fff;
+  --accent: var(--primary);
+  --tonal: #eff3ff;
+  --on-tonal: #223dcc;
+  --focus: var(--primary);
+  --danger: #b42318;
+  --glass: rgb(255 255 255 / .88);
+  --footer-surface: var(--soft);
+  --radius: 18px;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --shadow: 0 8px 24px -6px rgb(9 9 11 / .10), 0 2px 6px rgb(9 9 11 / .04);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #09090b;
+  --panel: #111114;
+  --soft: #0c0c0f;
+  --panel-2: #18181c;
+  --ink: #fafafa;
+  --copy: #d4d4d8;
+  --muted: #a1a1aa;
+  --line: rgb(255 255 255 / .12);
+  --line-strong: rgb(255 255 255 / .22);
+  --primary: #9bb0ff;
+  --action: #3d63ff;
+  --action-hover: #3659e8;
+  --tonal: #1c223a;
+  --on-tonal: #bdcaff;
+  --danger: #ffb5ad;
+  --glass: rgb(9 9 11 / .84);
+  --shadow: 0 8px 24px -6px rgb(0 0 0 / .42);
+}
+
+body {
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--primary) 23%, transparent);
+}

@@ -73,7 +73,7 @@ html body #main .directory-admin-details summary{display:flex;align-items:center
 .directory-admin-details summary::-webkit-details-marker{display:none}
 .directory-admin-details summary::after{content:"+";margin-left:auto;color:var(--muted);font-size:20px;flex:none;font-weight:400}
 .directory-admin-details[open] summary::after{content:"−"}
-.directory-add summary>span{font-size:21px;color:var(--primary)}
+.directory-add summary::after{color:var(--primary)}
 .directory-record-photo{width:44px;height:44px;flex:none;border-radius:10px;background:var(--soft);color:var(--primary);display:grid;place-items:center;overflow:hidden}
 .directory-record-photo img{width:100%;height:100%;object-fit:contain}
 .directory-record-copy{min-width:0;flex:1;display:grid;gap:4px;overflow-wrap:anywhere}
@@ -109,3 +109,68 @@ html body #main .directory-entry-form{border:0;border-top:1px solid var(--line);
 @media(max-width:640px){.admin-topbar{padding-inline:10px}.admin-topbar-actions{gap:2px}.admin-topbar-brand{gap:5px}.admin-topbar-brand strong{font-size:14px}.admin-topbar-brand small{font-size:10px}.admin-topbar-brand>.brand-mark{width:35px}.admin-kpi-grid>.card,.directory-admin-summary>div{padding:12px!important}.admin-kpi-grid small{display:none}.admin-kpi-grid span,.directory-admin-summary span{font-size:11px}.directory-admin-summary{gap:7px}.directory-admin-summary strong{font-size:22px}.directory-section-heading>span{font-size:10px}.directory-photo-editor{grid-template-columns:76px minmax(0,1fr);gap:10px}.directory-photo-preview{width:76px;height:76px}.directory-admin-details summary{gap:7px!important}.directory-record-photo{width:38px;height:38px}.directory-record-copy strong{font-size:13px}.directory-state{font-size:10px}.directory-publish{padding:10px}.admin-directory-shortcuts .btn{font-size:12px}.admin-workspace-content .formgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:360px){.admin-topbar-brand>.brand-mark{display:none}.admin-topbar-brand strong{font-size:13px}.admin-workspace-content{padding-inline:12px}.directory-entry-form{padding:13px!important}}
 @media(prefers-reduced-motion:reduce){.admin-nav-links a{transition:none;transform:none!important}}
+
+/* Les accès administratifs reprennent la composition en deux volets de JP Services. */
+.admin-auth-area {
+  background: var(--soft);
+}
+
+.admin-auth-visual {
+  display: none;
+  min-width: 0;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--tonal);
+}
+
+.admin-auth-visual img {
+  object-fit: cover;
+}
+
+.admin-auth-pane {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  background: var(--canvas);
+}
+
+#main .admin-auth-pane > .shell {
+  width: min(calc(100% - 40px), 520px);
+  min-height: min(660px, calc(100svh - 65px));
+  padding-block: clamp(32px, 5vw, 72px);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  flex-direction: column;
+}
+
+#main .admin-auth-pane .formgrid {
+  width: 100%;
+  border-color: var(--line);
+  box-shadow: none;
+}
+
+.admin-topbar {
+  background: var(--glass);
+  backdrop-filter: saturate(180%) blur(16px);
+}
+
+.admin-nav-links a > svg {
+  color: var(--muted);
+}
+
+.admin-nav-links a[aria-current="page"] > svg {
+  color: var(--primary);
+}
+
+@media (min-width: 961px) {
+  .admin-auth-area:has(.admin-auth-visual) {
+    display: grid;
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  }
+
+  .admin-auth-visual {
+    display: block;
+  }
+}
