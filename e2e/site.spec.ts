@@ -123,7 +123,7 @@ test("Présentation institutionnelle et accueil épuré",async({page})=>{
  for(const name of ["Notre mission","Nos valeurs","Nos secteurs d’activité"])await expect(page.getByRole("heading",{name,exact:true})).toBeVisible();
  await expect(page.locator(".about-value")).toHaveCount(5);
  await expect(page.locator(".about-sector")).toHaveCount(6);
- await expect(page.locator(".about-image-credit")).toContainText("illustrations générées");
+ await expect(page.locator(".about-image-credit")).toHaveCount(0);
  for(const width of [320,375,768,1440]){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();}
  await page.locator(".about-sector").first().click();await expect(page).toHaveURL(/services\/express$/);
 });
