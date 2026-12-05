@@ -80,12 +80,20 @@ jobs:
       - name: Vérifier la restauration PostgreSQL
         run: |
           set -euo pipefail
-          docker exec "$(docker ps -q --filter ancestor=postgres:16 | head -1)" pg_dump -U arche -Fc arche_test > /tmp/arche.dump
           id="$(docker ps -q --filter ancestor=postgres:16 | head -1)"
+          test -n "$id"
+          dump="$(mktemp)"
+          before="$(mktemp)"
+          after="$(mktemp)"
+          trap 'rm -f "$dump" "$before" "$after"' EXIT
+          docker exec -i "$id" psql -X -U arche -d arche_test -v ON_ERROR_STOP=1 < scripts/restore-fixtures.sql
+          docker exec -i "$id" psql -qAtX -U arche -d arche_test -v ON_ERROR_STOP=1 < scripts/restore-fingerprint.sql > "$before"
+          docker exec "$id" pg_dump -U arche -Fc arche_test > "$dump"
           docker exec "$id" createdb -U arche arche_restore
-          docker exec -i "$id" pg_restore -U arche --exit-on-error -d arche_restore < /tmp/arche.dump
-          docker exec "$id" psql -U arche -d arche_restore -v ON_ERROR_STOP=1 -c "select count(*) from services"
-          rm -f /tmp/arche.dump
+          docker exec -i "$id" pg_restore -U arche --exit-on-error -d arche_restore < "$dump"
+          docker exec -i "$id" psql -qAtX -U arche -d arche_restore -v ON_ERROR_STOP=1 < scripts/restore-fingerprint.sql > "$after"
+          diff -u "$before" "$after"
+          echo 'Catalogue, devis, comptes, audit, annuaire et demandes : restauration vérifiée.'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
