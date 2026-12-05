@@ -37,6 +37,7 @@ jobs:
       PUBLIC_LAUNCH: "1"
       # Valeurs d’essai uniquement dans le job PostgreSQL isolé.
       PUBLIC_INDEXING: "1"
+      CSP_NONCE_REPORT_ONLY: "1"
     steps:
       - name: Checkout compatible SHA-1 et SHA-256
         shell: bash
