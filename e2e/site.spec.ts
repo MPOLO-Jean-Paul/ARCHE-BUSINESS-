@@ -199,3 +199,25 @@ for(const width of [320,360,393,412,768,1024,1440])test("Bandeau non bloquant "+
  expect(geometry.position).not.toBe("fixed");expect(geometry.separated).toBe(true);expect(geometry.overflow).toBe(false);
  await page.getByRole("button",{name:"Refuser les facultatifs",exact:true}).click();await expect(banner).toHaveCount(0);
 });
+
+test("CSP nonce en observation : thème, scripts et navigation",async({page})=>{
+ test.skip(process.env.CSP_NONCE_REPORT_ONLY!=="1","Expérience activée uniquement en recette");
+ const violations:string[]=[];
+ await page.exposeFunction("recordCspCategory",(category:string)=>{violations.push(category);});
+ await page.addInitScript(()=>document.addEventListener("securitypolicyviolation",e=>{if(e.disposition==="report"&&e.effectiveDirective.startsWith("script-src"))void (window as unknown as {recordCspCategory:(v:string)=>Promise<void>}).recordCspCategory(e.effectiveDirective);}));
+ const response=await page.goto("/");expect(response?.ok()).toBe(true);
+ const candidate=response!.headers()["content-security-policy-report-only"];
+ expect(candidate).toBeTruthy();
+ const script=candidate.split("; ").find(x=>x.startsWith("script-src"))!;
+ expect(script).not.toContain("unsafe-inline");
+ const nonce=script.match(/'nonce-([^']+)'/)?.[1];expect(nonce).toBeTruthy();
+ expect(await page.locator('head script').filter({hasText:"arche_privacy"}).evaluate((el:HTMLScriptElement)=>el.nonce)).toBe(nonce);
+ expect(await page.locator('script[type="application/ld+json"]').evaluate((el:HTMLScriptElement)=>el.nonce)).toBe(nonce);
+ await page.getByRole("button",{name:"Thème sombre"}).click();await expect(page.locator("html")).toHaveAttribute("data-theme","dark");
+ await page.getByRole("link",{name:"Voir les tarifs",exact:true}).first().click();await expect(page).toHaveURL(/tarifs/);
+ await expect(page.locator("h1")).toBeVisible();
+ const next=await page.reload();const nextPolicy=next!.headers()["content-security-policy-report-only"];expect(nextPolicy).not.toBe(candidate);
+ await expect(page.locator("html")).toHaveAttribute("data-theme","dark");
+ console.log("CSP observation, violations script (catégories uniquement): "+JSON.stringify(violations));
+ expect(violations).toEqual([]);
+});
