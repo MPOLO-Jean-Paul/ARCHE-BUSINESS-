@@ -1,5 +1,5 @@
 import {test,expect,request} from "@playwright/test";
-import {otpCode} from "../src/lib/otp";
+import {otpCode,sealOtp} from "../src/lib/otp";
 import postgres from "postgres";
 import sharp from "sharp";
 const origin="http://localhost:3000";
@@ -167,3 +167,16 @@ try{
 test("Initialisation non autorisée sans configuration dédiée",async({request})=>{const r=await request.post("/api/admin/initialisation",{headers:{origin,"content-type":"application/json"},data:{}});expect(r.status()).toBe(404);const page=await request.get("/admin/initialisation");expect(await page.text()).toContain("L’initialisation est indisponible");});
 
 test("API : origine, formats, tailles et refus d'accès",async({request})=>{for(const path of ["/api/devis","/api/partenariats","/api/admin/login"]){expect((await request.post(path,{headers:{origin:"https://example.invalid","content-type":"application/json"},data:{}})).status()).toBe(403);expect((await request.post(path,{headers:{origin,"content-type":"text/plain"},data:"{}"})).status()).toBe(415);expect((await request.post(path,{headers,data:"x".repeat(21000)})).status()).toBe(413);}expect((await request.get("/api/admin/export")).status()).toBe(401);});
+
+test("Agent enrôlé : authentification à deux facteurs et accès attribué",async()=>scope(6,async(s)=>{
+ const {admin,agent,db,email}=s;
+ await login(s);const user=await createAgent(s);const {quote}=await createQuote(s);
+ const fixtureSecret="JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP";
+ await db`update users set otp_cipher=${sealOtp(fixtureSecret)},otp_last_step=-1 where id=${user.id}`;
+ expect((await admin.patch("/api/admin",{headers,data:{kind:"assign",id:quote.id,agent:user.id}})).status()).toBe(200);
+ expect((await agent.post("/api/admin/login",{headers,data:{email,password}})).status()).toBe(401);
+ const otp=otpCode(fixtureSecret,Math.floor(Date.now()/30000));
+ expect((await agent.post("/api/admin/login",{headers,data:{email,password,otp}})).status()).toBe(200);
+ expect((await agent.patch("/api/admin",{headers,data:{kind:"quote",id:quote.id,status:"en cours"}})).status()).toBe(200);
+ expect((await agent.get("/api/admin/export")).status()).toBe(403);
+}));
