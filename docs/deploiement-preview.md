@@ -1,11 +1,14 @@
 # Aperçu Arche Business sur Render
-Dépôt : https://github.com/MPOLO-Jean-Paul/ARCHE-BUSINESS-
-Branche : arche-business. Web Service, Node.js, Free, Frankfurt. Root Directory : vide.
-Build : corepack enable && pnpm install --no-frozen-lockfile --prod=false && pnpm build
-Start : pnpm exec next start --hostname 0.0.0.0 --port "$PORT"
-Variables : NODE_VERSION=22, PUBLIC_LAUNCH=0, NEXT_TELEMETRY_DISABLED=1.
-Health : /api/health. Auto-deploy : commit.
-Aucun DATABASE_URL ni identifiant réel. Le catalogue initial s'affiche, le devis dirige vers les contacts, l'administration est désactivée.
-Après statut Live, vérifier l'URL réelle avec node scripts/check-preview.mjs URL. Les quotas gratuits sont partagés au niveau du workspace. Surveiller les quotas et définir un plafond de dépenses si disponible.
-Cloudflare Workers nécessite une adaptation Next.js, une vérification du support Node.js, PostgreSQL et du temps CPU (bcrypt). Ne pas activer une offre payante ou remplacer la base sans validation.
-Avant production : valider le domaine, les informations juridiques, la politique de confidentialité, la sauvegarde et la sécurité. Le QR définitif pointera vers /contact sur le domaine stable.
+
+Le Blueprint `render.yaml` décrit un service Node.js gratuit à Francfort sur la branche `arche-business`. Le responsable vérifie les résultats de la PR et obtient l’accord de livraison avant toute mise à disposition. La configuration versionnée désactive le déploiement automatique avec `autoDeployTrigger: "off"`.
+
+```sh
+corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm build
+pnpm exec next start --hostname 0.0.0.0 --port "$PORT"
+```
+
+Le build utilise Node.js 22 et le pnpm déclaré dans `package.json`. Les réglages d’aperçu sont `PUBLIC_LAUNCH=0`, `PUBLIC_INDEXING=0` et `NEXT_TELEMETRY_DISABLED=1`. Sans `DATABASE_URL`, la vitrine affiche le catalogue de référence, prépare les messages WhatsApp et garde l’administration indisponible. Toute recette avec PostgreSQL s’effectue sur une base isolée et fictive.
+
+La route de santé est `/api/health`. Sur un aperçu autorisé, `node scripts/check-preview.mjs URL` effectue les vérifications de navigation et mesure la réponse de quelques pages. Pour une recette locale, indiquer une origine de boucle locale suivie de `--local`. Vérifier la capacité gratuite disponible avant de proposer une mise à disposition.
+
+Jean Paul valide l’origine `https://arche.jp-services.org`, les coordonnées, les mentions légales, le QR ainsi que les conditions d’exploitation avant d’autoriser l’ouverture. Les validations de collecte et d’indexation restent distinctes. [Conditions d’ouverture](recette-ouverture.md) · [Retour arrière](exploitation.md)

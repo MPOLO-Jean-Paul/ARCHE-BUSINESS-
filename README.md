@@ -34,5 +34,7 @@ Le job indépendant de restauration utilise un autre conteneur et la base source
 `PUBLIC_LAUNCH` pilote la collecte réelle. `PUBLIC_INDEXING` pilote l’indexation et exige une origine HTTPS configurée dans `SITE_URL`. Les deux options sont à `0` par défaut. Le choix d’indexer ou de collecter requiert une décision distincte. La configuration Render versionnée conserve le palier gratuit et désactive le déploiement automatique.
 
 - [Recette, validations et écarts](docs/recette-ouverture.md)
+- [Configuration de l’aperçu Render](docs/deploiement-preview.md)
+- [Activation de la collecte et de l’indexation](docs/activation-partenariats.md)
 - [Sauvegarde, restauration, retour arrière et récupération MFA](docs/exploitation.md)
 - [Conservation, effacement et demandes privées](docs/confidentialite-securite.md)
