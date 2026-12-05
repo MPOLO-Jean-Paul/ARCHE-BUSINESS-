@@ -75,3 +75,19 @@ Nouveaux changements (non qualifiés avant CI) :
 - Limites graduées minute et fenêtre longue pour connexion, devis et partenariat, réponses 429 avec Retry-After conservateur et no-store. Les identifiants normalisés sont pseudonymisés par HMAC. Ces seuils sont une proposition technique, à revoir en fonction des faux positifs. Aucun en-tête réseau non attesté lu ou utilisé pour une limite de source ; le contrat d’entrée et l’interdiction d’accès direct restent à confirmer avant activation d’une limite réseau.
 
 Aucun changement de prix, DNS, secrets ou réglages distants. Aucune donnée réelle, aucune publication ni essai offensif. Pas de qualification commerciale, juridique ou production même si les jobs techniques deviennent verts. Les captures de recette restent locales ; l'inspection visuelle privée et la validation des contacts, zones, QR, identité légale, délais de conservation et responsable sont encore requises.
+
+
+## Quatrième lot — preuve de restauration chiffrée et continuité
+
+CI [47559259276](https://github.com/MPOLO-Jean-Paul/ARCHE-BUSINESS-/actions/runs/47559259276), SHA d3d29a88699f :
+- Installation verrouillée, audit, TypeScript, 28/28 tests unitaires, migrations, compilation : réussis.
+- Playwright 62/63 : exercice opérateur MFA réussi en 2,8 s ; ancien test photo corrigé et réussi ; unique échec CSP en observation, le sélecteur de script de thème attendait un élément dans head pendant 30 s.
+- Restauration : chiffrement GPG AES-256, déchiffrement en flux et égalité du schéma, des volumes, des empreintes et des séquences réussis.
+- Aperçu fermé : 200 en santé sans base, aucun formulaire de collecte ouvert, noindex et robots/sitemap fermés, catalogue disponible ; redémarrage réussi ; 503 en simulation de base indisponible.
+- Mesures HTTP locales, non extrapolables à Render : démarrage et première réponse 498 ms ; accueil 131 ms (143 040 octets HTML), services 39 ms (102 144), tarifs 30 ms (95 725), devis 20 ms (79 310), partenariat 19 ms (65 445), contact 17 ms (78 450). Ce ne sont ni des mesures Web Vitals, ni un test de charge, ni une recette réseau distante.
+
+Correctifs enregistrés après la recette : identifiant stable arche-theme-init indépendant de la position du script dans le document, consentement explicite au thème persistant avant rechargement, contrôle du nonce renouvelé. Le test CSP reste à exécuter. Politique stricte non activée et politique actuelle inchangée.
+
+Référencement : canonique unique https://arche.jp-services.org, conformément au domaine demandé ; utilisé dans métadonnées, sitemap et robots lorsque PUBLIC_INDEXING=1 seulement, indépendamment de SITE_URL pour le contrôle d'origine. Aperçu fermé sans canonique ; test ajouté. Aucun DNS, HTTPS distant, alias www ou propriété du domaine n'est attesté par ces tests locaux. Aucun appel aux contacts, aucune transmission de message.
+
+La [procédure interne de confidentialité](procedure-confidentialite.md) détaille le registre, l'exercice des droits, la gestion d'incident et la liste de preuves propriétaire à compléter. Elle ne fixe pas de délais légaux non vérifiés. Pas de collecte ni de traitement réel ; aucune déclaration de conformité. Les modalités commerciales et juridiques restent bloquantes.
