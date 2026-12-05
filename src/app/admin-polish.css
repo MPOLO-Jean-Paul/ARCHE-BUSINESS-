@@ -147,3 +147,5 @@ html body .privacy-banner-actions .btn{min-height:44px;}
  html body .privacy-banner-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
  html body .privacy-banner-actions .btn{white-space:normal;overflow-wrap:anywhere;}
 }
+
+.support-strip .support-icon{width:60px;height:60px;display:grid;place-items:center;border-radius:16px;background:var(--soft);color:var(--primary);border:1px solid var(--line);flex:none;}
