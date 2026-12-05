@@ -34,7 +34,7 @@ test("Le formulaire fictif affiche la référence de confirmation", async ({ pag
     for (const [name, value] of Object.entries({ name: "Nom fictif", phone, origin: "Départ fictif", destination: "Arrivée fictive", weight: "35", description: "Marchandise fictive" })) {
       await page.locator(`main form [name="${name}"]`).fill(value);
     }
-    await page.getByRole("checkbox", { name: /J’ai lu/ }).check();
+    await page.getByRole("checkbox", { name: /notice de confidentialité/ }).check();
     await page.getByRole("button", { name: "Envoyer ma demande" }).click();
     await expect(page.getByText(/AB-[A-F0-9]{16}/)).toBeVisible();
     expect(await db`select reference from quotes where data->>'phone'=${phone}`).toHaveLength(1);

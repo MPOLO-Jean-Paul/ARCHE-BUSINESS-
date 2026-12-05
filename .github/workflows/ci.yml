@@ -120,7 +120,6 @@ jobs:
           --health-retries 12
     env:
       DATABASE_URL: postgres://arche:arche-recette-fictive@localhost:5432/arche_recette_source
-      RECIPE_CONTAINER: ${{ job.services.postgres.id }}
     steps:
       - name: Récupérer le commit exact en SHA-1 ou SHA-256
         env:
@@ -146,12 +145,17 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm db:migrate
       - name: Réparer un ancien JSON de catalogue fictif
+        env:
+          RECIPE_CONTAINER: ${{ job.services.postgres.id }}
         run: |
           docker exec "$RECIPE_CONTAINER" psql -U arche -d arche_recette_source -v ON_ERROR_STOP=1 \
             -c "alter table services drop constraint services_data_object; update services set data=to_jsonb(data::text) where id='express';"
           pnpm db:migrate
           pnpm db:migrate
-      - run: bash scripts/recette-restore.sh "$RECIPE_CONTAINER"
+      - name: Restaurer puis comparer la base fictive
+        env:
+          RECIPE_CONTAINER: ${{ job.services.postgres.id }}
+        run: bash scripts/recette-restore.sh "$RECIPE_CONTAINER"
   release-gate:
     name: Vérifications de livraison
     runs-on: ubuntu-latest
