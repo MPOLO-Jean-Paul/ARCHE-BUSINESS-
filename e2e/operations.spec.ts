@@ -94,7 +94,8 @@ test("Navigation administrative mobile et bureau",async({page},info)=>scope(3,as
   await drawer.getByRole("link",{name:"Partenaires",exact:true}).click();
   await expect(page).toHaveURL(/admin\/annuaire#partenaires$/);
   await expect(drawer).toBeHidden();
-  await page.locator("#partenaires").getByText("Ajouter un partenaire",{exact:true}).click();
+  const add=page.locator("#partenaires .directory-add > summary");
+  await expect(add).toBeVisible();await expect(add).toContainText("Ajouter un partenaire");await add.click({timeout:5000});
   await expect(page.getByLabel("Date de début du partenariat")).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
   await page.screenshot({path:info.outputPath("admin-annuaire-mobile.png"),fullPage:true});
