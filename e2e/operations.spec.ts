@@ -67,7 +67,11 @@ expect((await agent.get("/api/admin/export")).status()).toBe(403);
 expect((await agent.patch("/api/admin",{headers,data:{kind:"quote",id:quote.id,status:"en cours"}})).ok()).toBeFalsy();
 expect((await admin.patch("/api/admin",{headers,data:{kind:"assign",id:quote.id,agent:user.id}})).status()).toBe(200);
 expect((await agent.patch("/api/admin",{headers,data:{kind:"quote",id:quote.id,status:"en cours"}})).status()).toBe(200);
-const searched=await admin.get("/api/admin/export?q="+encodeURIComponent(ref));expect(await searched.text()).toContain(ref);const unmatched=await admin.get("/api/admin/export?q=aucune-reference-de-recette");expect(await unmatched.text()).not.toContain(ref);const csv=await admin.get("/api/admin/export");expect(csv.status()).toBe(200);expect(await csv.text()).toContain("Client de recette");
+expect((await admin.get("/api/admin/export")).status()).toBe(405);
+const confirmation={headers,data:{password:credentials.password}};
+const searched=await admin.post("/api/admin/export?q="+encodeURIComponent(ref),confirmation);expect(searched.status()).toBe(200);expect(await searched.text()).toContain(ref);
+const unmatched=await admin.post("/api/admin/export?q=aucune-reference-de-recette",confirmation);expect(unmatched.status()).toBe(200);expect(await unmatched.text()).not.toContain(ref);
+const csv=await admin.post("/api/admin/export",confirmation);expect(csv.status()).toBe(200);expect(await csv.text()).toContain("Client de recette");
 }));
 test("Navigation administrative mobile et bureau",async({page},info)=>scope(3,async(s)=>{
  const {admin,email}=s;
