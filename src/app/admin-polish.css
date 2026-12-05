@@ -133,3 +133,17 @@ html body #main .admin-search-field input,html body #main .admin-password-field 
 @media(prefers-reduced-motion:reduce){.admin-metric,.admin-request-record>summary>svg{transition:none;transform:none!important}}
 /* Les anciens sélecteurs mobiles réduisaient la cible tactile. */
 html body #main .tariff-page .tariff-table .tariff-value-stack .tariff-calculate{height:auto!important;min-height:44px!important;box-sizing:border-box!important;flex-shrink:0}
+
+/* Consentement non bloquant : le bandeau occupe sa propre place dans le flux. */
+html body .privacy-banner{
+ position:relative;inset:auto;transform:none;
+ width:min(calc(100% - 32px),1080px);
+ max-height:none;overflow:visible;margin:12px auto;
+ animation:none;z-index:auto;
+}
+html body .privacy-banner-actions .btn{min-height:44px;}
+@media(max-width:640px){
+ html body .privacy-banner{width:calc(100% - 16px);margin:8px auto;}
+ html body .privacy-banner-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+ html body .privacy-banner-actions .btn{white-space:normal;overflow-wrap:anywhere;}
+}
