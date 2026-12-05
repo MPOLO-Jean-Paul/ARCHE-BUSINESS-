@@ -34,7 +34,7 @@ async function publicPreview(origin,health){
  assert.match(health.headers.get("cache-control")||"",/no-store/);
  for(const path of ["/","/services","/tarifs","/devis","/partenariat","/contact"]){
   const t=performance.now();const res=await fetch(origin+path,{signal:AbortSignal.timeout(10000)});const html=await res.text();
-  assert.equal(res.status,200,path);assert.match(html,/<h1/);assert.match(html,/name="robots" content="noindex, nofollow"/);
+  assert.equal(res.status,200,path);assert.match(html,/<h1/);assert.match(html,/name="robots" content="noindex, nofollow"/);assert.doesNotMatch(html,/rel="canonical"/);
   console.log(path+" : "+Math.round(performance.now()-t)+" ms, "+Buffer.byteLength(html)+" octets HTML");
  }
  const robots=await fetch(origin+"/robots.txt");assert.match(await robots.text(),/Disallow:\s*\//);
