@@ -202,6 +202,8 @@ for(const width of [320,360,393,412,768,1024,1440])test("Bandeau non bloquant "+
 
 test("CSP nonce en observation : thème, scripts et navigation",async({page})=>{
  test.skip(process.env.CSP_NONCE_REPORT_ONLY!=="1","Expérience activée uniquement en recette");
+ await page.context().addCookies([{name:"arche_privacy",value:"v1.preferences",url:"http://localhost:3000"}]);
+ await page.emulateMedia({colorScheme:"light"});
  const violations:string[]=[];
  await page.exposeFunction("recordCspCategory",(category:string)=>{violations.push(category);});
  await page.addInitScript(()=>document.addEventListener("securitypolicyviolation",e=>{if(e.disposition==="report"&&e.effectiveDirective.startsWith("script-src"))void (window as unknown as {recordCspCategory:(v:string)=>Promise<void>}).recordCspCategory(e.effectiveDirective);}));
@@ -211,13 +213,15 @@ test("CSP nonce en observation : thème, scripts et navigation",async({page})=>{
  const script=candidate.split("; ").find(x=>x.startsWith("script-src"))!;
  expect(script).not.toContain("unsafe-inline");
  const nonce=script.match(/'nonce-([^']+)'/)?.[1];expect(nonce).toBeTruthy();
- expect(await page.locator('head script').filter({hasText:"arche_privacy"}).evaluate((el:HTMLScriptElement)=>el.nonce)).toBe(nonce);
+ await expect(page.locator("#arche-theme-init")).toHaveCount(1);
+ expect(await page.locator("#arche-theme-init").evaluate((el:HTMLScriptElement)=>el.nonce)).toBe(nonce);
  expect(await page.locator('script[type="application/ld+json"]').evaluate((el:HTMLScriptElement)=>el.nonce)).toBe(nonce);
  await page.getByRole("button",{name:"Thème sombre"}).click();await expect(page.locator("html")).toHaveAttribute("data-theme","dark");
  await page.getByRole("link",{name:"Voir les tarifs",exact:true}).first().click();await expect(page).toHaveURL(/tarifs/);
  await expect(page.locator("h1")).toBeVisible();
- const next=await page.reload();const nextPolicy=next!.headers()["content-security-policy-report-only"];expect(nextPolicy).not.toBe(candidate);
+ const next=await page.reload();const nextPolicy=next!.headers()["content-security-policy-report-only"];expect(nextPolicy).toBeTruthy();expect(nextPolicy).not.toBe(candidate);
  await expect(page.locator("html")).toHaveAttribute("data-theme","dark");
+ expect(await page.locator("#arche-theme-init").evaluate((el:HTMLScriptElement)=>el.nonce)).toBe(nextPolicy.match(/\x27nonce-([^\x27]+)\x27/)?.[1]);
  console.log("CSP observation, violations script (catégories uniquement): "+JSON.stringify(violations));
  expect(violations).toEqual([]);
 });
