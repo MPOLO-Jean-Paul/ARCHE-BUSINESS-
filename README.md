@@ -1,4 +1,6 @@
 # Arche Business — V1 de recette
+
+**État actuel : brouillon non qualifié pour la production.** La recette du 4 décembre 2026 (CI 47369576655) a réussi le build, 20 tests unitaires et 45/46 tests navigateur ; la restauration n’a pas été exécutée. Le lot de préparation n’est pas déployé. Voir [conditions de livraison, sauvegarde, MFA et décisions commerciales](docs/preparation-ouverture-20261205.md). Le lockfile manque encore ; le job de qualification le bloque. Les indications ci-dessous sont un historique des versions, non une certification de la branche de travail.
 Branche dédiée `arche-business`. Référence technique et graphique : JP-SERVICES-SITE, branche ccr-598b649d-2fiktj (Next.js 16, React 19, TypeScript, Geist, Tailwind 4, icônes Lucide, PostgreSQL/Drizzle). Adaptation bleu marine/orange, surfaces sobres, navigation responsive, illustrations SVG non photographiques. Aucun code métier JP Services ni donnée de ses clients réutilisés.
 
 ## Démarrage
