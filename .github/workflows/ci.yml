@@ -147,9 +147,19 @@ jobs:
           docker exec -i "$id" psql -X -U arche -d arche_test -v ON_ERROR_STOP=1 < scripts/restore-fixtures.sql
           docker exec -i "$id" psql -qAtX -U arche -d arche_test -v ON_ERROR_STOP=1 < scripts/restore-fingerprint.sql > "$before"
           docker exec "$id" pg_dump -U arche --schema-only --no-owner --no-privileges arche_test | sed '/^\\restrict /d; /^\\unrestrict /d' > "$schema_before"
-          docker exec "$id" pg_dump -U arche -Fc arche_test > "$dump"
+          # Clé éphémère dans le runner isolé ; aucun secret réel ni dépôt de backup.
+          umask 077
+          key="$(mktemp)"
+          trap 'rm -f "$dump" "$before" "$after" "$schema_before" "$schema_after" "$key"' EXIT
+          command -v gpg >/dev/null
+          openssl rand -hex 32 > "$key"
+          docker exec "$id" pg_dump -U arche -Fc arche_test | gpg --batch --yes --pinentry-mode loopback --passphrase-file "$key" --symmetric --cipher-algo AES256 --output "$dump"
+          test -s "$dump"
+          digest="$(sha256sum "$dump")"
+          printf '%s\n' "$digest" | sha256sum --check --status
           docker exec "$id" createdb -U arche arche_restore
-          docker exec -i "$id" pg_restore -U arche --exit-on-error -d arche_restore < "$dump"
+          gpg --batch --yes --pinentry-mode loopback --passphrase-file "$key" --decrypt "$dump" | docker exec -i "$id" pg_restore -U arche --exit-on-error -d arche_restore
+          echo 'Sauvegarde fictive chiffrée et déchiffrée en flux : vérifiée.'
           docker exec -i "$id" psql -qAtX -U arche -d arche_restore -v ON_ERROR_STOP=1 < scripts/restore-fingerprint.sql > "$after"
           docker exec "$id" pg_dump -U arche --schema-only --no-owner --no-privileges arche_restore | sed '/^\\restrict /d; /^\\unrestrict /d' > "$schema_after"
           diff -u "$schema_before" "$schema_after"
