@@ -1,3 +1,3 @@
 import { allowsIndexing } from "@/lib/release";
-import type {MetadataRoute} from "next";import {publicOrigin} from "@/lib/seo";import {services} from "@/lib/db";export const dynamic="force-dynamic";
-export default async function sitemap():Promise<MetadataRoute.Sitemap>{const url=publicOrigin();if(!url||!allowsIndexing())return [];return ["/","/services","/tarifs","/contact","/a-propos","/partenariat","/devis","/confidentialite","/cookies","/donnees","/securite",...(await services()).map(s=>"/services/"+s.id)].map(p=>({url:new URL(p,url).href}));}
+import type {MetadataRoute} from "next";import {publicOrigin} from "@/lib/seo";import {publishedNews} from "@/lib/news";import {services} from "@/lib/db";export const dynamic="force-dynamic";
+export default async function sitemap():Promise<MetadataRoute.Sitemap>{const url=publicOrigin();if(!url||!allowsIndexing())return [];return ["/","/services","/tarifs","/contact","/actualites",...(await publishedNews()).map(post=>"/actualites/"+post.id),"/a-propos","/partenariat","/devis","/confidentialite","/cookies","/donnees","/securite",...(await services()).map(s=>"/services/"+s.id)].map(p=>({url:new URL(p,url).href}));}

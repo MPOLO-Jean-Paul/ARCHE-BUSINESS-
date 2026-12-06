@@ -33,6 +33,7 @@ import "./admin-polish.css";
 import "./jp-vitrine.css";
 import "./content-editor.css";
 import "./recette-layout.css";
+import "./communication.css";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });

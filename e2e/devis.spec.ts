@@ -31,7 +31,7 @@ test("Le formulaire fictif affiche la référence de confirmation", async ({ pag
   try {
     await page.context().addCookies([{ name: "arche_privacy", value: "v1.necessary", url: origin }]);
     await page.goto("/devis?service=cargo");
-    for (const [name, value] of Object.entries({ name: "Nom fictif", phone, origin: "Départ fictif", destination: "Arrivée fictive", weight: "35", description: "Marchandise fictive" })) {
+    for (const [name, value] of Object.entries({ name: "Nom fictif", email: "devis-visiteur@example.test", phone, origin: "Départ fictif", destination: "Arrivée fictive", weight: "35", description: "Marchandise fictive" })) {
       await page.locator(`main form [name="${name}"]`).fill(value);
     }
     await page.getByRole("checkbox", { name: /notice de confidentialité/ }).check();

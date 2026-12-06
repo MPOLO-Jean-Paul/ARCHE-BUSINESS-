@@ -5,7 +5,7 @@ import {
  FolderOpen, GraduationCap, Grid2X2, Handshake, Headset, Info, Languages, LayoutGrid,
  LockKeyhole, LogOut, Mail, MapPin, Menu, MessageSquareText, Monitor, Moon, Newspaper,
  Rocket, Search, Settings, Shield, Sun, UserRound, Users, Video, X, Network, House,
- Phone, Building2, ListFilter, Sparkles, FolderKanban, Send, BriefcaseBusiness,
+ Phone, Building2, ListFilter, Sparkles, Star, FolderKanban, Send, BriefcaseBusiness,
  Laptop, CircleUserRound, Image, Plus, Trash2, Archive, ArchiveRestore, Plane, Ship, Package, Boxes, Smartphone, Truck, BatteryCharging, Calculator, ClipboardList, CheckCircle2, MessageCircle, Inbox, Eye, EyeOff, LoaderCircle
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -26,7 +26,7 @@ const icons: Record<string,LucideIcon>={
  newspaper:Newspaper,forum:MessageSquareText,handshake:Handshake,
  menu_book:BookOpen,support_agent:Headset,explore:Search,send:Send,
  home:House,phone:Phone,business:Building2,list:ListFilter,lock:LockKeyhole,
- article:FileText,image:Image,add:Plus,delete:Trash2,archive:Archive,unarchive:ArchiveRestore,star:Sparkles,folder_kanban:FolderKanban,laptop:Laptop,
+ article:FileText,image:Image,add:Plus,delete:Trash2,archive:Archive,unarchive:ArchiveRestore,star:Sparkles,rating_star:Star,folder_kanban:FolderKanban,laptop:Laptop,
  briefcase:BriefcaseBusiness,apps_outage:Grid2X2,flight:Plane,directions_boat:Ship,inventory_2:Package,warehouse:Boxes,smartphone:Smartphone,local_shipping:Truck,battery_charging_full:BatteryCharging,calculate:Calculator,assignment:ClipboardList,check_circle:CheckCircle2,chat:MessageCircle,inbox:Inbox,visibility:Eye,visibility_off:EyeOff,progress_activity:LoaderCircle
 };
 export function MaterialIcon({name,size=20,filled=false,className}:Props){
