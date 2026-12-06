@@ -1,0 +1,3 @@
+# Correctifs d’audit : aperçu sans migration
+
+Ce lot est basé sur le SHA 59a5101141f2 déjà servi par Render. Il ne contient ni changement de schéma, ni nouvelle dépendance, ni modification d’hébergement, ni règle de prix. Il ne contient pas les nouveautés multicanal de la PR #4 ; ces nouveautés restent dans la pile #4 → #6. Les corrections portent sur les limites et confirmations de devis, la recherche et pagination de l’annuaire et les libellés WhatsApp. Les modes collecte et indexation restent fermés. Vérifier la CI et la compatibilité du candidat avant tout déploiement, puis contrôler le SHA réellement en ligne et l’état preview.
