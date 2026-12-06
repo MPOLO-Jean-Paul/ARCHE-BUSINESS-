@@ -9,7 +9,7 @@ try{
  await page.context().addCookies([{name:"arche_privacy",value:"v1.necessary",url:origin}]);
  await page.goto("/");
  await page.locator("#partenaires").getByRole("link",{name:"Devenir partenaire",exact:true}).click();
- for(const [label,value] of [["Organisation ou entreprise",organization],["Nom du contact","Contact de recette"],["Secteur d’activité","Logistique"],["E-mail professionnel",email],["Téléphone / WhatsApp","+243999000009"],["Votre proposition","Collaboration fictive pour la recette."]])await page.getByLabel(label,{exact:true}).fill(value);
+ for(const [label,value] of [["Organisation ou entreprise",organization],["Nom du contact","Contact de recette"],["Secteur d’activité","Logistique"],["E-mail professionnel",email],["Téléphone (facultatif)","+243999000009"],["Votre proposition","Collaboration fictive pour la recette."]])await page.getByLabel(label,{exact:true}).fill(value);
  await page.getByRole("checkbox",{name:/J’ai lu/}).check();
  await page.getByRole("button",{name:"Envoyer ma demande"}).click();
  await expect(page.getByRole("heading",{name:"Demande reçue."})).toBeVisible();

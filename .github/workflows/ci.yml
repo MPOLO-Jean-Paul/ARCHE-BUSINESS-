@@ -63,6 +63,7 @@ jobs:
       SESSION_SECRET: exemple-ci-recette-secret-fictif-0123456789
       MFA_ENCRYPTION_KEY: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
       SITE_URL: http://localhost:3000
+      MAIL_ADMIN_NOTIFY_TO: administration@example.test
       PUBLIC_LAUNCH: "0"
       PUBLIC_INDEXING: "0"
     steps:

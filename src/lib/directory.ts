@@ -23,8 +23,8 @@ async function applicationPage(filters:DirectoryFilters){
  const where=sql`${filters.status?sql`status=${filters.status}`:sql`true`} and ${matches(sql`concat_ws(' ',organization,sector,contact_name)`,filters.q)}`;
  const count=await db().execute(sql`select count(*)::int as total from partner_applications where ${where}`);
  const pagination=paged(Number(count[0]?.total??0),filters.pages.adhesions);
- const rows=await db().execute(sql`select id,organization,contact_name,email,phone,sector,message,status,created_at from partner_applications where ${where} order by (status='pending') desc,created_at desc,id desc limit ${PAGE_SIZE} offset ${(pagination.page-1)*PAGE_SIZE}`);
- const applications:PartnerApplication[]=rows.map(r=>({id:String(r.id),organization:String(r.organization),contactName:String(r.contact_name),email:String(r.email),phone:String(r.phone),sector:String(r.sector),message:String(r.message),status:r.status as PartnerApplication["status"],createdAt:new Date(String(r.created_at)).toISOString()}));
+ const rows=await db().execute(sql`select id,organization,contact_name,email,phone,source,whatsapp_received_at,sector,message,status,created_at from partner_applications where ${where} order by (status='pending') desc,created_at desc,id desc limit ${PAGE_SIZE} offset ${(pagination.page-1)*PAGE_SIZE}`);
+ const applications:PartnerApplication[]=rows.map(r=>({id:String(r.id),organization:String(r.organization),contactName:String(r.contact_name),email:String(r.email),phone:String(r.phone),source:r.source==="whatsapp"?"whatsapp":"site",whatsappReceived:Boolean(r.whatsapp_received_at),sector:String(r.sector),message:String(r.message),status:r.status as PartnerApplication["status"],createdAt:new Date(String(r.created_at)).toISOString()}));
  return {applications,pagination};
 }
 export async function adminDirectoryData(filters:DirectoryFilters){

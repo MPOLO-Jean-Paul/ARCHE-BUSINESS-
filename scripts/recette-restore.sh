@@ -23,6 +23,15 @@ insert into directory_entries(name,kind,subtitle,description,published) values('
 insert into site_media(id,name,alt,image) values('00000000-0000-4000-8000-000000000019','Image fictive','Donnée binaire de test',decode('112233445566','hex'));
 insert into site_media_placements(slot,mode,media_id) values('accueil','custom','00000000-0000-4000-8000-000000000019');
 insert into site_content(id,data) values(1,'{"heroTitle":"Titre fictif de restauration"}'::jsonb);
+insert into news_posts(id,title,description,media,media_type,media_alt)
+ values('00000000-0000-4000-8000-000000000020','Actualité fictive','Description de restauration fictive.',decode('11223344','hex'),'image/webp','Média binaire de recette');
+insert into news_subscribers(id,email,notice_version,confirmed_at)
+ values('00000000-0000-4000-8000-000000000021','abonnement-restauration@example.test','2026-12-03',now());
+insert into mail_outbox(message_key,kind,recipient,subject,body,subscriber_id,news_id)
+ values('publication:fictive','publication','abonnement-restauration@example.test','Annonce fictive','Message de restauration fictif.',
+ '00000000-0000-4000-8000-000000000021','00000000-0000-4000-8000-000000000020');
+insert into reviews(request_key,display_name,rating,comment,notice_version)
+ values('00000000-0000-4000-8000-000000000022','Avis fictif',1,'Avis de restauration fictif.','2026-12-03');
 insert into audit(actor,action,entity,volume) values('00000000-0000-4000-8000-000000000016','export de recette','devis',1);
 SQL
 

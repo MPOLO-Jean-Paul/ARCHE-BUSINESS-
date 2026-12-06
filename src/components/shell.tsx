@@ -20,6 +20,7 @@ const links = [
   { href: "/services", label: "Services" },
   { href: "/tarifs", label: "Tarifs" },
   { href: "/a-propos", label: "À propos" },
+  { href: "/actualites", label: "Actualités" },
   { href: "/contact", label: "Contact" },
 ];
 

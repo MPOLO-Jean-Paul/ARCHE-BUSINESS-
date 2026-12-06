@@ -27,7 +27,7 @@ test("Navigation administrative bureau · catalogue, médiathèque et filtres", 
   await expect(themeIcon).toHaveCSS("stroke-width", "1.9px");
   await navigation.getByRole("link", { name: "Prestations et tarifs", exact: true }).click();
   await expect(page.locator(".admin-service-edit")).toHaveCount(10);
-  await navigation.getByRole("link", { name: "Demandes de devis", exact: true }).click();
+  await navigation.getByRole("link", { name: "Devis et commandes", exact: true }).click();
   await expect(page.getByRole("searchbox", { name: "Rechercher" })).toBeVisible();
   await navigation.getByRole("link", { name: "Médiathèque", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Médiathèque", level: 1 })).toBeVisible();
