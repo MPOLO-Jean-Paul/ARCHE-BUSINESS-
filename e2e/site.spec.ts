@@ -207,7 +207,24 @@ test("Assistance de saisie et sommaires de JP Services",async({page})=>{
  await page.goto("/devis");const field=page.locator('input[name="name"]');await page.getByRole("button",{name:"Envoyer ma demande"}).click();
  await expect(field).toHaveAttribute("aria-invalid","true");await expect(field.locator("..").locator("..").locator(".arche-field-error")).toHaveText("Ce champ est obligatoire.");await field.fill("Client de recette");await expect(field).not.toHaveAttribute("aria-invalid","true");
  await page.goto("/confidentialite");const toc=page.getByRole("navigation",{name:"Sommaire",exact:true});await expect(toc.getByRole("link")).toHaveCount(7);await toc.getByRole("link",{name:"Cookies",exact:true}).click();await expect(page).toHaveURL(/#section-6$/);await expect(page.locator("#section-6")).toBeVisible();
- await page.goto("/");await page.keyboard.press("/");await expect(page.getByRole("dialog",{name:"Rechercher"})).toBeVisible();await page.getByRole("searchbox").fill("maritime");const result=page.getByRole("dialog").getByRole("link",{name:/Fret maritime/});await expect(result).toBeVisible();await page.getByRole("searchbox").press("ArrowDown");await expect(result).toBeFocused();await page.keyboard.press("Escape");await expect(page.getByRole("dialog",{name:"Rechercher"})).toBeHidden();
+ await page.goto("/");
+ const search = page.getByRole("button", { name: "Rechercher sur le site" });
+ const dialog = page.getByRole("dialog", { name: "Rechercher" });
+ await search.click();
+ await expect(dialog).toBeVisible();
+ await dialog.getByRole("button", { name: "Fermer la recherche" }).click();
+ await expect(dialog).toBeHidden();
+ await expect(search).toBeFocused();
+ await page.keyboard.press("/");
+ await expect(dialog).toBeVisible();
+ const searchbox = dialog.getByRole("searchbox");
+ await searchbox.fill("maritime");
+ const result = dialog.getByRole("link", { name: /Fret maritime/ });
+ await expect(result).toBeVisible();
+ await searchbox.press("ArrowDown");
+ await expect(result).toBeFocused();
+ await page.keyboard.press("Escape");
+ await expect(dialog).toBeHidden();
 });
 
 test("Tiroir latéral JP Services et tri du catalogue",async({page})=>{await page.setViewportSize({width:375,height:812});await page.goto("/");const menu=page.getByRole("button",{name:"Menu",exact:true});await menu.click();const drawer=page.locator("#arche-mobile-drawer");await expect(drawer).toBeVisible();await expect(drawer.getByRole("navigation",{name:"Navigation principale"})).toBeVisible();expect((await drawer.boundingBox())?.x).toBeLessThan(1);await page.keyboard.press("Escape");await expect(drawer).toBeHidden();await expect(menu).toBeFocused();await menu.click();await drawer.getByRole("link",{name:"Services",exact:true}).click();await expect(page).toHaveURL(/services$/);await expect(drawer).toBeHidden();await page.getByRole("button",{name:"Trier les prestations",exact:true}).click();await page.getByRole("option",{name:"Nom : A à Z",exact:true}).click();const names=await page.locator(".service-title").allTextContents();expect(names).toEqual([...names].sort((a,b)=>a.localeCompare(b,"fr")));await page.getByRole("textbox",{name:"Rechercher une prestation"}).fill("aérien express");await expect(page.locator(".service-card")).toHaveCount(1);await menu.click();await page.setViewportSize({width:1440,height:900});await expect(drawer).toBeHidden();});
