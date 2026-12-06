@@ -311,3 +311,22 @@ test("Barème en lecture seule · références actuelles dans les vues et l’AP
   await page.goto("/devis?service=electronique");
   await expect(page.locator(".selected-service")).toContainText("Sur devis");
 });
+
+test("Un calcul hors limites ne préremplit pas le devis",async({page})=>{
+ await page.goto("/tarifs?service=express");
+ const weight=page.getByLabel("Poids facturable (kg)");
+ await weight.fill("0.009");
+ await expect(page.locator(".estimate")).toHaveText("Saisissez un poids valide");
+ const quote=page.getByRole("link",{name:"Demander un devis pour ce service"});
+ await expect(quote).toHaveAttribute("href","/devis?service=express");
+ await weight.fill("2");
+ await expect(page.locator(".estimate")).toContainText("52");
+ await expect(quote).toHaveAttribute("href","/devis?service=express&weight=2");
+});
+
+test("Les trois liens WhatsApp ont des noms accessibles distincts",async({page})=>{
+ await page.goto("/contact");
+ for(const [label,phone] of [["+243 899 930 304","243899930304"],["+243 905 757 210","243905757210"],["+243 977 152 825","243977152825"]]){
+  await expect(page.getByRole("link",{name:"Écrire sur WhatsApp au "+label,exact:true})).toHaveAttribute("href","https://wa.me/"+phone);
+ }
+});

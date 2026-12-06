@@ -174,3 +174,5 @@ html body #main .directory-entry-form{border:0;border-top:1px solid var(--line);
     display: block;
   }
 }
+
+.directory-admin-filter select{display:block;width:100%;min-height:46px;border-radius:12px;font-size:16px}

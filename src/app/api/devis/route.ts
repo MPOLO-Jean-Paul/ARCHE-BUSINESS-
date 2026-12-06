@@ -1,3 +1,4 @@
+import { shipmentInputs, shipmentNumber } from "@/lib/shipment-draft";
 import { randomBytes } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { after, NextResponse as N } from "next/server";
@@ -11,7 +12,7 @@ import { collectsPublicRequests } from "@/lib/release";
 import { channels } from "@/lib/request-channels";
 import { BodyError, readJsonText } from "@/lib/request-body";
 
-const optionalNumber = z.union([z.literal("").transform(() => undefined), z.coerce.number().finite().positive().max(1000000)]).optional();
+const optionalNumber = z.preprocess(v=>v===undefined||v===""?undefined:shipmentNumber(v),z.number().optional());
 const schema = z.object({
   requestKey: z.uuid(), channel: z.enum(channels).optional(), kind: z.enum(["devis", "commande"]).optional(),
   name: z.string().trim().min(2).max(100), organization: z.string().max(100).optional(),
@@ -48,9 +49,7 @@ export async function POST(request: Request) {
       return N.json({ error: "Trop de demandes. Réessayez plus tard." }, { status: 429 });
     }
     const service = (await services()).find(item => item.id === data.service);
-    if (!service || (service.unit === "kg" && (!data.weight || data.weight < (service.minimum ?? 0))) ||
-      (service.unit === "piece" && (!data.quantity || !Number.isInteger(data.quantity))) ||
-      (service.unit === "cbm" && (!data.length || !data.width || !data.height))) {
+    if (!service || (service.unit && !shipmentInputs(service,data))) {
       return N.json({ error: "Quantité, poids ou dimensions invalides." }, { status: 400 });
     }
     const reference = "AB-" + randomBytes(8).toString("hex").toUpperCase();
