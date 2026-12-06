@@ -198,3 +198,17 @@ test("Une étoile s’interprète dans l’administration avant toute publicatio
     await db`delete from reviews where display_name=${displayName}`;
   }
 });
+
+test("Un avis n’est déclaré reçu que si le serveur confirme son enregistrement",async({page})=>{
+ await page.route("**/api/temoignages",route=>route.fulfill({status:200,json:{}}));
+ await page.goto("/");
+ const reviews=page.getByRole("region",{name:"Témoignages"});
+ await reviews.getByRole("radio",{name:"4 étoiles · Satisfait"}).press("Space");
+ await reviews.getByRole("textbox",{name:"Nom affiché",exact:true}).fill("Client fictif");
+ await reviews.getByLabel("Votre expérience").fill("Avis fictif qui doit rester dans le formulaire.");
+ await reviews.getByRole("checkbox").check();
+ await reviews.getByRole("button",{name:"Envoyer mon avis",exact:true}).click();
+ await expect(reviews.getByRole("alert")).toContainText("n’a pas pu être confirmé");
+ await expect(reviews.getByLabel("Votre expérience")).toHaveValue("Avis fictif qui doit rester dans le formulaire.");
+ await expect(reviews.getByRole("button",{name:"Envoyer mon avis",exact:true})).toBeEnabled();
+});

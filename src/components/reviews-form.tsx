@@ -19,14 +19,14 @@ export function ReviewsForm() {
     lock.current = true;
     setBusy(true);
     setError("");
-    const values = { ...Object.fromEntries(new FormData(event.currentTarget)), rating };
-    const payload = JSON.stringify(values);
-    if (attempt.current?.payload !== payload) attempt.current = { payload, key: crypto.randomUUID() };
     try {
+      const values = { ...Object.fromEntries(new FormData(event.currentTarget)), rating };
+      const payload = JSON.stringify(values);
+      if (attempt.current?.payload !== payload) attempt.current = { payload, key: crypto.randomUUID() };
       const response = await fetch("/api/temoignages", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...values, requestKey: attempt.current.key }) });
-      const result = await response.json();
-      if (!response.ok) throw Error(result.error || "Avis indisponible.");
+      const result = await response.json().catch(() => null);
+      if (!response.ok || result?.ok !== true) throw Error(typeof result?.error === "string" ? result.error : "L’enregistrement de votre avis n’a pas pu être confirmé. Réessayez.");
       setDone(true);
     } catch (error) {
       setError(error instanceof Error ? error.message : "Connexion interrompue.");
@@ -47,6 +47,6 @@ export function ReviewsForm() {
     <label className="partner-consent"><input name="consent" type="checkbox" required value="yes"/>
       <span>J’autorise la publication de mon avis et de mon nom affiché. <Link href="/confidentialite">Notice de confidentialité</Link></span></label>
     {error && <p className="error" role="alert">{error}</p>}
-    <button className="btn primary" disabled={busy}>Envoyer mon avis</button>
+    <button className="btn primary" disabled={busy} aria-busy={busy}>{busy ? "Envoi en cours…" : "Envoyer mon avis"}</button>
   </form>;
 }
