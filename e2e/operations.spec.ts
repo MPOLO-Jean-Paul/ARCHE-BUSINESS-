@@ -210,3 +210,26 @@ test("Exercice supervisé : enrôlement et récupération MFA fictifs",async()=>
   expect(rows.map(r=>r.action)).toEqual(["MFA agent enroll ticket CI-ENROLL-7","MFA agent recover ticket CI-RECOVER-7"]);
  });
 }));
+
+test("Annuaire : pagination et recherche parcourent tous les dossiers fictifs",async({page})=>scope(11,async(s)=>{
+ const {admin,db}=s;
+ await login(s);
+ await db`insert into directory_entries(kind,name,position)
+   select 'member','Série pagination '||lpad(i::text,2,'0'),i from generate_series(1,21) as n(i)`;
+ try{
+  await page.context().addCookies((await admin.storageState()).cookies);
+  await page.setViewportSize({width:393,height:852});
+  await page.goto("/admin/annuaire");
+  await page.getByRole("searchbox",{name:"Rechercher dans l’annuaire"}).fill("Serie pagination");
+  await page.getByRole("button",{name:"Filtrer",exact:true}).click();
+  const members=page.locator("#membres");
+  await expect(members.locator(".directory-record")).toHaveCount(20);
+  await expect(members.getByText("Page 1 sur 2 · 21")).toBeVisible();
+  await members.getByRole("link",{name:"Suivante",exact:true}).click();
+  await expect(members.locator(".directory-record")).toHaveCount(1);
+  await expect(members.getByText("Série pagination 21",{exact:true})).toBeVisible();
+  await expect(members.getByRole("link",{name:"Précédente",exact:true})).toBeVisible();
+ }finally{
+  await db`delete from directory_entries where name like 'Série pagination %'`;
+ }
+}));
