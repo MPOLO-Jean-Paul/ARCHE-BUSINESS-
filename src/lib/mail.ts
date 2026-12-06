@@ -12,12 +12,13 @@ type Executor = Pick<ReturnType<typeof db>, "execute">;
 export const mailSubject = z.string().trim().min(1).max(160).refine(value => !/[\r\n]/.test(value));
 export const mailBody = z.string().trim().min(1).max(3000);
 const email = z.email().max(150);
+const smtpPorts = new Set(["465", "587", "2525"]);
 
 export function mailAvailable() {
   if (!collectsPublicRequests()) return false;
   if (isolatedRecette()) return true;
   const { SMTP_HOST, SMTP_USER, SMTP_PASSWORD, MAIL_FROM, SMTP_PORT = "587" } = process.env;
-  return Boolean(publicOrigin()?.startsWith("https://") && SMTP_HOST && SMTP_USER && SMTP_PASSWORD && email.safeParse(MAIL_FROM).success && ["465", "587"].includes(SMTP_PORT));
+  return Boolean(publicOrigin()?.startsWith("https://") && SMTP_HOST && SMTP_USER && SMTP_PASSWORD && email.safeParse(MAIL_FROM).success && smtpPorts.has(SMTP_PORT));
 }
 
 function transport() {
