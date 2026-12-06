@@ -1,0 +1,58 @@
+.request-kind { margin-block: 0 12px; }
+.request-channels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 22px; }
+.request-channel { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 14px; background: var(--panel); border: 1px solid var(--line-strong); border-radius: 12px; }
+.request-channel span { min-width: 0; }
+.request-channel :is(strong, small) { display: block; }
+.request-channel svg { color: var(--primary); }
+.request-channel[aria-current="page"] { background: var(--tonal); border-color: var(--primary); color: var(--on-tonal); }
+.request-channel[aria-disabled="true"] { color: var(--muted); border-style: dashed; }
+.request-channel[href]:hover { border-color: var(--primary); }
+.communication-stack { display: grid; gap: 18px; min-width: 0; }
+.news-grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); align-items: start; }
+.news-card { padding: 0; overflow: hidden; }
+.news-card-copy { padding: 18px 22px; }
+.news-card-copy h2 { font-size: clamp(1.25rem, 1.5vw, 1.7rem); margin: 6px 0; overflow-wrap: anywhere; }
+.news-card time, .communication-stack > time { color: var(--muted); font-size: 14px; }
+.news-media { background: var(--soft); min-width: 0; }
+.news-media :is(img, video) { display: block; width: 100%; max-height: 520px; object-fit: contain; }
+.news-card .news-media :is(img, video) { aspect-ratio: 16 / 9; }
+.news-description { white-space: pre-wrap; overflow-wrap: anywhere; }
+.news-subscription { width: min(100%, 760px); max-width: 100%; }
+.news-subscription-heading { display: flex; align-items: start; gap: 14px; }
+.news-subscription-heading > svg { color: var(--primary); margin-top: 5px; }
+.news-subscription-heading h2 { margin: 0; }
+.news-subscription form { display: grid; gap: 12px; }
+.news-subscription form button { justify-self: start; }
+.news-subscription .partner-consent a { color: var(--primary); text-decoration: underline; }
+.news-editor > summary { justify-content: space-between; gap: 12px; }
+.news-editor .news-media { max-width: 520px; }
+.news-editor .communication-stack { gap: 12px; padding-bottom: 12px; }
+.mail-reply { margin-top: 15px; border-top: 1px solid var(--line); padding-top: 12px; }
+.mail-reply summary { cursor: pointer; font-weight: 650; min-height: 44px; }
+.mail-reply summary svg { margin-inline: 4px; color: var(--primary); }
+.mail-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 12px; margin: 0; }
+.mail-stats div { background: var(--soft); border-radius: 10px; padding: 10px; }
+.mail-stats dt { color: var(--muted); font-size: 12px; }
+.mail-stats dd { margin: 0; font-weight: 650; }
+@media (max-width: 480px) {
+  .request-channels { grid-template-columns: 1fr; }
+  .news-card-copy { padding: 14px 16px; }
+}
+.admin-activity-summary { margin-block: 16px; }
+.admin-activity-summary .admin-organization { margin: 0; }
+.review-grid { display: grid; gap: 15px; grid-template-columns: repeat(auto-fit,minmax(min(100%,280px),1fr)); }
+.review-card { display: grid; gap: 10px; margin: 0; align-content: start; }
+.review-card blockquote { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--copy); }
+.review-card figcaption { color: var(--ink); font-weight: 650; overflow-wrap: anywhere; }
+.review-form { display: grid; gap: 12px; max-width: 720px; margin-top: 20px; }
+.review-form h3 { margin: 0; }
+.review-form .btn { justify-self: start; }
+.review-form .partner-consent a { color: var(--primary); text-decoration: underline; }
+.review-rating { padding: 0; min-width: 0; border: 0; }
+.review-rating legend { font-weight: 650; }
+.review-rating-options, .review-stars { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.review-rating-options label { position: relative; display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; border-radius: 10px; }
+.review-rating-options label:focus-within { outline: 2px solid var(--primary); outline-offset: 1px; }
+.review-rating-options input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; }
+.review-stars, .review-rating-options { color: var(--primary); }
+.review-stars [data-filled="true"] svg, .review-rating-options [data-filled="true"] svg { fill: currentColor; }

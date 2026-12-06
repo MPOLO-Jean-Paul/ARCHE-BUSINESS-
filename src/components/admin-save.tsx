@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
-export function useAdminSave(url: string) {
+export function useAdminSave(url: string, jsonMethod: "PATCH" | "POST" = "PATCH") {
   const router = useRouter();
   const lock = useRef(false);
   const [busy, setBusy] = useState(false);
@@ -17,7 +17,7 @@ export function useAdminSave(url: string) {
     try {
       const response = await fetch(url, data instanceof FormData
         ? { method: "POST", body: data }
-        : { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+        : { method: jsonMethod, headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Enregistrement impossible.");
       setFeedback({ message: success });

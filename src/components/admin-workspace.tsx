@@ -6,12 +6,12 @@ import {BrandMark} from "./brand-mark";
 import {Logout} from "./admin";
 import {PrivacySettingsButton} from "./privacy-controls";
 import {readChoice} from "@/lib/privacy";
-import {Home,Inbox,Calculator,Users,UserRound,ClipboardList,Shield,ArrowUpRight,Menu,X,Contrast,ArrowRight,Package,CheckCircle2,ImageIcon,FileText} from "./ui/icons";
+import {Home,Inbox,Calculator,Users,UserRound,ClipboardList,Shield,ArrowUpRight,Menu,X,Contrast,ArrowRight,Package,CheckCircle2,ImageIcon,FileText,Newspaper,Mail,RatingStar} from "./ui/icons";
 const sections=[
- {label:"Gestion",items:[{href:"/admin",label:"Tableau de bord",Icon:Home},{href:"/admin/demandes",label:"Demandes de devis",Icon:Inbox},{href:"/admin/prestations",label:"Prestations et tarifs",Icon:Calculator,admin:true}]},
- {label:"Vitrine",items:[{href:"/admin/medias",label:"Médiathèque",Icon:ImageIcon,admin:true},{href:"/admin/contenu",label:"Contenu du site",Icon:FileText,admin:true}]},
+ {label:"Gestion",items:[{href:"/admin",label:"Tableau de bord",Icon:Home},{href:"/admin/demandes",label:"Devis et commandes",Icon:Inbox},{href:"/admin/prestations",label:"Prestations et tarifs",Icon:Calculator,admin:true}]},
+ {label:"Vitrine",items:[{href:"/admin/medias",label:"Médiathèque",Icon:ImageIcon,admin:true},{href:"/admin/contenu",label:"Contenu du site",Icon:FileText,admin:true},{href:"/admin/actualites",label:"Actualités",Icon:Newspaper,admin:true},{href:"/admin/temoignages",label:"Témoignages",Icon:RatingStar,admin:true}]},
  {label:"Organisation",items:[{href:"/admin/annuaire#membres",label:"Membres de l’équipe",Icon:Users,admin:true},{href:"/admin/annuaire#partenaires",label:"Partenaires",Icon:Package,admin:true},{href:"/admin/annuaire#adhesions",label:"Demandes d’adhésion",Icon:ClipboardList,admin:true},{href:"/admin/agents",label:"Comptes des agents",Icon:UserRound,admin:true}]},
- {label:"Paramètres",items:[{href:"/admin/journal",label:"Journal d’activité",Icon:Shield,admin:true},{href:"/admin/compte",label:"Mon compte",Icon:UserRound}]}
+ {label:"Paramètres",items:[{href:"/admin/journal",label:"Journal d’activité",Icon:Shield,admin:true},{href:"/admin/reponses",label:"Courrier et réponses",Icon:Mail,admin:true},{href:"/admin/compte",label:"Mon compte",Icon:UserRound}]}
 ];
 export function AdminWorkspace({role,email,mfa,children}:{role:string;email:string;mfa:boolean;children:React.ReactNode}){
  const path=usePathname(),dialog=useRef<HTMLDialogElement>(null),toggle=useRef<HTMLButtonElement>(null);

@@ -14,7 +14,7 @@ pnpm typecheck
 pnpm test
 ```
 
-Les modèles de données sont dans `db/`. `pnpm db:migrate` applique les migrations en ordre et initialise les prestations de référence absentes. La migration `009` ajoute la preuve de double authentification aux sessions, l’enrôlement des agents et le volume au journal. Elle impose une reconnexion des anciennes sessions administrateur. L’agent sans MFA accède à son compte pour terminer l’enrôlement, puis se reconnecte avec un code TOTP pour consulter ses devis attribués.
+Les modèles de données sont dans `db/`. `pnpm db:migrate` applique les migrations en ordre et initialise les prestations de référence absentes. La migration `009` ajoute la preuve de double authentification aux sessions, l’enrôlement des agents et le volume au journal. Elle impose une reconnexion des anciennes sessions administrateur. L’agent sans MFA accède à son compte pour terminer l’enrôlement, puis se reconnecte avec un code TOTP pour consulter ses devis attribués. La migration `010` ajoute la communication par formulaire, le suivi WhatsApp, la file d’e-mails, les actualités, les abonnements et les avis.
 
 ## Recette locale fictive
 
@@ -33,6 +33,7 @@ Le job indépendant de restauration utilise un autre conteneur et la base source
 
 `PUBLIC_LAUNCH` pilote la collecte réelle. `PUBLIC_INDEXING` pilote l’indexation et exige une origine HTTPS configurée dans `SITE_URL`. Les deux options sont à `0` par défaut. Le choix d’indexer ou de collecter requiert une décision distincte. La configuration Render versionnée conserve le palier gratuit et désactive le déploiement automatique.
 
+- [Formulaires, communication, actualités et témoignages](docs/communication.md)
 - [Recette, validations et écarts](docs/recette-ouverture.md)
 - [Configuration de l’aperçu Render](docs/deploiement-preview.md)
 - [Activation de la collecte et de l’indexation](docs/activation-partenariats.md)

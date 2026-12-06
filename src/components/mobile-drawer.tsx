@@ -4,13 +4,13 @@ import {useEffect,useRef,useState} from "react";
 import {usePathname} from "next/navigation";
 import {useSiteIdentity} from "./site-identity";
 import {BrandMark} from "./brand-mark";
-import {Home,Package,Calculator,Info,Phone,Users,MessageCircle,ArrowUpRight,ArrowRight,Menu,X,Shield} from "@/components/ui/icons";
+import {Home,Package,Calculator,Info,Phone,Users,MessageCircle,ArrowUpRight,ArrowRight,Menu,X,Shield,Newspaper} from "@/components/ui/icons";
 import {WhatsApp} from "./ui/whatsapp";
 /* MobileDrawer de JP Services : panneau latéral, groupes éditoriaux,
  * dialogue natif top layer (équivalent au portail), sans nouvelle dépendance. */
 const groups=[
  {label:"Expédier",links:[{href:"/",name:"Accueil",Icon:Home},{href:"/services",name:"Services",Icon:Package},{href:"/tarifs",name:"Tarifs",Icon:Calculator},{href:"/devis",name:"Demander un devis",Icon:ArrowUpRight}]},
- {label:"Arche Business",links:[{href:"/a-propos",name:"À propos",Icon:Info},{href:"/a-propos#membres",name:"Notre équipe",Icon:Users},{href:"/partenariat",name:"Devenir partenaire",Icon:MessageCircle}]},
+ {label:"Arche Business",links:[{href:"/a-propos",name:"À propos",Icon:Info},{href:"/actualites",name:"Actualités",Icon:Newspaper},{href:"/a-propos#membres",name:"Notre équipe",Icon:Users},{href:"/partenariat",name:"Devenir partenaire",Icon:MessageCircle}]},
  {label:"Assistance",links:[{href:"/contact",name:"Contact",Icon:Phone},{href:"/confidentialite",name:"Confidentialité",Icon:Shield}]}
 ];
 export function MobileDrawer(){const {contact}=useSiteIdentity();const path=usePathname();const dialog=useRef<HTMLDialogElement>(null);const trigger=useRef<HTMLButtonElement>(null);const [open,O]=useState(false);const timer=useRef<ReturnType<typeof setTimeout>|null>(null);
