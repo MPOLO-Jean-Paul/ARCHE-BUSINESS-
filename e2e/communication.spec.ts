@@ -1,8 +1,31 @@
 import { readFile } from "node:fs/promises";
 import sharp from "sharp";
-import { test, expect, fixtureId, jsonHeaders, origin } from "./fixtures";
+import { sealOtp } from "../src/lib/otp";
+import { test, expect, fixtureId, jsonHeaders, origin, agentSecret } from "./fixtures";
 
 const consent = { name: "arche_privacy", value: "v1.necessary", url: origin };
+
+test("Seul un administrateur peut tester la messagerie", async ({ page, browser, context, db, admin, agent, signIn }) => {
+  const testMail = { headers: jsonHeaders, data: { action: "test" } };
+  expect((await context.request.post("/api/admin/courrier", testMail)).status()).toBe(401);
+
+  const agentContext = await browser.newContext();
+  try {
+    await db`update users set otp_cipher=${sealOtp(agentSecret)} where id=${agent.id}`;
+    const agentRequest = await signIn({ ...agent, secret: agentSecret }, agentContext);
+    expect((await agentRequest.post("/api/admin/courrier", testMail)).status()).toBe(403);
+  } finally {
+    await agentContext.close();
+  }
+
+  const request = await signIn(admin, context);
+  await page.goto("/admin/reponses");
+  const outbox = page.getByRole("region", { name: "File d’envoi" });
+  await outbox.getByRole("button", { name: "Envoyer un e-mail de test" }).click();
+  await expect(outbox.getByRole("status")).toContainText("Test accepté par le prestataire.");
+  expect((await request.post("/api/admin/courrier", testMail)).status()).toBe(429);
+  await expect.poll(async () => (await db`select volume from audit where actor=${admin.id} and action='courrier:test'`).length).toBe(1);
+});
 
 test("Commande par e-mail et partenariat WhatsApp visibles et suivis dans l’administration", async ({ page, context, db, admin, signIn }) => {
   const email = "commande-fictive@example.test";

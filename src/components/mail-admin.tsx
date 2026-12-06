@@ -42,18 +42,19 @@ function TemplateForm({ template }: { template: MailTemplate }) {
   </form>;
 }
 
-export function MailAdmin({ templates, ready, alerts, subscribers, totals }: {
-  templates: MailTemplate[]; ready: boolean; alerts: boolean; subscribers: number; totals: Record<string, number>;
+export function MailAdmin({ templates, ready, testReady, alerts, subscribers, totals }: {
+  templates: MailTemplate[]; ready: boolean; testReady: boolean; alerts: boolean; subscribers: number; totals: Record<string, number>;
 }) {
   const router = useRouter();
   const { busy, feedback, save } = useAdminSave("/api/admin/courrier", "POST");
   const labels = { pending: "En attente", sending: "En cours", sent: "Envoyés", failed: "En échec", review: "Envoi à vérifier", cancelled: "Annulés" };
   return <div className="communication-stack">
     <section className="admin-panel communication-stack" aria-labelledby="envois">
-      <div><h2 id="envois" className="admin-subheading">File d’envoi</h2><p>{ready ? "Envoi par e-mail disponible." : "L’envoi attend l’ouverture de la collecte et la configuration SMTP."}</p><p className="hint">{alerts ? "Alertes administratives configurées." : "Aucun destinataire d’alerte administrative configuré."}</p></div>
+      <div><h2 id="envois" className="admin-subheading">File d’envoi</h2><p>{ready ? "Envoi par e-mail disponible." : "L’envoi des demandes attend l’ouverture de la collecte et la configuration de la messagerie."}</p><p className="hint">{alerts ? "Alertes administratives configurées." : "Aucun destinataire d’alerte administrative configuré."}</p></div>
       <dl className="mail-stats">{Object.entries(labels).map(([key, label]) => <div key={key}><dt>{label}</dt><dd>{totals[key] ?? 0}</dd></div>)}<div><dt>Abonnés confirmés</dt><dd>{subscribers}</dd></div></dl>
       <div className="admin-editor-actions">
         <button className="btn primary" type="button" disabled={busy || !ready} onClick={() => save({ action: "process" }, "Un lot d’envois a été lancé.")}>Traiter les envois</button>
+        <button className="btn secondary" type="button" disabled={busy || !testReady} onClick={() => save({ action: "test" }, "Test accepté par le prestataire. Vérifiez la boîte de l’adresse d’expédition.")}>Envoyer un e-mail de test</button>
         <button className="btn secondary" type="button" onClick={() => router.refresh()}>Actualiser l’état</button>
         <AdminFeedback feedback={feedback}/>
       </div>

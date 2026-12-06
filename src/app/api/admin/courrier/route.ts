@@ -4,7 +4,7 @@ import { z } from "zod";
 import { actorRate } from "@/lib/actor-rate";
 import { current, sameOrigin } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { mailAvailable, mailBody, mailSubject, processMailSafely } from "@/lib/mail";
+import { mailAvailable, mailBody, mailSubject, processMailSafely, sendMailTest } from "@/lib/mail";
 import { mailKinds } from "@/lib/mail-types";
 import { BodyError, readJsonText } from "@/lib/request-body";
 
@@ -12,6 +12,7 @@ const payload = z.discriminatedUnion("action", [
   z.object({ action: z.literal("template"), kind: z.enum(mailKinds), enabled: z.boolean(), subject: mailSubject, body: mailBody }),
   z.object({ action: z.literal("reply"), target: z.enum(["quote", "partner"]), id: z.uuid(), requestKey: z.uuid(), subject: mailSubject, body: mailBody }),
   z.object({ action: z.literal("process") }),
+  z.object({ action: z.literal("test") }),
   z.object({ action: z.literal("whatsapp-received"), target: z.enum(["quote", "partner"]), id: z.uuid() }),
 ]);
 const reply = (body: object, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
@@ -27,7 +28,13 @@ export async function POST(request: Request) {
     const data = parsed.data;
     const admin = user.role === "admin";
     if (!admin && (!(data.action === "reply" || data.action === "whatsapp-received") || data.target !== "quote")) return reply({ error: "Action réservée à l’administration." }, 403);
-    if (!await actorRate(`courrier:${data.action}`, user, 8, 48)) return reply({ error: "Trop d’actions. Réessayez plus tard." }, 429);
+    const testing = data.action === "test";
+    if (!await actorRate(`courrier:${data.action}`, user, testing ? 1 : 8, testing ? 3 : 48)) return reply({ error: "Trop d’actions. Réessayez plus tard." }, 429);
+    if (testing) {
+      if (!await sendMailTest()) return reply({ error: "La messagerie n’est pas configurée." }, 503);
+      await db().execute(sql`insert into audit(actor,action,entity,volume) values(${user.id},'courrier:test','messagerie',1)`);
+      return reply({ ok: true });
+    }
     if (data.action === "template") {
       await db().transaction(async transaction => {
         await transaction.execute(sql`insert into mail_templates(kind,enabled,subject,body) values(${data.kind},${data.enabled},${data.subject},${data.body})
