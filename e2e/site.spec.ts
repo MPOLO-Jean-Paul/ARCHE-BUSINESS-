@@ -20,7 +20,55 @@ test("Référencement et navigation des prestations", async ({ page }) => {
 });
 test("Santé du serveur",async({request})=>{const response=await request.get("/api/health");expect(response.status()).toBe(200);expect(await response.json()).toMatchObject({status:"ok",application:"arche-business"});});
 test("Catalogue interactif, thème et navigation mobile",async({page})=>{await page.setViewportSize({width:375,height:812});await page.goto("/services");await expect(page.locator(".service-card")).toHaveCount(10);await page.getByRole("button",{name:"Maritime",exact:true}).click();await expect(page.locator(".service-card")).toHaveCount(1);await page.getByRole("button",{name:"Toutes",exact:true}).click();await page.getByRole("textbox",{name:"Rechercher une prestation"}).fill("electronique");await expect(page.locator(".service-card")).toHaveCount(2);await page.getByRole("button",{name:"Effacer la recherche"}).click();await expect(page.locator(".service-card")).toHaveCount(10);await page.getByRole("button",{name:"Menu",exact:true}).click();await expect(page.getByRole("navigation",{name:"Navigation principale"})).toBeVisible();await page.keyboard.press("Escape");await expect(page.getByRole("button",{name:"Menu",exact:true})).toHaveAttribute("aria-expanded","false");await page.getByRole("button",{name:"Thème sombre"}).click();await expect(page.locator("html")).toHaveAttribute("data-theme","dark");await page.reload();await expect(page.locator("html")).toHaveAttribute("data-theme","dark");expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();await page.screenshot({path:"test-results/services-mobile-dark.png",fullPage:true});});
-test("Identité transparente et icônes",async({page})=>{await page.goto("/");await expect(page.locator(".brand .logo-light")).toBeVisible();expect(await page.locator(".brand .logo-light").evaluate(e=>getComputedStyle(e).backgroundColor)).toBe("rgba(0, 0, 0, 0)");if(await page.locator(".customer-visual").count()){await expect(page.locator(".customer-visual img")).toBeVisible();await expect(page.locator(".illustrated-service")).toHaveCount(4);}else await expect(page.locator(".hero-brief .brief-link")).toHaveCount(3);await expect(page.locator(".support-strip .avatar-group img")).toHaveCount(3);expect(await page.locator(".jp-md3-icon").count()).toBeGreaterThan(10);await page.getByRole("button",{name:"Thème sombre"}).click();await expect(page.locator(".brand .logo-dark")).toBeVisible();await expect(page.locator(".brand .logo-light")).toBeHidden();});
+test("Identité transparente, bleu cobalt et icônes JP Services", async ({ page, request }) => {
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.goto("/");
+  const lightLogo = page.locator(".brand .logo-light");
+  const darkLogo = page.locator(".brand .logo-dark");
+  await expect(lightLogo).toBeVisible();
+  await expect(lightLogo).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  for (const logo of [lightLogo, darkLogo]) {
+    const response = await request.get((await logo.getAttribute("src"))!);
+    expect(response.ok()).toBeTruthy();
+    const artwork = await response.text();
+    expect(artwork).toContain('fill="#2F5BFF"');
+    expect(artwork).toContain('fill="#ee841e"');
+  }
+  expect(await page.locator("html").evaluate(element => getComputedStyle(element).getPropertyValue("--brand-blue").trim())).toBe("#2f5bff");
+  if (await page.locator(".customer-visual").count()) {
+    await expect(page.locator(".customer-visual img")).toBeVisible();
+    await expect(page.locator(".illustrated-service")).toHaveCount(4);
+  } else {
+    await expect(page.locator(".hero-brief .brief-link")).toHaveCount(3);
+  }
+  await expect(page.locator(".support-strip .avatar-group img")).toHaveCount(3);
+  await expect(page.locator(".heroactions .primary svg.lucide-arrow-up-right")).toHaveCSS("stroke-width", "1.9px");
+  await expect(page.locator(".trust svg.lucide-check")).toHaveCount(3);
+
+  const theme = page.getByRole("button", { name: "Thème sombre" });
+  await expect(theme.locator("svg.lucide-contrast")).toHaveCSS("width", "21px");
+  await theme.click();
+  await expect(darkLogo).toBeVisible();
+  await expect(lightLogo).toBeHidden();
+  await expect(page.getByRole("button", { name: "Thème clair" }).locator("svg.lucide-contrast")).toBeVisible();
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  const drawer = page.locator("#arche-mobile-drawer");
+  const service = drawer.getByRole("link", { name: "Services", exact: true });
+  await expect(service.locator("svg.lucide-package")).toHaveCSS("stroke-width", "1.9px");
+  await expect(service.locator("svg.lucide-arrow-right")).toHaveCSS("width", "18px");
+  await drawer.screenshot({ path: "test-results/icones-jp-menu-sombre.png", animations: "disabled" });
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.getByRole("button", { name: "Thème clair" }).click();
+  await expect(page.locator(".heroactions .secondary svg.lucide-arrow-right")).toBeVisible();
+  await expect(page.locator(".heroactions .primary")).toHaveCSS("background-color", "rgb(47, 91, 255)");
+  await page.screenshot({ path: "test-results/icones-jp-cobalt-bureau.png", animations: "disabled" });
+  const footerLink = page.locator(".footer-navigation-link").first();
+  await footerLink.hover();
+  await expect(footerLink.locator("svg.lucide-arrow-up-right")).toHaveCSS("opacity", "1");
+});
 test("Logo réellement transparent, pied de page et WhatsApp",async({page})=>{await page.setViewportSize({width:375,height:812});await page.goto("/");await page.getByRole("button",{name:"Thème sombre"}).click();for(const selector of [".brand .logo-dark",".footer-identity img:visible"]){const img=page.locator(selector);await expect(img).toBeVisible();expect(await img.evaluate(async(e:HTMLImageElement)=>{await e.decode();const c=document.createElement("canvas");c.width=204;c.height=114;const ctx=c.getContext("2d")!;ctx.drawImage(e,0,0,204,114);return getComputedStyle(e).backgroundColor==="rgba(0, 0, 0, 0)"&&ctx.getImageData(0,0,1,1).data[3]===0;})).toBeTruthy();}await expect(page.locator(".footer-phone [data-icon=whatsapp]")).toHaveCount(3);await page.locator(".site-footer").screenshot({path:"test-results/footer-mobile-dark.png"});await page.goto("/services/express");await page.getByRole("link",{name:"Estimer le coût"}).click();await expect(page.locator(".estimator .choice-trigger")).toHaveAttribute("data-value","express");await page.goto("/services/cargo");await page.getByRole("link",{name:"Demander un devis",exact:true}).first().click();await expect(page).toHaveURL(/service=cargo/);await expect(page.locator("main input[name=service]")).toHaveValue("cargo");});
 test("Consentement, refus, retrait et protection",async({page,context})=>{await context.clearCookies();await page.goto("/");await expect(page.getByRole("heading",{name:"Votre confidentialité"})).toBeVisible();await page.getByRole("button",{name:"Refuser les facultatifs",exact:true}).click();expect((await context.cookies()).find(x=>x.name==="arche_privacy")?.value).toBe("v1.necessary");await page.getByRole("button",{name:"Thème sombre"}).click();expect(await page.evaluate(()=>localStorage.getItem("arche-theme"))).toBeNull();await page.getByRole("button",{name:"Préférences de cookies",exact:true}).click();await expect(page.getByRole("dialog")).toBeVisible();await page.getByRole("dialog").getByRole("checkbox").check();await page.getByRole("button",{name:"Enregistrer mes choix"}).click();expect((await context.cookies()).find(x=>x.name==="arche_privacy")?.value).toBe("v1.preferences");expect(await page.evaluate(()=>localStorage.getItem("arche-theme"))).toBe("dark");await page.getByRole("button",{name:"Préférences de cookies",exact:true}).click();await page.getByRole("dialog").getByRole("button",{name:"Refuser les facultatifs"}).click();expect(await page.evaluate(()=>localStorage.getItem("arche-theme"))).toBeNull();await page.reload();await expect(page.locator(".privacy-banner")).toHaveCount(0);const response=await page.request.get("/api/admin/export");expect(response.headers()["cache-control"]).toContain("no-store");expect(response.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");});
 test("Guide commercial et FAQ",async({page})=>{await page.goto("/");await expect(page.locator(".guide-item")).toHaveCount(4);await page.locator(".faq-list summary").first().click();await expect(page.locator(".faq-list details").first()).toHaveAttribute("open","");});

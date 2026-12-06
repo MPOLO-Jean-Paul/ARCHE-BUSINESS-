@@ -1,18 +1,3 @@
-/* Le trait Lucide fin et les surfaces arrondies reprennent la vitrine JP Services. */
-svg.jp-md3-icon {
-  display: inline-block;
-  flex: none;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  vertical-align: middle;
-}
-
-svg.jp-md3-icon-emphasis,
-:is(.arche-drawer-nav, .admin-nav-links) a[aria-current="page"] svg.jp-md3-icon:first-child {
-  stroke-width: 2.1;
-}
-
 #main .icon-box,
 .admin-media-preview {
   color: var(--primary);

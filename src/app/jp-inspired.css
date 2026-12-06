@@ -4,7 +4,6 @@
 .arche-back-to-top{position:fixed;bottom:max(20px,env(safe-area-inset-bottom));right:20px;z-index:35;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);box-shadow:0 10px 24px -12px rgb(11 13 26 / .35);opacity:0;transform:translateY(12px);pointer-events:none;transition:transform .32s var(--ease),background-color .2s ease,opacity .24s ease}
 .arche-back-to-top[data-visible=true]{opacity:1;transform:none;pointer-events:auto}
 .arche-back-to-top[data-visible=true]:hover{color:var(--primary);border-color:var(--primary)}
-.arche-back-to-top svg{stroke-width:1.9}
 #main .hero{background:radial-gradient(ellipse at 90% 20%,color-mix(in srgb,var(--primary) 5%,var(--canvas)),var(--canvas) 72%)}
 #main .hero h1 span::after{display:none}#main .hero h1 span{color:var(--primary)}
 #main .heroactions .btn{border-radius:999px;min-height:50px;justify-content:space-between;padding-inline:22px}

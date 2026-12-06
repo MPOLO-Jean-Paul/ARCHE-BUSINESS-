@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { whatsapp } from "@/lib/catalog";
 import { officeLinks } from "@/lib/location";
 import { readChoice } from "@/lib/privacy";
-import { ArrowUpRight, MapPin, Moon, Sun } from "@/components/ui/icons";
+import { ArrowRight, ArrowUpRight, Contrast, MapPin } from "@/components/ui/icons";
 import { WhatsApp } from "@/components/ui/whatsapp";
 import { BrandMark } from "./brand-mark";
 import { MobileDrawer } from "./mobile-drawer";
@@ -89,7 +89,7 @@ export function Header() {
         <div className="actions">
           <SiteSearch />
           <button className="icon-btn" type="button" onClick={toggleTheme} aria-label={themeLabel} title={themeLabel}>
-            {dark ? <Sun size={20} /> : <Moon size={20} />}
+            <Contrast size={21} />
           </button>
           <Link className={`btn primary navquote${path === "/" ? " navquote-home" : ""}`} href="/devis">
             Devis <ArrowUpRight size={17} />
@@ -98,6 +98,10 @@ export function Header() {
       </div>
     </header>
   );
+}
+
+function FooterLink({ href, label }: { href: string; label: string }) {
+  return <Link href={href} className="footer-navigation-link">{label}<ArrowUpRight size={12} /></Link>;
 }
 
 export function Footer({ title, description, serviceIds }: { title: string; description: string; serviceIds: string[] }) {
@@ -111,7 +115,7 @@ export function Footer({ title, description, serviceIds }: { title: string; desc
           {description && <p>{description}</p>}
         </div>
         <div className="footer-top-actions">
-          <Link className="footer-quote" href="/devis">Préparer mon expédition <ArrowUpRight size={18} /></Link>
+          <Link className="footer-quote" href="/devis">Préparer mon expédition <ArrowRight size={16} /></Link>
         </div>
       </div>
       <div className="shell footergrid">
@@ -125,18 +129,18 @@ export function Footer({ title, description, serviceIds }: { title: string; desc
         <nav aria-label="Navigation de pied de page" className="footer-nav">
           <h2>Navigation</h2>
           <div>
-            {links.map(({ href, label }) => <Link key={href} href={href}>{label}</Link>)}
-            <Link href="/devis">Demander un devis</Link>
-            <Link href="/partenariat">Devenir partenaire</Link>
-            <Link href="/a-propos#membres">Notre équipe</Link>
+            {links.map(({ href, label }) => <FooterLink key={href} href={href} label={label} />)}
+            <FooterLink href="/devis" label="Demander un devis" />
+            <FooterLink href="/partenariat" label="Devenir partenaire" />
+            <FooterLink href="/a-propos#membres" label="Notre équipe" />
           </div>
         </nav>
         <div className="footer-services">
           <h2>Nos prestations</h2>
           <div>
             {[["express", "Fret express"], ["standard", "Fret standard"], ["maritime", "Fret maritime"], ["cargo", "Cargo"]]
-              .filter(([id]) => serviceIds.includes(id)).map(([id, label]) => <Link key={id} href={`/services/${id}`}>{label}</Link>)}
-            {!serviceIds.some(id => ["express", "standard", "maritime", "cargo"].includes(id)) && <Link href="/services">Catalogue des prestations</Link>}
+              .filter(([id]) => serviceIds.includes(id)).map(([id, label]) => <FooterLink key={id} href={`/services/${id}`} label={label} />)}
+            {!serviceIds.some(id => ["express", "standard", "maritime", "cargo"].includes(id)) && <FooterLink href="/services" label="Catalogue des prestations" />}
           </div>
         </div>
         <div className="footer-contacts">

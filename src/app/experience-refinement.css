@@ -17,7 +17,6 @@ html{scroll-padding-top:110px}body{line-height:1.65;font-weight:400;text-renderi
 #main .customer-frame{box-shadow:0 12px 32px -22px #102f4740}
 #main .customer-frame .customer-image img,#main .service-photo img{filter:none;image-rendering:auto}
 #main .customer-frame:hover .customer-image img{transform:none}
-.jp-md3-icon{display:inline-block;vertical-align:middle;overflow:visible;shape-rendering:geometricPrecision;flex-shrink:0}
 .header{background:var(--glass);isolation:isolate;border-color:var(--line-strong);backdrop-filter:saturate(125%) blur(12px);-webkit-backdrop-filter:saturate(125%) blur(12px)}
 .header[data-scrolled]{box-shadow:0 1px 0 var(--line),0 12px 30px -25px #102f4770}
 .navlinks a{font-weight:550;min-height:44px;display:flex;align-items:center}

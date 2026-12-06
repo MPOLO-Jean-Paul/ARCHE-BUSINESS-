@@ -23,6 +23,8 @@ test("Navigation administrative bureau · catalogue, médiathèque et filtres", 
   await page.goto("/admin");
   const navigation = page.locator(".admin-workspace-sidebar");
   await expect(navigation).toBeVisible();
+  const themeIcon = page.locator(".admin-topbar").getByRole("button", { name: "Thème sombre" }).locator("svg.lucide-contrast");
+  await expect(themeIcon).toHaveCSS("stroke-width", "1.9px");
   await navigation.getByRole("link", { name: "Prestations et tarifs", exact: true }).click();
   await expect(page.locator(".admin-service-edit")).toHaveCount(10);
   await navigation.getByRole("link", { name: "Demandes de devis", exact: true }).click();

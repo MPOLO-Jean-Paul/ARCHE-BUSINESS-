@@ -1,4 +1,4 @@
-/* Palette Arche Business. Bleu #083f72 et orange #ee841e issus du logo. */
+/* Le bleu cobalt du symbole JP Services et l’orange du logo Arche Business. */
 :root {
   color-scheme: light;
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
@@ -12,15 +12,15 @@
   --muted: #65656f;
   --line: rgb(9 9 11 / .10);
   --line-strong: rgb(9 9 11 / .19);
-  --brand-blue: #083f72;
+  --brand-blue: #2f5bff;
   --brand-orange: #ee841e;
   --primary: var(--brand-blue);
   --action: var(--brand-blue);
-  --action-hover: #06325a;
+  --action-hover: #223dcc;
   --on-action: #fff;
   --accent: var(--brand-orange);
   --accent-text: #924706;
-  --tonal: #edf4fa;
+  --tonal: #eff3ff;
   --on-tonal: var(--brand-blue);
   --focus: var(--primary);
   --danger: #b42318;
@@ -42,13 +42,13 @@
   --muted: #a1a1aa;
   --line: rgb(255 255 255 / .12);
   --line-strong: rgb(255 255 255 / .22);
-  --primary: #b3d4ef;
-  --action: #b3d4ef;
-  --action-hover: #d4e8f9;
-  --on-action: #102b43;
+  --primary: #9bb3ff;
+  --action: var(--primary);
+  --action-hover: #bfd0ff;
+  --on-action: #0d1430;
   --accent-text: #ffbd78;
-  --tonal: #1b2d40;
-  --on-tonal: #e4effa;
+  --tonal: #202b50;
+  --on-tonal: #e4eaff;
   --danger: #ffb5ad;
   --glass: rgb(9 9 11 / .84);
   --shadow: 0 8px 24px -6px rgb(0 0 0 / .42);

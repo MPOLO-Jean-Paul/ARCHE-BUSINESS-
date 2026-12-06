@@ -37,7 +37,7 @@
 [data-theme=dark] #main .arche-service-row[data-tone]{--service-tone:var(--primary);--service-surface:var(--tonal)}
 .arche-service-visual{position:relative;display:grid;place-items:center;aspect-ratio:5/4;border-radius:24px;overflow:hidden;background:var(--service-surface);color:var(--service-tone);isolation:isolate}
 .arche-service-visual>img{object-fit:cover}
-.arche-service-visual>svg{width:clamp(54px,7vw,92px);height:auto;stroke-width:1.65}
+.arche-service-visual>svg{width:clamp(54px,7vw,92px);height:auto}
 .arche-service-visual-arrow{position:absolute;right:14px;bottom:14px;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--panel);color:var(--service-tone)}
 .arche-service-body{min-width:0;max-width:560px}
 #main .arche-service-row .arche-service-number{font-size:13px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--service-tone);margin:0 0 8px;line-height:1.4}
