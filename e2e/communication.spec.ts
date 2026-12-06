@@ -148,6 +148,7 @@ test("Une étoile s’interprète dans l’administration avant toute publicatio
     await page.goto("/");
     const reviews = page.getByRole("region", { name: "Témoignages" });
     await reviews.getByRole("radio", { name: "1 étoile · Très insatisfait" }).press("Space");
+    await expect(reviews.locator('.review-rating-options [data-filled="true"] svg')).toHaveCSS("fill", "rgb(250, 204, 21)");
     await reviews.getByRole("textbox", { name: "Nom affiché", exact: true }).fill(displayName);
     await reviews.getByLabel("Votre expérience").fill(comment);
     await reviews.getByRole("checkbox").check();
@@ -161,12 +162,14 @@ test("Une étoile s’interprète dans l’administration avant toute publicatio
     await page.goto("/admin/temoignages");
     const record = page.getByRole("article").filter({ hasText: displayName });
     await expect(record).toContainText("1 sur 5 · Très insatisfait");
+    await expect(record.locator('.review-stars [data-filled="true"] svg')).toHaveCSS("fill", "rgb(250, 204, 21)");
     await page.screenshot({ path: "test-results/communication-avis-admin.png" });
     await record.getByRole("button", { name: "Publier le témoignage" }).click();
     await expect(record.getByRole("status")).toContainText("publié");
     await page.goto("/");
     await expect(reviews.getByText(displayName)).toBeVisible();
     await expect(reviews.getByRole("img", { name: "1 sur 5 · Très insatisfait" })).toBeVisible();
+    await expect(reviews.locator('.review-stars [data-filled="true"] svg')).toHaveCSS("fill", "rgb(250, 204, 21)");
     await reviews.screenshot({ path: "test-results/communication-avis-accueil.png" });
   } finally {
     await db`delete from reviews where display_name=${displayName}`;

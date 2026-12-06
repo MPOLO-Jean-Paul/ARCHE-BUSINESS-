@@ -54,5 +54,7 @@
 .review-rating-options label { position: relative; display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; border-radius: 10px; }
 .review-rating-options label:focus-within { outline: 2px solid var(--primary); outline-offset: 1px; }
 .review-rating-options input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; }
-.review-stars, .review-rating-options { color: var(--primary); }
-.review-stars [data-filled="true"] svg, .review-rating-options [data-filled="true"] svg { fill: currentColor; }
+.review-stars, .review-rating-options { --review-star-stroke: #a16207; --review-star-fill: #facc15; }
+[data-theme="dark"] :is(.review-stars, .review-rating-options) { --review-star-stroke: #fde047; }
+:is(.review-stars, .review-rating-options) svg { color: var(--review-star-stroke); }
+:is(.review-stars, .review-rating-options) [data-filled="true"] svg { fill: var(--review-star-fill); }

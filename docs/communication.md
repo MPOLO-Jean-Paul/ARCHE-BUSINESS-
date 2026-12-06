@@ -20,7 +20,7 @@ Une tentative d’envoi est lancée après l’enregistrement. **Traiter les env
 
 Dans **Vitrine → Actualités**, créer un brouillon, saisir le titre et la description, puis ajouter ou retirer un média. Les images fixes sont converties en WebP. Les vidéos MP4 et WebM sont limitées à 8 Mo et entrent dans le quota de stockage PostgreSQL de l’entreprise. Le média d’un brouillon reste privé. Au moment de publier, l’administrateur peut prévenir les abonnés confirmés. L’inscription demande un consentement et un lien de confirmation valable deux jours. Chaque annonce fournit un lien de désabonnement.
 
-Dans **Vitrine → Témoignages**, tous les avis s’affichent avec la note et sa signification. Les niveaux vont de « Très insatisfait » pour une étoile à « Très satisfait » pour cinq. La personne autorise la publication de son nom affiché et de son commentaire. Un avis apparaît à l’accueil après publication explicite. L’administrateur garde privé ou retire tout avis non autorisé et peut le supprimer. Aucun avis de démonstration ne fait partie des migrations.
+Dans **Vitrine → Témoignages**, tous les avis s’affichent avec des étoiles jaunes, la note et sa signification. Les niveaux vont de « Très insatisfait » pour une étoile à « Très satisfait » pour cinq. La personne autorise la publication de son nom affiché et de son commentaire. Un avis apparaît à l’accueil après publication explicite. L’administrateur garde privé ou retire tout avis non autorisé et peut le supprimer. Aucun avis de démonstration ne fait partie des migrations.
 
 ## Recette et livraison
 
