@@ -1,12 +1,17 @@
 import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { missingSiteTable } from "@/lib/site-media";
+import { authorizeSurface, strictIsolation } from "@/lib/surface-boundary";
 import { isMediaSlot } from "@/lib/site-media-types";
 
 const headers = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
 
 export async function GET(request: Request, { params }: { params: Promise<{ slot: string }> }) {
   const { slot } = await params;
+  if (slot === "connexion" && strictIsolation()) {
+    const boundary = await authorizeSurface("/api/media/connexion",request.method,request.headers);
+    if (!boundary.allowed || !boundary.admin) return new Response(null,{status:404,headers});
+  }
   if (!process.env.DATABASE_URL || !isMediaSlot(slot)) return new Response(null, { status: 404, headers });
   const version = new URL(request.url).searchParams.get("v");
   try {

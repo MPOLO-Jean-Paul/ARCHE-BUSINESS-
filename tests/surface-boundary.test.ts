@@ -6,7 +6,7 @@ const env = {ARCHE_HOST_ISOLATION:"1",SITE_URL:"https://public.example.test",ADM
 const headers = (host: string, values: Record<string,string> = {}) => new Headers({"host":host,"x-arche-edge-proof":env.ARCHE_EDGE_SECRET,"cf-connecting-ip":"192.0.2.1",...values});
 describe("Isolement des hôtes",()=>{
  it("bloque ancien /admin et API privée sans redirection, même avec assertion",async()=>{
-  for (const p of ["/admin","/admin/compte","/api/admin/login","/api/admin/export","/%61dmin","/api/%61dmin/login"]) {
+  for (const p of ["/admin","/admin/compte","/api/admin/login","/api/admin/export","/%61dmin","/api/%61dmin/login","/api/media/connexion","/api/media/%63onnexion"]) {
    expect((await authorizeSurface(p,"GET",headers("public.example.test",{"cf-access-jwt-assertion":"forged"}),env)).allowed).toBe(false);
   }
   expect(isAdminPath("/administer")).toBe(false);
@@ -36,6 +36,9 @@ describe("Isolement des hôtes",()=>{
   expect(await authorizeSurface("/","GET",h,env,verify)).toMatchObject({allowed:true,admin:true,privateRoot:true,subject:"fixture-owner"});
   expect(await authorizeSurface("/api/admin/login","POST",h,env,verify)).toMatchObject({allowed:true,admin:true});
   expect(await authorizeSurface("/api/media/logo","GET",h,env,verify)).toMatchObject({allowed:true,admin:true});
+  expect(await authorizeSurface("/_next/static/chunks/private.js","GET",h,env,verify)).toMatchObject({allowed:true,admin:true});
+  expect((await authorizeSurface("/_next/static/chunks/private.js.map","GET",h,env,verify)).allowed).toBe(false);
+  expect(await authorizeSurface("/api/media/connexion","GET",h,env,verify)).toMatchObject({allowed:true,admin:true});
   expect((await authorizeSurface("/api/devis","POST",h,env,verify)).allowed).toBe(false);
  });
  it("CSRF exact même origine et cookies sans Domain",()=>{

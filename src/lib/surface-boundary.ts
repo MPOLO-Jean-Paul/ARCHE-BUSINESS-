@@ -74,7 +74,7 @@ export async function verifyAccessAssertion(token: string, issuer: string, audie
 
 export type Boundary = { allowed: false } | { allowed: true; admin: boolean; privateRoot: boolean; trustedIp: string | null; subject: string | null };
 const deny = { allowed: false } as const;
-const privateMedia = (path: string) => /^\/api\/media\/connexion\/?$/i.test(path);
+const privateMedia = (path: string) => { try { return /^\/api\/media\/connexion\/?$/i.test(decodeURIComponent(path)); } catch { return true; } };
 const privateStatic = (path: string, method: string) => /^(GET|HEAD)$/.test(method) && /^\/_next\/static\/[a-zA-Z0-9_./-]+$/.test(path) && !path.includes("..") && !path.endsWith(".map");
 const publicMedia = (path: string, method: string) => /^(GET|HEAD)$/.test(method) &&
   /^\/api\/(?:media\/[^/]+|annuaire\/image\/[^/]+|actualites\/[^/]+\/media)\/?$/i.test(path);
