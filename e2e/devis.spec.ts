@@ -42,3 +42,16 @@ test("Le formulaire fictif affiche la référence de confirmation", async ({ pag
     await db`delete from quotes where data->>'phone'=${phone}`;
   }
 });
+
+// Préserve le correctif historique 96f26b5 sous le parcours multicanal actuel.
+test("Un succès HTTP sans référence valide ne confirme pas un devis", async ({ page }) => {
+  await page.context().addCookies([{ name: "arche_privacy", value: "v1.necessary", url: origin }]);
+  await page.route("**/api/devis", route => route.fulfill({status:200,json:{reference:"invalide"}}));
+  await page.goto("/devis?service=cargo");
+  for (const [name,value] of Object.entries({name:"Nom fictif",email:"devis-visiteur@example.test",phone:"+243999001019",origin:"Départ fictif",destination:"Arrivée fictive",weight:"35",description:"Marchandise fictive"})) await page.locator(`main form [name="${name}"]`).fill(value);
+  await page.getByRole("checkbox",{name:/notice de confidentialité/}).check();
+  await page.getByRole("button",{name:"Envoyer ma demande"}).click();
+  await expect(page.getByRole("alert")).toContainText("L’enregistrement n’a pas pu être confirmé");
+  await expect(page.getByRole("button",{name:"Envoyer ma demande"})).toBeEnabled();
+  await expect(page.getByRole("heading",{name:"Demande reçue"})).toHaveCount(0);
+});
