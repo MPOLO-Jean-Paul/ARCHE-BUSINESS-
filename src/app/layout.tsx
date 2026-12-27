@@ -1,4 +1,4 @@
-import { adminOrigin, strictIsolation } from "@/lib/surface-boundary";
+import { privateSurfaceHost } from "@/lib/surface-boundary";
 import { allowsIndexing } from "@/lib/release";
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
@@ -80,8 +80,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
   await connection();
   const requestHeaders = await headers();
   const nonce = requestHeaders.get("x-arche-nonce") ?? undefined;
-  const configuredAdmin = strictIsolation() ? adminOrigin() : null;
-  const privateHost = !!configuredAdmin && requestHeaders.get("host")?.toLowerCase() === new URL(configuredAdmin).host;
+  const privateHost = privateSurfaceHost(requestHeaders);
   const [images, { content }, catalog] = await Promise.all([
     siteImages().catch(() => ({})),
     websiteContent().catch(() => ({ content: { ...defaultContent, phones: [], hours: "" } })),

@@ -70,3 +70,26 @@ describe("Limites d’API",()=>{
   expect(throttlePlan("/api/health","GET")).toBeNull();
  });
 });
+
+describe("Mode sans domaine Render supplémentaire",()=>{
+ const proxyEnv={...env,ARCHE_ADMIN_PROXY:"1",ARCHE_PROXY_ORIGIN_SECRET:"c".repeat(64)};
+ const proxyHeaders=headers("arche-business-preview.onrender.com",{"x-arche-proxy-proof":proxyEnv.ARCHE_PROXY_ORIGIN_SECRET,"x-arche-proxy-host":"admin.example.test","x-arche-proxy-ip":"192.0.2.7","cf-access-jwt-assertion":"fixture"});
+ const verify=async(token:string)=>token==="fixture"?"fixture-subject":null;
+ it("seul le Worker avec preuve DISTINCTE peut reconstruire l’hôte privé",async()=>{
+  expect(await authorizeSurface("/","GET",proxyHeaders,proxyEnv,verify)).toMatchObject({allowed:true,admin:true,privateRoot:true,trustedIp:"192.0.2.7",subject:"fixture-subject"});
+  const req=(h:Headers)=>new Request("https://arche-business-preview.onrender.com/api/admin/login",{method:"POST",headers:new Headers([...h,["origin",env.ADMIN_ORIGIN]])});
+  expect(mutationOriginAllowed(req(proxyHeaders),proxyEnv)).toBe(true);
+  for(const h of [
+    headers("arche-business-preview.onrender.com",{"x-arche-proxy-host":"admin.example.test","cf-access-jwt-assertion":"fixture"}),
+    headers("arche-business-preview.onrender.com",{"x-arche-proxy-proof":env.ARCHE_EDGE_SECRET,"x-arche-proxy-host":"admin.example.test","cf-access-jwt-assertion":"fixture"}),
+    headers("arche-business-preview.onrender.com",{"x-arche-proxy-proof":proxyEnv.ARCHE_PROXY_ORIGIN_SECRET,"x-arche-proxy-host":"unknown.example.test","cf-access-jwt-assertion":"fixture"}),
+    headers("public.example.test",{"x-arche-proxy-proof":proxyEnv.ARCHE_PROXY_ORIGIN_SECRET,"x-arche-proxy-host":"admin.example.test","cf-access-jwt-assertion":"fixture"}),
+    headers("admin.example.test",{"cf-access-jwt-assertion":"fixture"})
+  ]){
+   expect((await authorizeSurface("/api/admin/login","POST",h,proxyEnv,verify)).allowed).toBe(false);
+   expect(mutationOriginAllowed(req(h),proxyEnv)).toBe(false);
+  }
+  expect(await authorizeSurface("/","GET",headers("public.example.test",{"x-arche-proxy-proof":"ignored","x-arche-proxy-host":"admin.example.test"}),proxyEnv,verify)).toMatchObject({allowed:true,admin:false});
+  expect((await authorizeSurface("/","GET",proxyHeaders,{...proxyEnv,ARCHE_PROXY_ORIGIN_SECRET:env.ARCHE_EDGE_SECRET},verify)).allowed).toBe(false);
+ });
+});

@@ -41,3 +41,26 @@ probe 404 "${public[@]}" "$url/"
 probe 404 -H "Host: unrelated.example.test" "${edge[@]}" "$url/"
 probe 404 -X POST "${edge[@]}" "${public[@]}" -H "Origin: $SITE_URL" -H 'Content-Type: application/json' --data '{}' "$url/api/admin/login"
 echo "Frontière HTTP : 10 contrôles synthétiques réussis."
+
+# Deuxième serveur de recette : mode Worker, Host Render attendu et deux secrets distincts.
+export ARCHE_ADMIN_PROXY=1
+export ARCHE_PROXY_ORIGIN_SECRET="$(printf 'c%.0s' {1..64})"
+server_log2="$(mktemp)"
+pnpm exec next start --hostname 127.0.0.1 --port 3002 > "$server_log2" 2>&1 &
+pid2=$!
+trap 'kill "$pid" "$pid2" 2>/dev/null || true; rm -f "$server_log" "$server_log2"' EXIT
+for _ in {1..45}; do
+  if curl -fsS http://127.0.0.1:3002/api/health >/dev/null 2>&1; then break; fi
+  sleep 1
+done
+proxyurl="http://127.0.0.1:3002"
+actual=(-H "Host: arche-business-preview.onrender.com")
+proof=(-H "x-arche-proxy-proof: $ARCHE_PROXY_ORIGIN_SECRET" -H "x-arche-proxy-host: arche-prive.example.test")
+probe 200 "$proxyurl/api/health"
+probe 200 "${edge[@]}" "${public[@]}" "$proxyurl/"
+probe 404 "${edge[@]}" "${public[@]}" "${proof[@]}" "$proxyurl/admin"
+probe 404 "${actual[@]}" -H "x-forwarded-host: arche-prive.example.test" "$proxyurl/admin"
+probe 404 "${actual[@]}" "${proof[@]}" "$proxyurl/admin"
+probe 404 "${actual[@]}" "${proof[@]}" -H 'cf-access-jwt-assertion: forged' "$proxyurl/admin"
+probe 404 "${private[@]}" "${edge[@]}" "$proxyurl/admin"
+echo "Frontière Worker : 7 contrôles HTTP synthétiques réussis."

@@ -5,7 +5,8 @@ import { isIP } from "node:net";
 import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from "jose";
 
 type Environment = Readonly<Record<string, string | undefined>>;
-type Config = { publicOrigin: string; adminOrigin: string; issuer: string; audience: string; edgeSecret: string };
+type Config = { publicOrigin: string; adminOrigin: string; issuer: string; audience: string; edgeSecret: string; proxySecret: string | null };
+export const RENDER_ORIGIN_HOST = "arche-business-preview.onrender.com";
 export const isAdminPath = (path: string) => {
   try { return /^\/(?:admin|api\/admin)(?:\/|$)/i.test(decodeURIComponent(path).replaceAll("\\","/")); } catch { return true; }
 };
@@ -23,18 +24,39 @@ function configuration(env: Environment): Config | null {
   const publicOrigin = exactOrigin(env.SITE_URL), adminOrigin = exactOrigin(env.ADMIN_ORIGIN);
   const issuer = exactOrigin(env.ADMIN_ACCESS_ISSUER);
   const audience = env.ADMIN_ACCESS_AUDIENCE ?? "", edgeSecret = env.ARCHE_EDGE_SECRET ?? "";
+  const proxySecret = env.ARCHE_ADMIN_PROXY === "1" ? env.ARCHE_PROXY_ORIGIN_SECRET ?? "" : null;
   if (!publicOrigin || !adminOrigin || adminOrigin === publicOrigin || !issuer ||
       !/^[a-z0-9-]+\.cloudflareaccess\.com$/.test(new URL(issuer).hostname) ||
-      !/^[a-f0-9]{64}$/.test(audience) || !/^[a-f0-9]{64}$/.test(edgeSecret)) return null;
-  return { publicOrigin, adminOrigin, issuer, audience, edgeSecret };
+      !/^[a-f0-9]{64}$/.test(audience) || !/^[a-f0-9]{64}$/.test(edgeSecret) ||
+      (proxySecret !== null && (!/^[a-f0-9]{64}$/.test(proxySecret) || proxySecret === edgeSecret))) return null;
+  return { publicOrigin, adminOrigin, issuer, audience, edgeSecret, proxySecret };
 }
-function proof(headers: Headers, config: Config) {
-  const supplied = headers.get("x-arche-edge-proof") ?? "";
-  return /^[a-f0-9]{64}$/.test(supplied) && timingSafeEqual(Buffer.from(supplied), Buffer.from(config.edgeSecret));
+function proof(supplied: string | null, secret: string) {
+  return /^[a-f0-9]{64}$/.test(supplied ?? "") && timingSafeEqual(Buffer.from(supplied!), Buffer.from(secret));
 }
-function cleanIp(headers: Headers) {
-  const value = headers.get("cf-connecting-ip") ?? "";
-  return isIP(value) ? value : null;
+function cleanIp(value: string | null) { return value && isIP(value) ? value : null; }
+// A public Transform Rule never supplies this second secret. Never trust
+// X-Forwarded-Host, nor x-arche-proxy-host on an ordinary public request.
+function authenticatedHost(headers: Headers, config: Config) {
+  const actualHost = headers.get("host")?.toLowerCase();
+  const adminHost = new URL(config.adminOrigin).host;
+  const publicHost = new URL(config.publicOrigin).host;
+  if (actualHost === publicHost && proof(headers.get("x-arche-edge-proof"),config.edgeSecret)) {
+    return {host:publicHost,trustedIp:cleanIp(headers.get("cf-connecting-ip"))};
+  }
+  if (config.proxySecret !== null) {
+    if (actualHost !== RENDER_ORIGIN_HOST || headers.get("x-arche-proxy-host") !== adminHost ||
+        !proof(headers.get("x-arche-proxy-proof"),config.proxySecret)) return null;
+    return {host:adminHost,trustedIp:cleanIp(headers.get("x-arche-proxy-ip"))};
+  }
+  if (actualHost === adminHost && proof(headers.get("x-arche-edge-proof"),config.edgeSecret))
+    return {host:adminHost,trustedIp:cleanIp(headers.get("cf-connecting-ip"))};
+  return null;
+}
+export function privateSurfaceHost(headers: Headers, env: Environment = process.env) {
+  if (!strictIsolation(env)) return false;
+  const config = configuration(env);
+  return config !== null && authenticatedHost(headers,config)?.host === new URL(config.adminOrigin).host;
 }
 const keys = new Map<string, ReturnType<typeof createRemoteJWKSet>>();
 export async function verifyAccessAssertion(token: string, issuer: string, audience: string, key?: JWTVerifyGetKey): Promise<string | null> {
@@ -60,9 +82,10 @@ export async function authorizeSurface(path: string, method: string, headers: He
   // Render's readiness probe must remain usable. It contains no account information.
   if (path === "/api/health" && /^(GET|HEAD)$/.test(method)) return { allowed: true, admin: false, privateRoot: false, trustedIp: null, subject: null };
   const config = configuration(env);
-  if (!config || !proof(headers, config)) return deny;
-  const host = headers.get("host")?.toLowerCase();
-  const trustedIp = cleanIp(headers);
+  if (!config) return deny;
+  const effective = authenticatedHost(headers, config);
+  if (!effective) return deny;
+  const {host,trustedIp} = effective;
   if (host === new URL(config.publicOrigin).host) return isAdminPath(path) ? deny : { allowed: true, admin: false, privateRoot: false, trustedIp, subject: null };
   if (host !== new URL(config.adminOrigin).host) return deny;
   const privateRoot = path === "/" && /^(GET|HEAD)$/.test(method);
@@ -81,9 +104,10 @@ export function mutationOriginAllowed(request: Request, env: Environment = proce
       return origin === new URL(env.SITE_URL || request.url).origin;
     }
     const config = configuration(env);
-    if (!config || !proof(request.headers, config)) return false;
+    if (!config) return false;
+    const effective = authenticatedHost(request.headers,config);
     const expected = adminRoute ? config.adminOrigin : config.publicOrigin;
-    return request.headers.get("host")?.toLowerCase() === new URL(expected).host && origin === expected;
+    return effective?.host === new URL(expected).host && origin === expected;
   } catch { return false; }
 }
 
