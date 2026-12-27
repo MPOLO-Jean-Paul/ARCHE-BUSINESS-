@@ -74,6 +74,8 @@ export async function verifyAccessAssertion(token: string, issuer: string, audie
 
 export type Boundary = { allowed: false } | { allowed: true; admin: boolean; privateRoot: boolean; trustedIp: string | null; subject: string | null };
 const deny = { allowed: false } as const;
+const privateMedia = (path: string) => /^\/api\/media\/connexion\/?$/i.test(path);
+const privateStatic = (path: string, method: string) => /^(GET|HEAD)$/.test(method) && /^\/_next\/static\/[a-zA-Z0-9_./-]+$/.test(path) && !path.includes("..") && !path.endsWith(".map");
 const publicMedia = (path: string, method: string) => /^(GET|HEAD)$/.test(method) &&
   /^\/api\/(?:media\/[^/]+|annuaire\/image\/[^/]+|actualites\/[^/]+\/media)\/?$/i.test(path);
 
@@ -86,10 +88,10 @@ export async function authorizeSurface(path: string, method: string, headers: He
   const effective = authenticatedHost(headers, config);
   if (!effective) return deny;
   const {host,trustedIp} = effective;
-  if (host === new URL(config.publicOrigin).host) return isAdminPath(path) ? deny : { allowed: true, admin: false, privateRoot: false, trustedIp, subject: null };
+  if (host === new URL(config.publicOrigin).host) return isAdminPath(path) || privateMedia(path) ? deny : { allowed: true, admin: false, privateRoot: false, trustedIp, subject: null };
   if (host !== new URL(config.adminOrigin).host) return deny;
   const privateRoot = path === "/" && /^(GET|HEAD)$/.test(method);
-  if (!privateRoot && !isAdminPath(path) && !publicMedia(path, method)) return deny;
+  if (!privateRoot && !isAdminPath(path) && !publicMedia(path, method) && !privateStatic(path,method)) return deny;
   const subject = await verify(headers.get("cf-access-jwt-assertion") ?? "", config.issuer, config.audience);
   return subject ? { allowed: true, admin: true, privateRoot, trustedIp, subject } : deny;
 }

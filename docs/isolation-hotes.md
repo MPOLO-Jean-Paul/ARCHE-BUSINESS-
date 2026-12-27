@@ -49,3 +49,7 @@ Le quota de domaines du workspace n'a pas été confirmé ; ne pas provisionner 
 - Aucun déploiement Cloudflare/Render ou changement DNS n'est effectué par ce fichier. Ce sont des étapes de bascule distinctes.
 
 Documentation officielle : [Workers Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/), [limites Workers](https://developers.cloudflare.com/workers/platform/limits/).
+
+### Graphe de ressources publiques
+Le build normal produit un inventaire issu des manifestes serveur des pages publiques et de leurs références transitives (JS, CSS et polices). Il échoue si un lien d'administration est trouvé dans une ressource de ce graphe. Le mode strict vérifie cet inventaire avant toute livraison statique au public : les chunks privés, cartes sources et illustration de connexion propre à l'administration restent inaccessibles. Les chunks privés exigent également l'assertion Access (pas simplement l'URL). Les styles administratifs exclusifs sont chargés dans le layout administratif. Les CSS génériques historiques peuvent encore contenir des sélecteurs communs ; aucun lien ni code de navigation privé n'est livré au public.
+Lors de l'activation, purger exclusivement le cache Cloudflare de l'hôte Arche public afin de retirer les anciennes ressources déjà mises en cache et tester depuis une session anonyme. Ne pas promettre l'effacement de copies précédemment téléchargées. La recette CI parcourt toutes les ressources générées et les pages publiques, robots/sitemap compris.

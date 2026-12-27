@@ -40,6 +40,37 @@ probe 404 "${edge[@]}" "${private[@]}" -H 'cf-access-jwt-assertion: forged' "$ur
 probe 404 "${public[@]}" "$url/"
 probe 404 -H "Host: unrelated.example.test" "${edge[@]}" "$url/"
 probe 404 -X POST "${edge[@]}" "${public[@]}" -H "Origin: $SITE_URL" -H 'Content-Type: application/json' --data '{}' "$url/api/admin/login"
+# Parcourir toutes les ressources générées, y compris celles qui ne figurent
+# dans aucune page publique. Un identifiant de fichier connu n'accorde pas l'accès.
+node --input-type=module - <<'JS'
+import {readdirSync,readFileSync} from "node:fs";
+import {request} from "node:http";
+const origin="http://127.0.0.1:3001", headers={Host:"arche-public.example.test","x-arche-edge-proof":process.env.ARCHE_EDGE_SECRET,"cf-connecting-ip":"192.0.2.1"};
+const fetch=(url,{headers})=>new Promise((resolve,reject)=>{
+  const req=request(url,{headers},res=>{const parts=[];res.on("data",chunk=>parts.push(chunk));res.on("end",()=>resolve({status:res.statusCode,ok:res.statusCode>=200&&res.statusCode<300,text:async()=>Buffer.concat(parts).toString("utf8")}));res.on("error",reject)});
+  req.setTimeout(10000,()=>req.destroy(Error("Délai dépassé")));req.on("error",reject);req.end();
+});
+const publicPaths=new Set(JSON.parse(readFileSync(".next/arche-public-assets.json","utf8")));
+const files=(dir)=>readdirSync(dir,{withFileTypes:true}).flatMap(x=>x.isDirectory()?files(dir+"/"+x.name):[dir+"/"+x.name]);
+const pattern=/(?:\/admin(?:\/|["'\x60\s?]|$)|\/api\/admin(?:\/|["'\x60\s?]|$)|arche-prive\.example\.test|admin-arche\.jp-services\.org)/i;
+let publicChecks=0, deniedChecks=0;
+for(const file of files(".next/static")){
+  const path=file.slice(".next/".length), allowed=publicPaths.has(path);
+  const response=await fetch(origin+"/_next/"+path,{headers});
+  if(response.status!==(allowed?200:404)) throw Error(path+" : "+response.status+" attendu "+(allowed?200:404));
+  if(allowed){
+    if(/\.(?:css|js)$/.test(path)&&pattern.test(await response.text()))throw Error("Lien privé : "+path);
+    publicChecks++;
+  } else { deniedChecks++; }
+}
+for(const path of ["/","/services","/tarifs","/contact","/actualites","/a-propos","/partenariat","/devis","/confidentialite","/cookies","/donnees","/securite","/robots.txt","/sitemap.xml"]){
+  const response=await fetch(origin+path,{headers});
+  if(!response.ok || pattern.test(await response.text()))throw Error("Réponse publique non conforme : "+path+" ("+response.status+")");
+}
+const privateMedia=await fetch(origin+"/api/media/connexion",{headers});
+if(privateMedia.status!==404)throw Error("Image privée accessible");
+console.log("Livraison publique : "+publicChecks+" fichiers publics, "+deniedChecks+" fichiers privés refusés, pages/métadonnées et média vérifiés.");
+JS
 echo "Frontière HTTP : 10 contrôles synthétiques réussis."
 
 # Deuxième serveur de recette : mode Worker, Host Render attendu et deux secrets distincts.

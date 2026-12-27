@@ -1,3 +1,6 @@
+import "../admin-refinement.css";
+import "../admin-polish.css";
+import "../content-editor.css";
 import Image from "next/image";
 import { AdminWorkspace } from "@/components/admin-workspace";
 import { publicOrigin } from "@/lib/seo";

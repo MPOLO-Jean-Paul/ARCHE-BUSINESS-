@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { randomBytes } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { authorizeSurface, strictIsolation } from "@/lib/surface-boundary";
@@ -5,10 +7,21 @@ import { checkThrottle } from "@/lib/api-throttle";
 import { rate } from "@/lib/db";
 
 const noStore = { "Cache-Control":"private, no-store, max-age=0", "X-Robots-Tag":"noindex, nofollow", "Referrer-Policy":"no-referrer", "X-Content-Type-Options":"nosniff", "Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'; base-uri 'none'" };
+let publicAssets: Set<string> | undefined;
+function publiclyDelivered(path: string) {
+  try { publicAssets ??= new Set(JSON.parse(readFileSync(join(process.cwd(),".next/arche-public-assets.json"),"utf8"))); return publicAssets.has(path.slice("/_next/".length)); } catch { return false; }
+}
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const boundary = await authorizeSurface(path,request.method,request.headers);
   if (!boundary.allowed) return new NextResponse(null,{status:404,headers:noStore});
+  if (path.startsWith("/_next/static/")) {
+    if (path.endsWith(".map") || path.includes("..") || !/^(GET|HEAD)$/.test(request.method)) return new NextResponse(null,{status:404,headers:noStore});
+    if (strictIsolation() && !boundary.admin && !publiclyDelivered(path)) return new NextResponse(null,{status:404,headers:noStore});
+    const response = NextResponse.next();
+    if (strictIsolation() && boundary.admin) for (const [key,value] of Object.entries(noStore)) response.headers.set(key,value);
+    return response;
+  }
   const api = /^\/api(?:\/|$)/i.test(path);
   if (api || strictIsolation()) {
     // All real APIs are covered, including invalid JSON attempts before their
@@ -50,5 +63,5 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 export const config = {
-  matcher: ["/((?!_next/|brand/|media/|illustrations/|favicon.ico|logo.svg|logo.webp).*)"],
+  matcher: ["/_next/static/:path*", "/((?!_next/|brand/|media/|illustrations/|favicon.ico|logo.svg|logo.webp).*)"],
 };

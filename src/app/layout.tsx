@@ -29,10 +29,7 @@ import "./premium-interactions.css";
 import "./drawer-refinement.css";
 import "./reading-motion.css";
 import "./tariffs-refinement.css";
-import "./admin-refinement.css";
-import "./admin-polish.css";
 import "./jp-vitrine.css";
-import "./content-editor.css";
 import "./recette-layout.css";
 import "./communication.css";
 
