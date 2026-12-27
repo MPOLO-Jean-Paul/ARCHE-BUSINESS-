@@ -1,3 +1,4 @@
+import { publicOrigin } from "@/lib/seo";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AdminHeading } from "@/components/admin-heading";
@@ -14,7 +15,7 @@ export default async function Page() {
   if (user.role !== "admin") notFound();
   const { content, revision } = await websiteContent();
   return <section className="shell section">
-    <AdminHeading eyebrow="Vitrine" title="Contenu du site" text="Modifiez la présentation, les coordonnées publiques et la FAQ." actions={<Link className="btn secondary" href="/">Voir l’accueil <ArrowUpRight size={17} /></Link>} />
+    <AdminHeading eyebrow="Vitrine" title="Contenu du site" text="Modifiez la présentation, les coordonnées publiques et la FAQ." actions={<a className="btn secondary" href={publicOrigin()??"/"}>Voir l’accueil <ArrowUpRight size={17} /></a>} />
     <AdminContent content={content} revision={revision} />
   </section>;
 }

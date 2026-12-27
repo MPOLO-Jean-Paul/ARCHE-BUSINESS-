@@ -1,0 +1,13 @@
+# Fichier modèle, aucune publication automatique. Ne pas utiliser des secrets réels en Git.
+name = "arche-admin-proxy"
+main = "arche-admin-proxy.mjs"
+compatibility_date = "2026-12-27"
+workers_dev = false
+preview_urls = false
+# Configurer une route Custom Domain exacte seulement après validation de quota/Access.
+# routes = [{ pattern = "admin-arche.example.test", custom_domain = true }]
+[vars]
+ADMIN_ORIGIN = ""
+ADMIN_ACCESS_ISSUER = ""
+ADMIN_ACCESS_AUDIENCE = ""
+# ARCHE_PROXY_ORIGIN_SECRET : secret Wrangler distinct, jamais une variable publique.

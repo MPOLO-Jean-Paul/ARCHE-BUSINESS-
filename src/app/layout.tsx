@@ -1,3 +1,4 @@
+import { privateSurfaceHost } from "@/lib/surface-boundary";
 import { allowsIndexing } from "@/lib/release";
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
@@ -28,10 +29,7 @@ import "./premium-interactions.css";
 import "./drawer-refinement.css";
 import "./reading-motion.css";
 import "./tariffs-refinement.css";
-import "./admin-refinement.css";
-import "./admin-polish.css";
 import "./jp-vitrine.css";
-import "./content-editor.css";
 import "./recette-layout.css";
 import "./communication.css";
 
@@ -77,7 +75,9 @@ const initialTheme = `
 
 export default async function Layout({ children }: { children: ReactNode }) {
   await connection();
-  const nonce = (await headers()).get("x-arche-nonce") ?? undefined;
+  const requestHeaders = await headers();
+  const nonce = requestHeaders.get("x-arche-nonce") ?? undefined;
+  const privateHost = privateSurfaceHost(requestHeaders);
   const [images, { content }, catalog] = await Promise.all([
     siteImages().catch(() => ({})),
     websiteContent().catch(() => ({ content: { ...defaultContent, phones: [], hours: "" } })),
@@ -93,10 +93,10 @@ export default async function Layout({ children }: { children: ReactNode }) {
         <a className="skip" href="#main">Aller au contenu</a>
         <Suspense fallback={null}><NavigationProgress /></Suspense>
         <SiteIdentityProvider value={{ contact: { address, hours, phones, latitude, longitude }, logos }}>
-          <Header />
+          {!privateHost && <Header />}
           <PrivacyControls />
           <main id="main">{children}</main>
-          <Footer title={footerTitle} description={footerDescription} serviceIds={catalog.map(service => service.id)} />
+          {!privateHost && <Footer title={footerTitle} description={footerDescription} serviceIds={catalog.map(service => service.id)} />}
         </SiteIdentityProvider>
         <SectionMotion />
         <FormAssist />

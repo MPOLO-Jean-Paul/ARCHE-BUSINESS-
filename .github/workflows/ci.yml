@@ -93,6 +93,8 @@ jobs:
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
+      - name: Vérifier la séparation des hôtes avec la base fictive
+        run: bash scripts/recette-isolation.sh
       - uses: actions/upload-artifact@v4
         if: ${{ always() && github.event.repository.private }}
         with:

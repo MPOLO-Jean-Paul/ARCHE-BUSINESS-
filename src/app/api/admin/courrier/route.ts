@@ -14,7 +14,7 @@ const payload = z.discriminatedUnion("action", [
   z.object({ action: z.literal("process") }),
   z.object({ action: z.literal("whatsapp-received"), target: z.enum(["quote", "partner"]), id: z.uuid() }),
 ]);
-const reply = (body: object, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
+const reply = (body: object, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "private, no-store", ...(status === 429 ? {"Retry-After":"3600"} : {}) } });
 
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return reply({ error: "Origine refusée." }, 403);

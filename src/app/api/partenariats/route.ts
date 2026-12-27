@@ -39,7 +39,7 @@ export async function POST(request: Request) {
     if (previous) return previous;
     if (!await rate("partner:global", 100, 3600) || (email && !await rate(privateRateKey("partner", email), 5, 3600)) ||
       (phone && !await rate(privateRateKey("partner-phone", phone), 5, 3600))) {
-      return N.json({ error: "Trop de demandes, réessayez plus tard." }, { status: 429 });
+      return N.json({ error: "Trop de demandes, réessayez plus tard." }, {status:429,headers:{"Retry-After":"3600"}});
     }
     const saved = await db().transaction(async transaction => {
       const [row] = await transaction.execute(sql`insert into partner_applications(request_key,organization,contact_name,email,phone,sector,message,privacy_notice_version,source)

@@ -1,3 +1,4 @@
+import {sessionCookieName,sessionCookieOptions} from "@/lib/surface-boundary";
 import { createHash, randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { sql } from "drizzle-orm";
@@ -15,7 +16,7 @@ const payload = z.discriminatedUnion("action", [
   z.object({ action: z.literal("enroll"), code: z.string().regex(/^[a-f0-9]{64}$/i), password: z.string().min(1).max(72), secret: z.string().regex(/^[A-Z2-7]{32}$/), otp }),
 ]);
 const hashCode = (code: string) => createHash("sha256").update(code.toLowerCase()).digest("hex");
-const failure = (error: string, status: number) => NextResponse.json({ error }, { status });
+const failure = (error: string, status: number) => NextResponse.json({ error }, { status, ...(status === 429 ? {headers:{"Retry-After":"3600"}} : {}) });
 
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return failure("Origine refusée.", 403);
@@ -62,7 +63,7 @@ export async function POST(request: Request) {
     });
     if (!saved) return failure("Code d’enrôlement invalide ou expiré.", 403);
     const response = NextResponse.json({ ok: true });
-    response.cookies.delete("arche_session");
+    response.cookies.set(sessionCookieName(),"",{...sessionCookieOptions(),maxAge:0});
     return response;
   } catch (error) {
     if (error instanceof BodyError) return failure(error.message, error.status);
