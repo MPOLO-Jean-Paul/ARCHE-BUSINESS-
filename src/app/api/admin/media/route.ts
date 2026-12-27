@@ -15,7 +15,7 @@ const changes = z.discriminatedUnion("action", [
 ]);
 
 function fail(message: string, status: number) {
-  return NextResponse.json({ error: message }, { status });
+  return NextResponse.json({ error: message }, { status, ...(status === 429 ? {headers:{"Retry-After":"300"}} : {}) });
 }
 
 async function editor(request: Request) {

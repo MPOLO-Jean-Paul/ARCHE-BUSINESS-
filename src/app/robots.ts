@@ -11,7 +11,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: indexing ? "/" : undefined,
-      disallow: indexing ? ["/admin", "/api/"] : ["/"],
+      disallow: indexing ? ["/api/"] : ["/"],
     },
     sitemap: indexing && origin ? new URL("/sitemap.xml", origin).href : undefined,
   };

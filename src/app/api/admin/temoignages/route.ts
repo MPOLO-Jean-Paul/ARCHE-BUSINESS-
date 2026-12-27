@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { BodyError, readJsonText } from "@/lib/request-body";
 
 const presentation = z.object({ id: z.uuid(), action: z.enum(["publish", "hide", "delete"]) });
-const reply = (body: object, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
+const reply = (body: object, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "private, no-store", ...(status === 429 ? {"Retry-After":"3600"} : {}) } });
 
 export async function PATCH(request: Request) {
   if (!sameOrigin(request)) return reply({ error: "Origine refusée." }, 403);

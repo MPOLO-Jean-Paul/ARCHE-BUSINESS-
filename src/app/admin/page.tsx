@@ -1,3 +1,4 @@
+import { publicOrigin } from "@/lib/seo";
 import {redirect} from "next/navigation";
 import {current} from "@/lib/auth";
 import {db,adminServices} from "@/lib/db";
@@ -12,7 +13,7 @@ import {Inbox,Clock,Send,CheckCircle2,ArrowRight,Users,Package,ClipboardList,Use
 import Link from "next/link";
 export const metadata={title:"Administration",robots:{index:false,follow:false}};export const dynamic="force-dynamic";
 export default async function Page(){
- if(!process.env.DATABASE_URL)return <section className="shell section narrow"><h1 className="page-title">Administration</h1><p>Base de données indisponible.</p><Link className="btn secondary" href="/">Retour à l’accueil</Link></section>;
+ if(!process.env.DATABASE_URL)return <section className="shell section narrow"><h1 className="page-title">Administration</h1><p>Base de données indisponible.</p><a className="btn secondary" href={publicOrigin()??"/"}>Retour à l’accueil</a></section>;
  const u=await current();
  if(!u){let setup=false;if(process.env.ADMIN_SETUP_HASH&&Date.parse(process.env.ADMIN_SETUP_EXPIRES||"")>Date.now()){try{setup=!(await db().execute(sql`select 1 from users limit 1`)).length;}catch{}}return <section className="shell section narrow admin-login"><span className="eyebrow">Espace réservé</span><h1 className="page-title">Connexion.</h1><p className="lead">Accédez à votre espace professionnel Arche Business.</p><Login/>{setup&&<Link className="btn secondary" href="/admin/initialisation">Configurer le premier administrateur</Link>}<p className="admin-login-note"><Shield size={17}/> Accès réservé aux comptes autorisés.</p></section>;}
  if(!u.mfa)redirect("/admin/compte");

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { AdminWorkspace } from "@/components/admin-workspace";
+import { publicOrigin } from "@/lib/seo";
 import { current } from "@/lib/auth";
 import { mediaAt, siteImages } from "@/lib/site-media";
 
@@ -8,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const user = await current();
   if (user) {
-    return <AdminWorkspace role={user.role} email={user.email} mfa={user.mfa}>{children}</AdminWorkspace>;
+    return <AdminWorkspace publicSite={publicOrigin() ?? "/"} role={user.role} email={user.email} mfa={user.mfa}>{children}</AdminWorkspace>;
   }
 
   const photo = mediaAt(await siteImages(), "connexion");

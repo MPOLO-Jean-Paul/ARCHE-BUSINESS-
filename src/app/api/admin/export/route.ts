@@ -8,7 +8,7 @@ import { db } from "@/lib/db";
 import { BodyError, readJsonText } from "@/lib/request-body";
 
 const protection = { "Cache-Control": "private, no-store" };
-const reply = (error: string, status: number) => Response.json({ error }, { status, headers: protection });
+const reply = (error: string, status: number) => Response.json({ error }, { status, headers: {...protection, ...(status === 429 ? {"Retry-After":"3600"} : {})} });
 const filters = z.object({ status: z.string().optional(), service: z.string().optional(), from: z.string().optional(), to: z.string().optional(), q: z.string().optional(), channel: z.string().optional(), kind: z.string().optional() });
 const schema = z.object({ otp: z.string().regex(/^\d{6}$/), filters });
 

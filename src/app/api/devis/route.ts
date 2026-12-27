@@ -47,7 +47,7 @@ export async function POST(request: Request) {
     if (!await rate("quote:global", 300, 3600) ||
       (data.phone && !await rate(privateRateKey("quote", data.phone), 8, 3600)) ||
       (data.email && !await rate(privateRateKey("quote-email", data.email.toLowerCase()), 5, 3600))) {
-      return N.json({ error: "Trop de demandes. Réessayez plus tard." }, { status: 429 });
+      return N.json({ error: "Trop de demandes. Réessayez plus tard." }, {status:429,headers:{"Retry-After":"3600"}});
     }
     const service = (await services()).find(item => item.id === data.service);
     if (!service || (service.unit && !shipmentInputs(service, data))) {

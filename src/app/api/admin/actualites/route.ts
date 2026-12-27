@@ -11,7 +11,7 @@ import { newsMediaMaxBytes } from "@/lib/news-types";
 import { BodyError, readJsonText, readMultipart } from "@/lib/request-body";
 
 class NewsError extends Error { constructor(message: string, readonly status = 400) { super(message); } }
-const reply = (body: object, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
+const reply = (body: object, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "private, no-store", ...(status === 429 ? {"Retry-After":"3600"} : {}) } });
 const title = z.string().trim().min(3).max(140).refine(text => !/[\r\n]/.test(text));
 const editor = z.object({ id: z.union([z.literal(""), z.uuid()]), title, description: z.string().trim().min(10).max(6000), mediaAlt: z.string().trim().max(180) });
 const action = z.object({ id: z.uuid(), action: z.enum(["publish", "unpublish", "delete"]), notify: z.boolean().optional(), authorized: z.boolean().optional() });

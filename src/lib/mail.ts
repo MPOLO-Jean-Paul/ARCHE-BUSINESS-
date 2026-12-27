@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "./db";
 import { collectsPublicRequests, isolatedRecette } from "./release";
 import { publicOrigin } from "./seo";
+import { adminOrigin } from "./surface-boundary";
 import type { RequestChannel } from "./request-channels";
 import type { MailKind, MailTemplate } from "./mail-types";
 
@@ -55,7 +56,7 @@ export async function enqueueAdminAlert(transaction: Executor, input: {
   kind: MailKind; id: string; channel: RequestChannel; reference: string;
 }) {
   const recipient = email.safeParse(process.env.MAIL_ADMIN_NOTIFY_TO);
-  const origin = publicOrigin();
+  const origin = adminOrigin();
   if (!recipient.success || !origin) return null;
   const partner = input.kind === "partenariat";
   const destination = new URL(partner ? "/admin/annuaire#adhesions" : `/admin/demandes?q=${encodeURIComponent(input.reference)}`, origin);

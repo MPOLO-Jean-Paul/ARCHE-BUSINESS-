@@ -2,7 +2,8 @@ import "server-only";
 
 import { SignJWT, jwtVerify } from "jose";
 import { randomUUID } from "node:crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { authorizeSurface, mutationOriginAllowed, sessionCookieName, sessionAccessMatches } from "./surface-boundary";
 import { sql } from "drizzle-orm";
 import { db } from "./db";
 import { openOtp, verifyOtp } from "./otp";
@@ -16,9 +17,9 @@ function key() {
   return new TextEncoder().encode(secret);
 }
 
-export async function loginToken(id: string, expectedHash: string, cipher: string | null, step: number | null) {
+export async function loginToken(id: string, expectedHash: string, cipher: string | null, step: number | null, accessSubject: string | null = null) {
   const sid = randomUUID();
-  const token = await new SignJWT({}).setProtectedHeader({ alg: "HS256" }).setSubject(id).setJti(sid).setIssuedAt().setExpirationTime("8h").sign(key());
+  const token = await new SignJWT(accessSubject ? {accessSubject} : {}).setProtectedHeader({ alg: "HS256" }).setSubject(id).setJti(sid).setIssuedAt().setExpirationTime("8h").sign(key());
   return db().transaction(async transaction => {
     const [user] = await transaction.execute(sql`
       select role, otp_last_step from users where id=${id} and active and password_hash=${expectedHash}
@@ -38,10 +39,12 @@ export async function loginToken(id: string, expectedHash: string, cipher: strin
 
 export async function current(): Promise<Session | null> {
   try {
-    const token = (await cookies()).get("arche_session")?.value;
+    const boundary = await authorizeSurface("/admin","GET",await headers());
+    if (!boundary.allowed) return null;
+    const token = (await cookies()).get(sessionCookieName())?.value;
     if (!token) return null;
     const { payload } = await jwtVerify(token, key(), { algorithms: ["HS256"] });
-    if (!payload.jti || !payload.sub) return null;
+    if (!payload.jti || !payload.sub || !sessionAccessMatches(payload.accessSubject,boundary.subject)) return null;
     const [row] = await db().execute(sql`
       select u.id,u.email,u.role,s.id as sid,s.mfa_at is not null as mfa,u.otp_cipher is not null as enrolled
       from users u join sessions s on s.user_id=u.id
@@ -66,13 +69,10 @@ export async function consumeFreshOtp(transaction: Executor, user: Session, otp:
   return true;
 }
 
-export function sameOrigin(request: Request) {
-  const origin = request.headers.get("origin");
-  try {
-    const site = request.headers.get("sec-fetch-site");
-    if (!process.env.SITE_URL && process.env.NODE_ENV === "production") return false;
-    return !!origin && (!site || site === "same-origin" || site === "none") && origin === new URL(process.env.SITE_URL || request.url).origin;
-  } catch {
-    return false;
-  }
+export function sameOrigin(request: Request) { return mutationOriginAllowed(request); }
+export async function adminMutationAccess(request: Request) {
+  if (!mutationOriginAllowed(request,process.env,true)) return null;
+  const boundary = await authorizeSurface("/api/admin/login",request.method,request.headers);
+  return boundary.allowed ? boundary : null;
 }
+export async function allowedAdminMutation(request: Request) { return !!await adminMutationAccess(request); }

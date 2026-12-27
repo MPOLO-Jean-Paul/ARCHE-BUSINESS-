@@ -1,3 +1,4 @@
+import { adminOrigin, strictIsolation } from "@/lib/surface-boundary";
 import { allowsIndexing } from "@/lib/release";
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
@@ -77,7 +78,10 @@ const initialTheme = `
 
 export default async function Layout({ children }: { children: ReactNode }) {
   await connection();
-  const nonce = (await headers()).get("x-arche-nonce") ?? undefined;
+  const requestHeaders = await headers();
+  const nonce = requestHeaders.get("x-arche-nonce") ?? undefined;
+  const configuredAdmin = strictIsolation() ? adminOrigin() : null;
+  const privateHost = !!configuredAdmin && requestHeaders.get("host")?.toLowerCase() === new URL(configuredAdmin).host;
   const [images, { content }, catalog] = await Promise.all([
     siteImages().catch(() => ({})),
     websiteContent().catch(() => ({ content: { ...defaultContent, phones: [], hours: "" } })),
@@ -93,10 +97,10 @@ export default async function Layout({ children }: { children: ReactNode }) {
         <a className="skip" href="#main">Aller au contenu</a>
         <Suspense fallback={null}><NavigationProgress /></Suspense>
         <SiteIdentityProvider value={{ contact: { address, hours, phones, latitude, longitude }, logos }}>
-          <Header />
+          {!privateHost && <Header />}
           <PrivacyControls />
           <main id="main">{children}</main>
-          <Footer title={footerTitle} description={footerDescription} serviceIds={catalog.map(service => service.id)} />
+          {!privateHost && <Footer title={footerTitle} description={footerDescription} serviceIds={catalog.map(service => service.id)} />}
         </SiteIdentityProvider>
         <SectionMotion />
         <FormAssist />
